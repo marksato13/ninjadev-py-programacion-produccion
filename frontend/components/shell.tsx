@@ -1,0 +1,178 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+
+import { signOut } from "@/app/acceso/actions";
+import { DAYS, dayLabel, hhmm, NOW } from "@/lib/calendar";
+import { hours, percent, plural } from "@/lib/format";
+import { overdue, overloads } from "@/lib/plan";
+import { areaOf } from "@/lib/sample";
+import type { User } from "@/lib/session";
+
+import { Icon, type IconName } from "./icon";
+import { OppPanel } from "./opp-panel";
+import { dismiss, resetPlan, usePlan, useToast } from "./store";
+import { Empty, Modal, Swatch } from "./ui";
+
+const GROUPS: { title: string; links: { href: string; label: string; icon: IconName }[] }[] = [
+  { title: "Planificar", links: [
+    { href: "/pedidos", label: "Registro de pedido", icon: "order" },
+    { href: "/programa", label: "Programa de la semana", icon: "week" },
+    { href: "/reprogramar", label: "Reprogramar", icon: "shift" },
+  ] },
+  { title: "Preparar el día", links: [
+    { href: "/personas", label: "Asignación de personas", icon: "people" },
+    { href: "/hoja", label: "Hoja del día", icon: "sheet" },
+  ] },
+  { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", icon: "progress" }] },
+];
+
+const Shell = createContext<{ user: User; openOpp: (id: string) => void } | null>(null);
+export const useShell = () => useContext(Shell)!;
+
+function Nav({ onNavigate }: { onNavigate?: () => void }) {
+  const path = usePathname();
+  const item = (href: string, label: string, icon: IconName) => (
+    <li key={href}>
+      <Link href={href} aria-current={path === href ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span>{label}</span></Link>
+    </li>
+  );
+  return (
+    <nav aria-label="Principal">
+      <ul>{item("/", "Inicio", "home")}</ul>
+      {GROUPS.map((group) => (
+        <div key={group.title}>
+          <p>{group.title}</p>
+          <ul>{group.links.map((l) => item(l.href, l.label, l.icon))}</ul>
+        </div>
+      ))}
+    </nav>
+  );
+}
+
+export type Alert = { id: string; tone: "bad" | "warn"; title: string; text: string; href: string };
+
+export function useAlerts(): Alert[] {
+  const plan = usePlan();
+  const late = overdue(plan);
+  const waits = plan.waits.filter((w) => w.closed === undefined);
+  return [
+    ...overloads(plan).map(({ area, day, load }): Alert => ({
+      id: `${area}-${day}`, tone: "bad",
+      title: `${areaOf(area).name} no alcanza el ${dayLabel(day)}`,
+      text: `Tiene ${hours(load.load)} de trabajo y ${hours(load.capacity)} de capacidad${Number.isFinite(load.ratio) ? ` (${percent(load.ratio)})` : ""}.`,
+      href: "/reprogramar",
+    })),
+    ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", href: "/avance#registro" }] : []),
+    ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", href: "/reprogramar?vista=esperas" }] : []),
+  ];
+}
+
+function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (id: string) => void }) {
+  const plan = usePlan();
+  const [text, setText] = useState("");
+  const words = text.trim().toLowerCase().split(/\s+/);
+  const found = plan.opps.filter((o) => words.every((w) => `${o.id} ${o.order} ${o.product}`.toLowerCase().includes(w)));
+  return (
+    <Modal title="Buscar" onClose={onClose}>
+      {(close) => {
+        const pick = (id: string) => { close(); onPick(id); };
+        return (
+          <form className="stack" onSubmit={(e) => { e.preventDefault(); if (found[0]) pick(found[0].id); }}>
+            <div className="field">
+              <label htmlFor="search">O.P.P., pedido o producto</label>
+              <input id="search" type="search" data-focus autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} />
+            </div>
+            <p className="sr" role="status">{plural(found.length, "resultado")}</p>
+            {found.length ? (
+              <ul className="results">
+                {found.map((opp) => (
+                  <li key={opp.id}>
+                    <button type="button" onClick={() => pick(opp.id)}>
+                      <Swatch color={plan.orders.find((o) => o.id === opp.order)!.color} />
+                      <b>{opp.id}</b><span>{opp.product}</span><small>{opp.order}</small>
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            ) : <Empty>Nada coincide con «{text}». Prueba con el número, por ejemplo 0208.</Empty>}
+          </form>
+        );
+      }}
+    </Modal>
+  );
+}
+
+function Toast() {
+  const toast = useToast();
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(dismiss, toast.undo ? 9000 : 5000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  return (
+    <div className="toast-region" role="status">
+      {toast ? (
+        <div className="toast" key={toast.id}>
+          <span>{toast.text}</span>
+          {toast.undo ? <button type="button" onClick={() => { toast.undo?.(); dismiss(); }}>Deshacer</button> : null}
+          <button type="button" className="icon-btn" aria-label="Cerrar el aviso" onClick={dismiss}><Icon name="close" /></button>
+        </div>
+      ) : null}
+    </div>
+  );
+}
+
+export function AppShell({ user, children }: { user: User; children: ReactNode }) {
+  const [opp, openOpp] = useState<string | null>(null);
+  const [menu, setMenu] = useState(false);
+  const [search, setSearch] = useState(false);
+  const alerts = useAlerts();
+  const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
+
+  return (
+    <Shell value={{ user, openOpp }}>
+      <a className="skip" href="#contenido">Saltar al contenido</a>
+      <div className="app">
+        <aside className="sidebar">
+          <div className="hazard" aria-hidden="true" />
+          <Link href="/" className="brand">Programación de producción</Link>
+          <Nav />
+        </aside>
+        <div className="app-main">
+          <header className="topbar">
+            <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
+            <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span></button>
+            <p className="now"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}<span className="tag">Datos de ejemplo</span></p>
+            <button type="button" className="icon-btn" popoverTarget="alerts" aria-label={`Avisos: ${alerts.length}`}>
+              <Icon name="bell" />{alerts.length ? <span className="count" aria-hidden="true">{alerts.length}</span> : null}
+            </button>
+            <button type="button" className="user-btn" popoverTarget="account"><span className="avatar" aria-hidden="true">{initials}</span><span className="user-name">{user.name}</span></button>
+          </header>
+          <div id="alerts" popover="auto" className="popover" role="region" aria-label="Avisos">
+            <h2>Avisos</h2>
+            {alerts.length ? (
+              <ul className="alert-list">
+                {alerts.map((a) => (
+                  <li key={a.id}><Link href={a.href} className={a.tone} onClick={() => document.getElementById("alerts")?.hidePopover()}><b>{a.title}</b><span>{a.text}</span></Link></li>
+                ))}
+              </ul>
+            ) : <Empty>No hay nada que resolver.</Empty>}
+          </div>
+          <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
+            <p><b>{user.name}</b><br />{user.role}</p>
+            <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); resetPlan(); }}>Restaurar los datos de ejemplo</button>
+            <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
+          </div>
+          <main id="contenido" tabIndex={-1}>{children}</main>
+        </div>
+      </div>
+      {menu ? <Modal title="Menú" kind="drawer" onClose={() => setMenu(false)}>{(close) => <Nav onNavigate={close} />}</Modal> : null}
+      {search ? <SearchDialog onClose={() => setSearch(false)} onPick={openOpp} /> : null}
+      {opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
+      <Toast />
+    </Shell>
+  );
+}

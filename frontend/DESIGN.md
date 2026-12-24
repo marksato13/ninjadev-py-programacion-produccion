@@ -1,30 +1,42 @@
 # Dirección visual
 
-Herramienta de trabajo para quien supervisa la producción, en escritorio y en tablet dentro de la planta. Primero la claridad.
+Herramienta de trabajo para supervisión y planificación, en escritorio y en tablet dentro de la planta. Sigue el prototipo de alta fidelidad del repositorio privado y lo mejora. Primero la claridad.
 
-Dial: ENERGY 1 / RHYTHM 1 / MOTION 1
+Dial: ENERGY 2 / RHYTHM 1 / MOTION 1
 
 | Decisión | Valor | Motivo |
 |---|---|---|
-| Elemento propio | Barra de carga en cada casilla, que separa el pedido elegido del resto | Responde a la vez qué se hace y cuánto queda libre |
-| Azul | `#1D3F91` | La tinta azul con que se traza el metal en taller. Marca hoy, la carga y el foco |
-| Rojo | `#B3261E`, solo «Urgente» | El rojo ya indica prioridad en el programa actual (pregunta 12). No se usa verde: su significado sigue sin respuesta |
-| Ámbar | `#FFD27A`, solo lo que llega tarde | Tiene que distinguirse del rojo de prioridad. Siempre lleva texto |
+| Elemento propio | Franja ámbar y negra | Es la cinta de señalización de la planta. Aparece en el acceso, el menú y la hoja |
+| Negro | `#111111` | Menú, botón principal y opción elegida |
+| Ámbar | `#F7A600`, fondo o borde, nunca texto | Dónde estoy: opción activa y día de hoy. También avisa de que algo está cerca del tope |
+| Rojo | `#B42318` | Solo lo que no cabe, está atrasado o tiene un error. La prioridad alta va en negro para no confundirse |
+| Verde | `#1E7B34` | Lo que va bien, como en el prototipo. Su significado en el programa actual sigue por confirmar (pregunta 12); siempre lleva texto |
+| Letra | Barlow Condensed en títulos, Barlow en el resto | Nace de rótulos y matrículas; la estrecha deja títulos grandes sin ocupar ancho |
 | Tema | Claro, sin selector | Se usa con luz de planta y acompaña a la hoja impresa |
-| Letra | Archivo variable | Su eje de ancho estrecha las casillas sin achicar el texto: los seis días caben a 768 px |
-| Forma | Tabla con líneas, sin tarjetas ni sombras | Se comparan áreas y días; las cajas estorban |
+| Cajas | Tarjetas blancas de 8 px, sin sombra | Separan tareas distintas. La sombra queda para lo que flota |
+| Iconos | Trazo propio, solo en menú y botones conocidos | Ayudan a localizar; siempre llevan nombre |
 | Identidad | Sin logotipo ni nombre de la empresa cliente | Repositorio público y autorización pendiente (#56) |
+
+## Qué mejora del prototipo
+
+- Los avisos llevan a la pantalla que los resuelve.
+- Reprogramar calcula las tres salidas y las compara antes de confirmar.
+- Todo cambio se puede deshacer.
+- Los errores del pegado se corrigen en la misma fila.
 
 ## Tamaños
 
-- Más de 700 px: las ocho áreas por los seis días.
-- Hasta 700 px: un día cada vez, con un selector que muestra cuántas tareas tiene cada uno.
-- Controles de 44 px como mínimo y texto de 13 px como mínimo.
+- Desde 1200 px el menú queda fijo; por debajo se abre como cajón.
+- La semana se ve entera si su contenedor mide 900 px o más. Si no, un día cada vez.
+- Las tablas pasan a fichas cuando su contenedor baja de 640 px.
+- Controles de 44 px como mínimo y texto de 13 px como mínimo, salvo en papel.
 
 ## Movimiento
 
 | Elemento | Qué hace | Motivo |
 |---|---|---|
-| Barra de carga | `transform`, 180 ms | Muestra qué parte de la carga es del pedido elegido |
+| Botón | `scale(.97)`, 120 ms | Confirma la pulsación |
+| Barra de carga | `transform`, 200 ms | Muestra que la carga cambió |
+| Cajón, ficha y aviso | `transform`, 220 ms | Indica de dónde salen |
 
-Se apaga con `prefers-reduced-motion`. No hay más animaciones.
+Se apaga con `prefers-reduced-motion`.

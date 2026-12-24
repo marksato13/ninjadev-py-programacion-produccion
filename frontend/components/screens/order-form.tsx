@@ -1,0 +1,249 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { useMemo, useRef, useState } from "react";
+
+import { DAYS, dayLabel, isoLabel, NOW, TOMORROW } from "@/lib/calendar";
+import { hours, plural } from "@/lib/format";
+import { checkRows, parseRows, totalMinutes, type CheckedRow, type Problem } from "@/lib/paste";
+import { finishDay, type Status } from "@/lib/plan";
+import { areaOf, AREAS, FAMILIES, ORDER_COLORS } from "@/lib/sample";
+import { fitNew } from "@/lib/simulate";
+import { setsPriority } from "@/lib/roles";
+import type { FamilyId, Priority, Task } from "@/lib/types";
+
+import { Icon } from "../icon";
+import { useShell } from "../shell";
+import { commit, usePlan } from "../store";
+import { Bar, Empty, Notice, PageHead, Pill } from "../ui";
+
+type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId };
+const emptyLine = (key: number): LineForm => ({ key, opp: "", product: "", qty: "", family: "fibra" });
+const emptyHead = { id: "", quote: "", customer: "", priority: "normal" as Priority, commercial: "", planned: "" };
+
+const SAMPLE_TEXT = [
+  "O.P.P.\tProducto\tCantidad\tÁrea\tActividad\tMinutos\tTipo",
+  "OPP-0214\tSeñal en fibra 60 × 60 cm\t30\tIMPRESIÓN\tImpresión\t24\tlote",
+  "\tSeñal en fibra 60 × 60 cm\t30\tENSAMBLE\tCorte de lámina\t2\tunidad",
+  "OPP-0214\tSeñal en fibra 60 × 60 cm\t30\tENSAMBLE\tPegado y perfilado\t8\tunidad",
+  "OPP-0214\tSeñal en fibra 60 × 60 cm\t30\tGENERALES\tEmbalaje\t3\tunidad",
+  "OPP-0215\tPoste metálico 3 m\t10\tCARP_METALICA\tCorte y perforado\t20\tunidad",
+  "OPP-0215\tPoste metálico 3 m\t12\tCARP_METALICA\tSoldadura de base\t25\tunidad",
+  "OPP-0215\tPoste metálico 3 m\t10\tPINTURA 2\tAnticorrosivo\t15\tunidad",
+  "OPP-0215\tPoste metálico 3 m\t10\tPINTURA\tBase y franjas\t40\tunidad",
+].join("\n");
+
+const COLUMN: Partial<Record<Problem["field"], number>> = { opp: 0, qty: 2, area: 3 };
+
+export function OrderForm() {
+  const plan = usePlan();
+  const router = useRouter();
+  const { user } = useShell();
+  const form = useRef<HTMLFormElement>(null);
+  const [head, setHead] = useState(emptyHead);
+  const [lines, setLines] = useState([emptyLine(0)]);
+  const [text, setText] = useState("");
+  const [tried, setTried] = useState(false);
+
+  const today = DAYS[NOW.day].iso;
+  const set = (patch: Partial<typeof emptyHead>) => setHead({ ...head, ...patch });
+  const setLine = (key: number, patch: Partial<LineForm>) => setLines(lines.map((l) => (l.key === key ? { ...l, ...patch } : l)));
+
+  const errors: Record<string, string> = {};
+  if (!head.id.trim()) errors.id = "Escribe el número del pedido de venta.";
+  else if (plan.orders.some((o) => o.id === head.id.trim())) errors.id = `${head.id.trim()} ya está registrado.`;
+  if (!head.commercial) errors.commercial = "Elige la fecha que figura en el pedido.";
+  else if (head.commercial < today) errors.commercial = "La fecha ya pasó.";
+  if (head.planned && head.planned < today) errors.planned = "La fecha ya pasó.";
+  lines.forEach((line, i) => {
+    const opp = line.opp.trim();
+    if (!opp) errors[`opp-${line.key}`] = "Escribe la O.P.P.";
+    else if (plan.opps.some((o) => o.id === opp)) errors[`opp-${line.key}`] = `${opp} ya existe en otro pedido.`;
+    else if (lines.some((l, j) => j < i && l.opp.trim() === opp)) errors[`opp-${line.key}`] = `${opp} está repetida.`;
+    if (!line.product.trim()) errors[`product-${line.key}`] = "Escribe el producto.";
+    if (!/^[1-9]\d{0,5}$/.test(line.qty)) errors[`qty-${line.key}`] = "Escribe un número entero mayor que cero.";
+  });
+
+  const known = useMemo(() => lines.map((l) => ({ opp: l.opp.trim(), product: l.product, qty: Number(l.qty) })), [lines]);
+  const rows = useMemo(() => checkRows(parseRows(text), known), [text, known]);
+  const bad = rows.filter((r) => r.problems.length);
+  const missing = known.filter((l) => l.opp && !rows.some((r) => r.row.opp === l.opp));
+
+  const fit = useMemo(() => {
+    const good = rows.filter((r): r is CheckedRow & { area: NonNullable<CheckedRow["area"]> } => !r.problems.length && r.area !== undefined);
+    const tasks = good.map(({ row, area }, i): Task => ({
+      id: `${row.opp}-${i + 1}`, root: `${row.opp}-${i + 1}`, opp: row.opp, area, day: TOMORROW, name: row.name, people: 1, seq: i,
+      minutes: totalMinutes(row, known.find((l) => l.opp === row.opp)!.qty),
+      ...(/^lote$/i.test(row.kind) && { perBatch: true }),
+    }));
+    return { ...fitNew(plan, tasks, { day: TOMORROW, clock: 480 }), total: tasks.reduce((n, t) => n + t.minutes, 0) };
+  }, [rows, known, plan]);
+  const areaLoads = AREAS.map((a) => ({ a, minutes: fit.tasks.filter((t) => t.area === a.id).reduce((n, t) => n + t.minutes, 0) }))
+    .filter((x) => x.minutes).sort((a, b) => b.minutes - a.minutes);
+
+  const applyFix = (line: number, problem: Problem) => {
+    const raw = text.split(/\r?\n/);
+    const cells = raw[line - 1].split("\t");
+    cells[COLUMN[problem.field]!] = problem.fix!;
+    raw[line - 1] = cells.join("\t");
+    setText(raw.join("\n"));
+  };
+
+  const fillSample = () => {
+    setHead({ id: "PV-0415", quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: "2026-12-11", planned: "2026-12-09" });
+    setLines([
+      { key: 0, opp: "OPP-0214", product: "Señal en fibra 60 × 60 cm", qty: "30", family: "fibra" },
+      { key: 1, opp: "OPP-0215", product: "Poste metálico 3 m", qty: "10", family: "poste" },
+    ]);
+    setText(SAMPLE_TEXT);
+    setTried(false);
+  };
+
+  const blocked = Object.keys(errors).length > 0 || bad.length > 0 || !rows.length || missing.length > 0 || fit.unplaced > 0;
+  const submit = () => {
+    if (blocked) {
+      setTried(true);
+      requestAnimationFrame(() => {
+        const first = form.current?.querySelector<HTMLElement>("[aria-invalid=true]") ?? form.current?.querySelector<HTMLElement>("#breakdown");
+        first?.focus();
+      });
+      return;
+    }
+    const id = head.id.trim();
+    commit((p) => ({
+      ...p,
+      orders: [...p.orders, { id, priority: head.priority, color: ORDER_COLORS[p.orders.length % ORDER_COLORS.length], quote: head.quote.trim(), customer: head.customer.trim() }],
+      opps: [...p.opps, ...lines.map((l) => ({
+        id: l.opp.trim(), order: id, product: l.product.trim(), qty: Number(l.qty), family: l.family,
+        commercial: head.commercial, planned: head.planned || head.commercial, deliveries: [],
+      }))],
+      tasks: [...p.tasks, ...fit.tasks],
+      baseline: [...p.baseline, ...fit.tasks],
+      log: [{ id: `r${p.log.length + 1}`, who: user.name, text: `${id} registrado con ${plural(lines.length, "línea")}.` }, ...p.log],
+    }), `${id} guardado y programado.`);
+    router.push(`/programa?pedido=${encodeURIComponent(id)}`);
+  };
+
+  const field = (name: string) => ({
+    id: name,
+    "aria-invalid": tried && errors[name] ? true : undefined,
+    "aria-describedby": tried && errors[name] ? `${name}-error` : undefined,
+  });
+  const error = (name: string) => (tried && errors[name] ? <p className="error" id={`${name}-error`}>{errors[name]}</p> : null);
+
+  return (
+    <form ref={form} className="stack wide-gap" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+      <PageHead title="Registro de pedido" actions={<>
+        <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
+        <button className="btn primary">Guardar y programar</button>
+      </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>
+
+      {tried && blocked ? (
+        <Notice tone="bad" live title="Falta corregir algo antes de guardar">
+          <ul>
+            {Object.keys(errors).length ? <li>{plural(Object.keys(errors).length, "dato")} del pedido o de sus líneas.</li> : null}
+            {bad.length ? <li>{plural(bad.length, "fila")} del desglose con error.</li> : null}
+            {!rows.length ? <li>Falta pegar el desglose de actividades.</li> : missing.map((l) => <li key={l.opp}>{l.opp} no tiene actividades en el desglose.</li>)}
+            {fit.unplaced > 0 ? <li>{hours(fit.unplaced)} no entran en las dos semanas programadas.</li> : null}
+          </ul>
+        </Notice>
+      ) : null}
+
+      <section className="card">
+        <h2>Datos del pedido</h2>
+        <div className="form-grid">
+          <div className="field"><label htmlFor="id">Pedido de venta</label><input {...field("id")} value={head.id} onChange={(e) => set({ id: e.target.value })} placeholder="PV-0415" autoComplete="off" />{error("id")}</div>
+          <div className="field"><label htmlFor="commercial">Fecha comercial</label><input type="date" min={today} {...field("commercial")} value={head.commercial} onChange={(e) => set({ commercial: e.target.value })} />{error("commercial")}</div>
+          <div className="field"><label htmlFor="planned">Fecha planeada (opcional)</label><input type="date" min={today} {...field("planned")} value={head.planned} onChange={(e) => set({ planned: e.target.value })} />{error("planned")}</div>
+          <div className="field"><label htmlFor="priority">Prioridad</label><select id="priority" disabled={!setsPriority(user)} aria-describedby={setsPriority(user) ? undefined : "priority-hint"} value={head.priority} onChange={(e) => set({ priority: e.target.value as Priority })}><option value="normal">Normal</option><option value="alta">Alta</option></select>{setsPriority(user) ? null : <p className="hint" id="priority-hint">La fija supervisión.</p>}</div>
+          <div className="field"><label htmlFor="quote">Cotización (opcional)</label><input id="quote" value={head.quote} onChange={(e) => set({ quote: e.target.value })} autoComplete="off" /></div>
+          <div className="field"><label htmlFor="customer">Cliente (opcional)</label><input id="customer" value={head.customer} onChange={(e) => set({ customer: e.target.value })} autoComplete="off" /></div>
+        </div>
+      </section>
+
+      <section className="card">
+        <h2>Líneas del pedido</h2>
+        <p className="muted">La O.P.P. la escribe planificación. La última registrada es {plan.opps.map((o) => o.id).toSorted().at(-1)}.</p>
+        <ol className="lines">
+          {lines.map((line, i) => (
+            <li key={line.key}>
+              <span className="line-n">{i + 1}</span>
+              <div className="field"><label htmlFor={`opp-${line.key}`}>O.P.P.</label><input {...field(`opp-${line.key}`)} value={line.opp} onChange={(e) => setLine(line.key, { opp: e.target.value })} autoComplete="off" />{error(`opp-${line.key}`)}</div>
+              <div className="field grow"><label htmlFor={`product-${line.key}`}>Producto</label><input {...field(`product-${line.key}`)} value={line.product} onChange={(e) => setLine(line.key, { product: e.target.value })} autoComplete="off" />{error(`product-${line.key}`)}</div>
+              <div className="field"><label htmlFor={`qty-${line.key}`}>Cantidad</label><input {...field(`qty-${line.key}`)} inputMode="numeric" value={line.qty} onChange={(e) => setLine(line.key, { qty: e.target.value })} autoComplete="off" />{error(`qty-${line.key}`)}</div>
+              <div className="field"><label htmlFor={`family-${line.key}`}>Familia</label><select id={`family-${line.key}`} value={line.family} onChange={(e) => setLine(line.key, { family: e.target.value as FamilyId })}>{Object.entries(FAMILIES).map(([id, f]) => <option key={id} value={id}>{f.name}</option>)}</select></div>
+              <button type="button" className="icon-btn" aria-label={`Quitar la línea ${i + 1}`} disabled={lines.length === 1} onClick={() => setLines(lines.filter((l) => l.key !== line.key))}><Icon name="trash" /></button>
+            </li>
+          ))}
+        </ol>
+        <button type="button" className="btn" onClick={() => setLines([...lines, emptyLine(Math.max(...lines.map((l) => l.key)) + 1)])}><Icon name="plus" />Añadir línea</button>
+      </section>
+
+      <div className="split-2">
+        <section className="card">
+          <h2>Desglose de actividades</h2>
+          <div className="field">
+            <label htmlFor="breakdown">Pega aquí las filas desde Excel</label>
+            <p className="hint" id="breakdown-hint">Siete columnas, en este orden: O.P.P., producto, cantidad, área, actividad, minutos de una persona y tipo (unidad o lote).</p>
+            <textarea id="breakdown" rows={7} wrap="off" spellCheck={false} aria-describedby="breakdown-hint" value={text} onChange={(e) => setText(e.target.value)} />
+          </div>
+          {rows.length ? (
+            <>
+              <p className="row" role="status">
+                <Pill tone="ok" text={`${rows.length - bad.length} correctas`} />{bad.length ? <Pill tone="bad" text={`${bad.length} con error`} /> : null}
+              </p>
+              <div className="table-wrap">
+                <table className="table dense">
+                  <thead><tr><th scope="col">Fila</th><th scope="col">O.P.P.</th><th scope="col" className="num">Cant.</th><th scope="col">Área</th><th scope="col">Actividad</th><th scope="col" className="num">Min</th><th scope="col">Tipo</th></tr></thead>
+                  <tbody>
+                    {rows.map(({ row, problems, area }) => {
+                      const wrong = (name: Problem["field"]) => (problems.some((p) => p.field === name) ? "wrong" : undefined);
+                      return (
+                        <tr key={row.line} className={problems.length ? "row-bad" : undefined}>
+                          <th scope="row">{row.line}</th>
+                          <td data-label="O.P.P." className={wrong("opp")}>{row.opp || "Vacía"}</td>
+                          <td data-label="Cantidad" className={`num ${wrong("qty") ?? ""}`}>{row.qty || "Vacía"}</td>
+                          <td data-label="Área" className={wrong("area")}>{area ? areaOf(area).name : row.area || "Vacía"}</td>
+                          <td data-label="Actividad" className={wrong("name")}>
+                            {row.name || "Vacía"}
+                            {problems.map((p) => (
+                              <span className="problem" key={p.field}>{p.text}
+                                {p.fix && COLUMN[p.field] !== undefined ? <button type="button" className="btn small" onClick={() => applyFix(row.line, p)}>Usar {p.fix}<span className="sr"> en la fila {row.line}</span></button> : null}
+                              </span>
+                            ))}
+                          </td>
+                          <td data-label="Minutos" className={`num ${wrong("minutes") ?? ""}`}>{row.minutes || "Vacío"}</td>
+                          <td data-label="Tipo" className={wrong("kind")}>{row.kind.toLowerCase() || "Vacío"}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </>
+          ) : <Empty>Al pegar, cada fila se revisa aquí y se señala cuál tiene un error.</Empty>}
+        </section>
+
+        <section className="card">
+          <h2>Cómo quedaría</h2>
+          {fit.tasks.length ? (
+            <div className="stack">
+              <ul className="area-bars">
+                {areaLoads.map(({ a, minutes }) => <li key={a.id}><span>{a.name}</span><Bar value={minutes / areaLoads[0].minutes} /><span className="num">{hours(minutes)}</span></li>)}
+              </ul>
+              <p>Suma <b>{hours(fit.total)}</b> de trabajo. Usa los huecos libres desde mañana y no mueve ningún otro pedido.</p>
+              <ul className="due">
+                {known.filter((l) => fit.tasks.some((t) => t.opp === l.opp)).map((l) => {
+                  const finish = finishDay(fit.tasks, l.opp)!;
+                  const status: Status = !head.commercial ? { tone: "idle", text: "Falta la fecha" } : DAYS[finish].iso > head.commercial ? { tone: "bad", text: "No llega a su fecha" } : { tone: "ok", text: "A tiempo" };
+                  return <li key={l.opp} className="due-row"><span><b>{l.opp}</b><small>Termina el {dayLabel(finish)}{head.commercial ? `, fecha comercial ${isoLabel(head.commercial)}` : ""}</small></span><Pill {...status} /></li>;
+                })}
+              </ul>
+              {bad.length ? <p className="muted">Solo cuenta las filas correctas.</p> : null}
+            </div>
+          ) : <Empty>Con el desglose pegado verás qué áreas ocupa y qué día termina cada O.P.P.</Empty>}
+        </section>
+      </div>
+    </form>
+  );
+}
