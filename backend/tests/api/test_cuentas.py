@@ -1,0 +1,52 @@
+import pytest
+
+from .conftest import ok
+
+ROUTES = [
+    ("GET", "/session"), ("GET", "/plan"), ("GET", "/plan/version"), ("POST", "/orders"), ("POST", "/orders/preview"),
+    ("POST", "/lines/OPP-0201/deliveries"), ("POST", "/reschedule/preview"), ("POST", "/reschedule"), ("PUT", "/blocks/1/people"),
+    ("PUT", "/areas/con/days/2026-12-02/present"), ("PUT", "/areas/con/days/2026-12-02/overtime"), ("POST", "/areas/con/staff"),
+    ("PUT", "/blocks/1/progress"), ("POST", "/waits"), ("POST", "/waits/1/close"), ("POST", "/changes/1/undo"), ("POST", "/demo/reset"),
+]
+
+
+@pytest.mark.parametrize(("method", "path"), ROUTES)
+def test_rnf03_sin_sesion_no_se_ve_ni_se_cambia_nada(client, method, path):
+    assert client.request(method, path, json={}).status_code in (401, 422)
+    client.cookies.set("sesion", "inventada")
+    assert client.request(method, path).status_code in (401, 422)
+
+
+def test_la_lista_de_rutas_protegidas_esta_completa(client):
+    paths = client.get("/openapi.json").json()["paths"]
+    public = {("get", "/health"), ("post", "/session"), ("delete", "/session")}
+    found = {(m, p) for p, methods in paths.items() for m in methods} - public
+    assert len(found) == len(ROUTES), "hay una ruta nueva sin su prueba de acceso"
+
+
+def test_entrar_y_salir(client, sql):
+    data = ok(client.post("/session", json={"user": " Supervision ", "password": "demo"}))
+    assert data["user"] == {"user": "supervision", "name": "Supervision", "role": "supervision"}
+    assert sql("SELECT count(*) FROM sessions WHERE token_hash = :t", t=data["token"]).scalar_one() == 0, "el testigo no se guarda"
+    client.cookies.set("sesion", data["token"])
+    ok(client.get("/session"))
+    assert client.delete("/session").status_code == 204
+    assert client.get("/session").status_code == 401
+
+
+def test_una_sesion_vencida_o_de_una_cuenta_dada_de_baja_no_entra(sup, pla, sql):
+    sql("UPDATE sessions SET expires_at = now() - interval '1 minute' WHERE user_id = (SELECT id FROM users WHERE username = 'supervision')")
+    assert sup.get("/plan/version").status_code == 401
+    ok(pla.get("/plan/version"))
+    sql("UPDATE users SET active = false")
+    assert pla.get("/plan/version").status_code == 401
+
+
+def test_cinco_fallos_seguidos_frenan_solo_a_quien_falla(client):
+    def attempt(password, address="1.1.1.1"):
+        return client.post("/session", json={"user": "supervision", "password": password}, headers={"x-forwarded-for": address})
+
+    assert [attempt("mala").status_code for _ in range(5)] == [401] * 5
+    blocked = attempt("demo")
+    assert blocked.status_code == 429 and "Demasiados intentos" in blocked.json()["detail"]
+    assert attempt("demo", "2.2.2.2").status_code == 200

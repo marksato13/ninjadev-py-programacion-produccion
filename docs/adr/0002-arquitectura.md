@@ -47,10 +47,11 @@ El criterio no es lo que el equipo ya sabe, sino lo que este sistema necesita. L
 
 | Existe, con pruebas | Falta |
 |---|---|
-| Funciones puras de calendario, lectura de texto pegado desde Excel y reparto | Modelo de datos, cuentas, API de negocio, pantallas, Caddy |
-| `GET /health` y PostgreSQL 16 en `docker-compose.yml` | PostgreSQL 18 y la puerta de CI entre módulos |
+| Motor con una sola entrada (`plan.py` y `reprogramar.py`), modelo de datos, cuentas, API y contrato OpenAPI | Pantallas conectadas a la API |
+| Prueba que impide a un módulo importar los modelos de otro | Respaldo y restauración (RNF-02) |
+| Pruebas en PostgreSQL 16 y 18 | PostgreSQL 18 y la base conectada en el servidor |
 
-Las tres funciones del motor aún no encajan entre sí: el calendario devuelve fechas y el reparto espera texto, la lectura dice `unidad`/`lote` y el reparto `unit`/`batch`, y el tope por persona que pide el reparto no lo da nadie. Antes de usarlas desde la API se crea **una sola entrada pública de programación**, con tipos, unidades, fechas y avisos definidos. El reparto actual queda detrás de ella. Cualquier sustituto pasa las mismas pruebas de contrato; hasta entonces el motor no es intercambiable.
+La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llama; conservan sus pruebas y se retiran o se aprovechan en los issues #61 a #63. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
 
 ## Cómo se suman áreas
 
@@ -73,7 +74,8 @@ Cada módulo tiene su carpeta en `backend/app/modules/<nombre>/`, sus tablas, su
 
 - Si dos módulos deben cambiar juntos, uno llama al servicio del otro **en la misma transacción**. Caso que lo prueba: una O.P.P. culminada de 10 con parciales de 6 y 4; al guardar la última, queda «entregada» o no se guarda ninguna de las dos cosas
 - Los avisos que pueden esperar (informes, notificaciones) van como evento en una tabla, escrito en la misma transacción.
-- Una prueba del CI impedirá que un módulo importe el interior de otro. Se crea con el segundo módulo.
+- `backend/tests/test_modulos.py` impide que un módulo importe los modelos de otro.
+- Las escrituras hacen cola con un cerrojo de PostgreSQL. Con dos cuentas y decenas de O.P.P. es lo más simple que evita que dos personas se pisen.
 
 Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
 

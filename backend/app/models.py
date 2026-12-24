@@ -1,0 +1,12 @@
+"""Todos los modelos juntos, para Alembic y para que las claves foráneas entre módulos se resuelvan."""
+
+from app.db import Base
+from app.modules.almacen import models as almacen
+from app.modules.avance import models as avance
+from app.modules.cuentas import models as cuentas
+from app.modules.nucleo import models as nucleo
+from app.modules.pedidos import models as pedidos
+from app.modules.planificacion import models as planificacion
+
+__all__ = ["Base", "almacen", "avance", "cuentas", "nucleo", "pedidos", "planificacion"]
+metadata = Base.metadata

@@ -1,0 +1,2245 @@
+{
+ "openapi": "3.1.0",
+ "info": {
+  "title": "Programación de producción",
+  "version": "0.1.0"
+ },
+ "paths": {
+  "/session": {
+   "get": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Who",
+    "operationId": "who_session_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/UserOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Sign In",
+    "description": "La dirección la pone el último proxy, que es el nuestro.",
+    "operationId": "sign_in_session_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SignIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SessionOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Sign Out",
+    "operationId": "sign_out_session_delete",
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     }
+    }
+   }
+  },
+  "/plan": {
+   "get": {
+    "tags": [
+     "programa"
+    ],
+    "summary": "Plan",
+    "operationId": "plan_plan_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PlanOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/plan/version": {
+   "get": {
+    "tags": [
+     "programa"
+    ],
+    "summary": "Plan Version",
+    "description": "Barata: las pantallas la consultan para enterarse de lo que guardan las demás (RNF-04).",
+    "operationId": "plan_version_plan_version_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/VersionOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/orders/preview": {
+   "post": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Preview Order",
+    "description": "Dónde cabría el pedido. No guarda nada.",
+    "operationId": "preview_order_orders_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/BreakdownIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/FitOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/orders": {
+   "post": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Create Order",
+    "operationId": "create_order_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/lines/{code}/deliveries": {
+   "post": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Deliver",
+    "operationId": "deliver_lines__code__deliveries_post",
+    "parameters": [
+     {
+      "name": "code",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Code"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/DeliveryIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reschedule/preview": {
+   "post": {
+    "tags": [
+     "reprogramar"
+    ],
+    "summary": "Preview Reschedule",
+    "description": "Las tres salidas a la vez, para compararlas. No guarda nada.",
+    "operationId": "preview_reschedule_reschedule_preview_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RescheduleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SimulationsOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/reschedule": {
+   "post": {
+    "tags": [
+     "reprogramar"
+    ],
+    "summary": "Confirm Reschedule",
+    "operationId": "confirm_reschedule_reschedule_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blocks/{block}/people": {
+   "put": {
+    "tags": [
+     "personas"
+    ],
+    "summary": "Set People",
+    "operationId": "set_people_blocks__block__people_put",
+    "parameters": [
+     {
+      "name": "block",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Block"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PeopleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/areas/{area}/days/{day}/present": {
+   "put": {
+    "tags": [
+     "personas"
+    ],
+    "summary": "Set Present",
+    "operationId": "set_present_areas__area__days__day__present_put",
+    "parameters": [
+     {
+      "name": "area",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Area"
+      }
+     },
+     {
+      "name": "day",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PeopleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/areas/{area}/days/{day}/overtime": {
+   "put": {
+    "tags": [
+     "personas"
+    ],
+    "summary": "Set Overtime",
+    "operationId": "set_overtime_areas__area__days__day__overtime_put",
+    "parameters": [
+     {
+      "name": "area",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Area"
+      }
+     },
+     {
+      "name": "day",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "format": "date",
+       "title": "Day"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MinutesIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/areas/{area}/staff": {
+   "post": {
+    "tags": [
+     "personas"
+    ],
+    "summary": "Set Staff",
+    "operationId": "set_staff_areas__area__staff_post",
+    "parameters": [
+     {
+      "name": "area",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Area"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StaffIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/blocks/{block}/progress": {
+   "put": {
+    "tags": [
+     "avance"
+    ],
+    "summary": "Set Progress",
+    "operationId": "set_progress_blocks__block__progress_put",
+    "parameters": [
+     {
+      "name": "block",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Block"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProgressIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/waits": {
+   "post": {
+    "tags": [
+     "avance"
+    ],
+    "summary": "Open Wait",
+    "operationId": "open_wait_waits_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/WaitIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/waits/{wait}/close": {
+   "post": {
+    "tags": [
+     "avance"
+    ],
+    "summary": "Close Wait",
+    "operationId": "close_wait_waits__wait__close_post",
+    "parameters": [
+     {
+      "name": "wait",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Wait"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/changes/{change}/undo": {
+   "post": {
+    "tags": [
+     "cambios"
+    ],
+    "summary": "Undo",
+    "operationId": "undo_changes__change__undo_post",
+    "parameters": [
+     {
+      "name": "change",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Change"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/demo/reset": {
+   "post": {
+    "tags": [
+     "ejemplo"
+    ],
+    "summary": "Reset",
+    "description": "Vuelve a los datos inventados y borra lo demás. Solo existe en una base que nació de ellos.",
+    "operationId": "reset_demo_reset_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/health": {
+   "get": {
+    "summary": "Health",
+    "operationId": "health_health_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "additionalProperties": {
+          "type": "string"
+         },
+         "type": "object",
+         "title": "Response Health Health Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "components": {
+  "schemas": {
+   "ActivityIn": {
+    "properties": {
+     "row": {
+      "type": "integer",
+      "minimum": 1.0,
+      "title": "Row"
+     },
+     "line": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Line"
+     },
+     "quantity": {
+      "type": "integer",
+      "minimum": 0.0,
+      "title": "Quantity"
+     },
+     "area": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Area"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "minutes": {
+      "type": "integer",
+      "exclusiveMaximum": 100000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Minutes"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "por_unidad",
+       "por_lote"
+      ],
+      "title": "Kind"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "row",
+     "line",
+     "quantity",
+     "area",
+     "name",
+     "minutes",
+     "kind"
+    ],
+    "title": "ActivityIn"
+   },
+   "AreaOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "people": {
+      "type": "integer",
+      "title": "People"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "people"
+    ],
+    "title": "AreaOut"
+   },
+   "BlockOut": {
+    "properties": {
+     "id": {
+      "type": "string",
+      "title": "Id"
+     },
+     "activity": {
+      "type": "string",
+      "title": "Activity"
+     },
+     "line": {
+      "type": "string",
+      "title": "Line"
+     },
+     "area": {
+      "type": "string",
+      "title": "Area"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "lot": {
+      "type": "string",
+      "title": "Lot"
+     },
+     "units": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Units"
+     },
+     "minutes": {
+      "type": "integer",
+      "title": "Minutes"
+     },
+     "people": {
+      "type": "integer",
+      "title": "People"
+     },
+     "seq": {
+      "type": "integer",
+      "title": "Seq"
+     },
+     "per_batch": {
+      "type": "boolean",
+      "title": "Per Batch"
+     },
+     "slot": {
+      "$ref": "#/components/schemas/SlotOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "activity",
+     "line",
+     "area",
+     "day",
+     "name",
+     "lot",
+     "units",
+     "minutes",
+     "people",
+     "seq",
+     "per_batch",
+     "slot"
+    ],
+    "title": "BlockOut"
+   },
+   "BreakdownIn": {
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Lines"
+     },
+     "activities": {
+      "items": {
+       "$ref": "#/components/schemas/ActivityIn"
+      },
+      "type": "array",
+      "maxItems": 1000,
+      "title": "Activities"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "lines",
+     "activities"
+    ],
+    "title": "BreakdownIn"
+   },
+   "CellOut": {
+    "properties": {
+     "area": {
+      "type": "string",
+      "title": "Area"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "value": {
+      "type": "integer",
+      "title": "Value"
+     }
+    },
+    "type": "object",
+    "required": [
+     "area",
+     "day",
+     "value"
+    ],
+    "title": "CellOut"
+   },
+   "ChangeOut": {
+    "properties": {
+     "change": {
+      "type": "integer",
+      "title": "Change"
+     },
+     "plan": {
+      "$ref": "#/components/schemas/PlanOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "change",
+     "plan"
+    ],
+    "title": "ChangeOut",
+    "description": "Todo cambio devuelve el programa ya actualizado."
+   },
+   "ConfirmIn": {
+    "properties": {
+     "line": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Line"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "clock": {
+      "type": "integer",
+      "exclusiveMaximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Clock"
+     },
+     "overtime_per_person": {
+      "type": "integer",
+      "maximum": 480.0,
+      "minimum": 0.0,
+      "title": "Overtime Per Person"
+     },
+     "mode": {
+      "type": "string",
+      "enum": [
+       "primero",
+       "extra",
+       "fecha"
+      ],
+      "title": "Mode"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason"
+     },
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "line",
+     "day",
+     "clock",
+     "overtime_per_person",
+     "mode",
+     "reason",
+     "version"
+    ],
+    "title": "ConfirmIn"
+   },
+   "DayOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "week": {
+      "type": "integer",
+      "title": "Week"
+     },
+     "periods": {
+      "items": {
+       "prefixItems": [
+        {
+         "type": "integer"
+        },
+        {
+         "type": "integer"
+        }
+       ],
+       "type": "array",
+       "maxItems": 2,
+       "minItems": 2
+      },
+      "type": "array",
+      "title": "Periods"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "week",
+     "periods"
+    ],
+    "title": "DayOut"
+   },
+   "DeliveryIn": {
+    "properties": {
+     "quantity": {
+      "type": "integer",
+      "exclusiveMinimum": 0.0,
+      "title": "Quantity"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "quantity"
+    ],
+    "title": "DeliveryIn"
+   },
+   "DeliveryOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "quantity"
+    ],
+    "title": "DeliveryOut"
+   },
+   "FamilyOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "route": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Route"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "route"
+    ],
+    "title": "FamilyOut"
+   },
+   "FinishOut": {
+    "properties": {
+     "line": {
+      "type": "string",
+      "title": "Line"
+     },
+     "before": {
+      "type": "string",
+      "format": "date",
+      "title": "Before"
+     },
+     "after": {
+      "type": "string",
+      "format": "date",
+      "title": "After"
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late"
+     }
+    },
+    "type": "object",
+    "required": [
+     "line",
+     "before",
+     "after",
+     "late"
+    ],
+    "title": "FinishOut"
+   },
+   "FitOut": {
+    "properties": {
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "type": "array",
+      "title": "Blocks"
+     },
+     "unplaced": {
+      "type": "integer",
+      "title": "Unplaced"
+     }
+    },
+    "type": "object",
+    "required": [
+     "blocks",
+     "unplaced"
+    ],
+    "title": "FitOut"
+   },
+   "HTTPValidationError": {
+    "properties": {
+     "detail": {
+      "items": {
+       "$ref": "#/components/schemas/ValidationError"
+      },
+      "type": "array",
+      "title": "Detail"
+     }
+    },
+    "type": "object",
+    "title": "HTTPValidationError"
+   },
+   "LineIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "product": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "integer",
+      "exclusiveMaximum": 1000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Quantity"
+     },
+     "family": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Family"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "product",
+     "quantity",
+     "family"
+    ],
+    "title": "LineIn"
+   },
+   "LineOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "order": {
+      "type": "string",
+      "title": "Order"
+     },
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     },
+     "family": {
+      "type": "string",
+      "title": "Family"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pendiente",
+       "en_proceso",
+       "culminado",
+       "entregado"
+      ],
+      "title": "Status"
+     },
+     "commercial": {
+      "type": "string",
+      "format": "date",
+      "title": "Commercial"
+     },
+     "planned": {
+      "type": "string",
+      "format": "date",
+      "title": "Planned"
+     },
+     "deliveries": {
+      "items": {
+       "$ref": "#/components/schemas/DeliveryOut"
+      },
+      "type": "array",
+      "title": "Deliveries"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "order",
+     "product",
+     "quantity",
+     "family",
+     "status",
+     "commercial",
+     "planned",
+     "deliveries"
+    ],
+    "title": "LineOut"
+   },
+   "LogOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "who": {
+      "type": "string",
+      "title": "Who"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "at",
+     "who",
+     "summary",
+     "reason"
+    ],
+    "title": "LogOut"
+   },
+   "MinutesIn": {
+    "properties": {
+     "minutes": {
+      "type": "integer",
+      "maximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Minutes"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "minutes"
+    ],
+    "title": "MinutesIn"
+   },
+   "MomentOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "clock": {
+      "type": "integer",
+      "title": "Clock"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "clock"
+    ],
+    "title": "MomentOut"
+   },
+   "MoveOut": {
+    "properties": {
+     "block": {
+      "type": "string",
+      "title": "Block"
+     },
+     "pieces": {
+      "items": {
+       "$ref": "#/components/schemas/PieceOut"
+      },
+      "type": "array",
+      "title": "Pieces"
+     },
+     "overdue": {
+      "type": "boolean",
+      "title": "Overdue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "block",
+     "pieces",
+     "overdue"
+    ],
+    "title": "MoveOut"
+   },
+   "OrderIn": {
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Lines"
+     },
+     "activities": {
+      "items": {
+       "$ref": "#/components/schemas/ActivityIn"
+      },
+      "type": "array",
+      "maxItems": 1000,
+      "title": "Activities"
+     },
+     "number": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Number"
+     },
+     "quote": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Quote",
+      "default": ""
+     },
+     "customer": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Customer",
+      "default": ""
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "alta"
+      ],
+      "title": "Priority",
+      "default": "normal"
+     },
+     "commercial": {
+      "type": "string",
+      "format": "date",
+      "title": "Commercial"
+     },
+     "planned": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "lines",
+     "activities",
+     "number",
+     "commercial"
+    ],
+    "title": "OrderIn"
+   },
+   "OrderOut": {
+    "properties": {
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote"
+     },
+     "customer": {
+      "type": "string",
+      "title": "Customer"
+     },
+     "priority": {
+      "type": "string",
+      "enum": [
+       "normal",
+       "alta"
+      ],
+      "title": "Priority"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "quote",
+     "customer",
+     "priority"
+    ],
+    "title": "OrderOut"
+   },
+   "PeopleIn": {
+    "properties": {
+     "people": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "People"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "people"
+    ],
+    "title": "PeopleIn"
+   },
+   "PieceOut": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "minutes": {
+      "type": "integer",
+      "title": "Minutes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "day",
+     "minutes"
+    ],
+    "title": "PieceOut"
+   },
+   "PlanOut": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "now": {
+      "$ref": "#/components/schemas/MomentOut"
+     },
+     "demo": {
+      "type": "boolean",
+      "title": "Demo"
+     },
+     "days": {
+      "items": {
+       "$ref": "#/components/schemas/DayOut"
+      },
+      "type": "array",
+      "title": "Days"
+     },
+     "areas": {
+      "items": {
+       "$ref": "#/components/schemas/AreaOut"
+      },
+      "type": "array",
+      "title": "Areas"
+     },
+     "families": {
+      "items": {
+       "$ref": "#/components/schemas/FamilyOut"
+      },
+      "type": "array",
+      "title": "Families"
+     },
+     "reasons": {
+      "items": {
+       "$ref": "#/components/schemas/ReasonOut"
+      },
+      "type": "array",
+      "title": "Reasons"
+     },
+     "settings": {
+      "$ref": "#/components/schemas/SettingsOut"
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/OrderOut"
+      },
+      "type": "array",
+      "title": "Orders"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "type": "array",
+      "title": "Blocks"
+     },
+     "baseline": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "type": "array",
+      "title": "Baseline"
+     },
+     "progress": {
+      "items": {
+       "$ref": "#/components/schemas/ProgressOut"
+      },
+      "type": "array",
+      "title": "Progress"
+     },
+     "waits": {
+      "items": {
+       "$ref": "#/components/schemas/WaitOut"
+      },
+      "type": "array",
+      "title": "Waits"
+     },
+     "staff": {
+      "items": {
+       "$ref": "#/components/schemas/CellOut"
+      },
+      "type": "array",
+      "title": "Staff"
+     },
+     "present": {
+      "items": {
+       "$ref": "#/components/schemas/CellOut"
+      },
+      "type": "array",
+      "title": "Present"
+     },
+     "overtime": {
+      "items": {
+       "$ref": "#/components/schemas/CellOut"
+      },
+      "type": "array",
+      "title": "Overtime"
+     },
+     "log": {
+      "items": {
+       "$ref": "#/components/schemas/LogOut"
+      },
+      "type": "array",
+      "title": "Log"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "now",
+     "demo",
+     "days",
+     "areas",
+     "families",
+     "reasons",
+     "settings",
+     "orders",
+     "lines",
+     "blocks",
+     "baseline",
+     "progress",
+     "waits",
+     "staff",
+     "present",
+     "overtime",
+     "log"
+    ],
+    "title": "PlanOut"
+   },
+   "ProgressIn": {
+    "properties": {
+     "pct": {
+      "type": "integer",
+      "maximum": 100.0,
+      "minimum": 0.0,
+      "title": "Pct"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 100000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     },
+     "reason": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "pct"
+    ],
+    "title": "ProgressIn"
+   },
+   "ProgressOut": {
+    "properties": {
+     "block": {
+      "type": "string",
+      "title": "Block"
+     },
+     "pct": {
+      "type": "integer",
+      "title": "Pct"
+     },
+     "minutes": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Minutes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "block",
+     "pct",
+     "minutes"
+    ],
+    "title": "ProgressOut"
+   },
+   "ReasonOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "needs_detail": {
+      "type": "boolean",
+      "title": "Needs Detail"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "needs_detail"
+    ],
+    "title": "ReasonOut"
+   },
+   "RescheduleIn": {
+    "properties": {
+     "line": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Line"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "clock": {
+      "type": "integer",
+      "exclusiveMaximum": 1440.0,
+      "minimum": 0.0,
+      "title": "Clock"
+     },
+     "overtime_per_person": {
+      "type": "integer",
+      "maximum": 480.0,
+      "minimum": 0.0,
+      "title": "Overtime Per Person"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "line",
+     "day",
+     "clock",
+     "overtime_per_person"
+    ],
+    "title": "RescheduleIn"
+   },
+   "SessionOut": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "seconds": {
+      "type": "integer",
+      "title": "Seconds"
+     },
+     "user": {
+      "$ref": "#/components/schemas/UserOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "seconds",
+     "user"
+    ],
+    "title": "SessionOut"
+   },
+   "SettingsOut": {
+    "properties": {
+     "overtime_per_person": {
+      "type": "integer",
+      "title": "Overtime Per Person"
+     },
+     "compare_with": {
+      "type": "string",
+      "enum": [
+       "original",
+       "vigente"
+      ],
+      "title": "Compare With"
+     },
+     "measure_with": {
+      "type": "string",
+      "enum": [
+       "avance",
+       "minutos"
+      ],
+      "title": "Measure With"
+     },
+     "spi_on_track": {
+      "type": "number",
+      "title": "Spi On Track"
+     },
+     "spi_at_risk": {
+      "type": "number",
+      "title": "Spi At Risk"
+     }
+    },
+    "type": "object",
+    "required": [
+     "overtime_per_person",
+     "compare_with",
+     "measure_with",
+     "spi_on_track",
+     "spi_at_risk"
+    ],
+    "title": "SettingsOut"
+   },
+   "SignIn": {
+    "properties": {
+     "user": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "User"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "user",
+     "password"
+    ],
+    "title": "SignIn"
+   },
+   "SimulationOut": {
+    "properties": {
+     "blocks": {
+      "items": {
+       "$ref": "#/components/schemas/BlockOut"
+      },
+      "type": "array",
+      "title": "Blocks"
+     },
+     "overtime": {
+      "items": {
+       "$ref": "#/components/schemas/CellOut"
+      },
+      "type": "array",
+      "title": "Overtime"
+     },
+     "added_overtime": {
+      "type": "integer",
+      "title": "Added Overtime"
+     },
+     "moves": {
+      "items": {
+       "$ref": "#/components/schemas/MoveOut"
+      },
+      "type": "array",
+      "title": "Moves"
+     },
+     "finishes": {
+      "items": {
+       "$ref": "#/components/schemas/FinishOut"
+      },
+      "type": "array",
+      "title": "Finishes"
+     },
+     "unplaced": {
+      "type": "integer",
+      "title": "Unplaced"
+     },
+     "pending": {
+      "type": "integer",
+      "title": "Pending"
+     },
+     "kept": {
+      "type": "integer",
+      "title": "Kept"
+     }
+    },
+    "type": "object",
+    "required": [
+     "blocks",
+     "overtime",
+     "added_overtime",
+     "moves",
+     "finishes",
+     "unplaced",
+     "pending",
+     "kept"
+    ],
+    "title": "SimulationOut"
+   },
+   "SimulationsOut": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "primero": {
+      "$ref": "#/components/schemas/SimulationOut"
+     },
+     "extra": {
+      "$ref": "#/components/schemas/SimulationOut"
+     },
+     "fecha": {
+      "$ref": "#/components/schemas/SimulationOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "primero",
+     "extra",
+     "fecha"
+    ],
+    "title": "SimulationsOut"
+   },
+   "SlotOut": {
+    "properties": {
+     "start": {
+      "type": "integer",
+      "title": "Start"
+     },
+     "end": {
+      "type": "integer",
+      "title": "End"
+     }
+    },
+    "type": "object",
+    "required": [
+     "start",
+     "end"
+    ],
+    "title": "SlotOut"
+   },
+   "StaffIn": {
+    "properties": {
+     "people": {
+      "type": "integer",
+      "maximum": 500.0,
+      "minimum": 0.0,
+      "title": "People"
+     },
+     "valid_from": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid From"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "people",
+     "valid_from"
+    ],
+    "title": "StaffIn"
+   },
+   "UserOut": {
+    "properties": {
+     "user": {
+      "type": "string",
+      "title": "User"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "supervision",
+       "planificacion"
+      ],
+      "title": "Role"
+     }
+    },
+    "type": "object",
+    "required": [
+     "user",
+     "name",
+     "role"
+    ],
+    "title": "UserOut"
+   },
+   "ValidationError": {
+    "properties": {
+     "loc": {
+      "items": {
+       "anyOf": [
+        {
+         "type": "string"
+        },
+        {
+         "type": "integer"
+        }
+       ]
+      },
+      "type": "array",
+      "title": "Location"
+     },
+     "msg": {
+      "type": "string",
+      "title": "Message"
+     },
+     "type": {
+      "type": "string",
+      "title": "Error Type"
+     },
+     "input": {
+      "title": "Input"
+     },
+     "ctx": {
+      "type": "object",
+      "title": "Context"
+     }
+    },
+    "type": "object",
+    "required": [
+     "loc",
+     "msg",
+     "type"
+    ],
+    "title": "ValidationError"
+   },
+   "VersionOut": {
+    "properties": {
+     "version": {
+      "type": "integer",
+      "title": "Version"
+     },
+     "now": {
+      "$ref": "#/components/schemas/MomentOut"
+     }
+    },
+    "type": "object",
+    "required": [
+     "version",
+     "now"
+    ],
+    "title": "VersionOut"
+   },
+   "WaitIn": {
+    "properties": {
+     "block": {
+      "type": "integer",
+      "title": "Block"
+     },
+     "reason": {
+      "type": "integer",
+      "title": "Reason"
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Detail",
+      "default": ""
+     },
+     "expected": {
+      "type": "string",
+      "format": "date",
+      "title": "Expected"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "block",
+     "reason",
+     "expected"
+    ],
+    "title": "WaitIn"
+   },
+   "WaitOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "block": {
+      "type": "string",
+      "title": "Block"
+     },
+     "reason": {
+      "type": "integer",
+      "title": "Reason"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "opened": {
+      "type": "string",
+      "format": "date",
+      "title": "Opened"
+     },
+     "expected": {
+      "type": "string",
+      "format": "date",
+      "title": "Expected"
+     },
+     "closed": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed"
+     },
+     "lost_minutes": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Lost Minutes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "block",
+     "reason",
+     "detail",
+     "opened",
+     "expected",
+     "closed",
+     "lost_minutes"
+    ],
+    "title": "WaitOut"
+   }
+  }
+ }
+}
