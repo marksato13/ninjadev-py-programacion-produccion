@@ -22,7 +22,7 @@ export function Home() {
     const today = tasksIn(plan.tasks, area.id, NOW.day);
     return {
       area, total: today.length, done: today.filter((t) => pctOf(plan, t.id) === 100).length,
-      now: today.filter((t) => slots.get(t.id)!.start <= worked && slots.get(t.id)!.end > worked),
+      now: today.filter((t) => pctOf(plan, t.id) < 100 && slots.get(t.id)!.start <= worked && slots.get(t.id)!.end > worked),
     };
   });
   const soon = plan.opps
@@ -65,7 +65,7 @@ export function Home() {
                   <button type="button" className={`task${openWait(plan, t.id) ? " hold" : ""}`} key={t.id} onClick={() => openOpp(t.opp)}>
                     <span className="task-top"><Swatch color={plan.orders.find((o) => o.id === plan.opps.find((x) => x.id === t.opp)!.order)!.color} /><b>{t.opp}</b><span>{pctOf(plan, t.id)}&nbsp;%</span></span>
                     <span className="task-name">{t.name}</span>
-                    <small>{openWait(plan, t.id) ? "En espera" : slots.get(t.id)!.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(slots.get(t.id)!.end)}`}</small>
+                    <small>{openWait(plan, t.id) ? "En espera" : !t.people ? "Sin asignar" : slots.get(t.id)!.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(slots.get(t.id)!.end)}`}</small>
                   </button>
                 )) : <p className="muted">{total ? "Nada programado a esta hora" : "Libre"}</p>}
               </li>
