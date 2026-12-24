@@ -41,6 +41,16 @@ Sin estas variables nadie puede entrar en producción:
 
 El freno de intentos vive en la memoria del proceso: con varios procesos hay que llevarlo a la base de datos.
 
+## Logotipo de la empresa
+
+No está en el repositorio: falta el permiso escrito (#56). Para verlo en tu máquina, pon en `public/marca/` estos archivos y recarga:
+
+- `logo-color.png`, para fondos claros.
+- `logo-blanco.png`, para fondos oscuros.
+- `nombre.txt`, con el nombre de la empresa. Es el texto alternativo del logotipo.
+
+Git ignora esa carpeta. No la fuerces con `git add -f`.
+
 ## Dónde está cada cosa
 
 - `lib/`: cálculo del plan, sin React, con pruebas en `lib/*.test.ts`. Es provisional: cuando exista la API, el cálculo lo hace `backend/app/motor/`.

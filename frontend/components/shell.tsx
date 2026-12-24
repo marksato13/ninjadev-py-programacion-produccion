@@ -8,10 +8,12 @@ import { signOut } from "@/app/acceso/actions";
 import { DAYS, dayLabel, hhmm, NOW } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { overdue, overloads } from "@/lib/plan";
+import type { Brand } from "@/lib/brand";
 import { areaOf } from "@/lib/sample";
 import type { User } from "@/lib/session";
 
 import { Icon, type IconName } from "./icon";
+import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
 import { dismiss, resetPlan, usePlan, useToast } from "./store";
 import { Empty, Modal, Swatch } from "./ui";
@@ -29,7 +31,7 @@ const GROUPS: { title: string; links: { href: string; label: string; icon: IconN
   { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", icon: "progress" }] },
 ];
 
-const Shell = createContext<{ user: User; openOpp: (id: string) => void } | null>(null);
+const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
@@ -125,7 +127,7 @@ function Toast() {
   );
 }
 
-export function AppShell({ user, children }: { user: User; children: ReactNode }) {
+export function AppShell({ user, brand, children }: { user: User; brand: Brand | null; children: ReactNode }) {
   const [opp, openOpp] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -133,12 +135,12 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <Shell value={{ user, openOpp }}>
+    <Shell value={{ user, brand, openOpp }}>
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="app">
         <aside className="sidebar">
           <div className="hazard" aria-hidden="true" />
-          <Link href="/" className="brand">Programación de producción</Link>
+          <Link href="/" className="brand">{brand ? <Logo brand={brand} on="dark" eager /> : null}<span>Programación de producción</span></Link>
           <Nav />
         </aside>
         <div className="app-main">
