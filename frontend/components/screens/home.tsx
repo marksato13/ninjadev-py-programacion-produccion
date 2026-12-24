@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 
-import { DAYS, NOW, TOMORROW } from "@/lib/calendar";
+import { clockAt, DAYS, hhmm, NOW, TOMORROW, workedUntil } from "@/lib/calendar";
 import { hours, index, percent, plural } from "@/lib/format";
-import { finishDay, loadOf, oppStatus, score, spiStatus } from "@/lib/plan";
+import { finishDay, loadOf, openWait, oppStatus, pctOf, score, spiStatus, tasksIn, timetable } from "@/lib/plan";
 import { AREAS } from "@/lib/sample";
 
 import { useAlerts, useShell } from "../shell";
@@ -16,6 +16,15 @@ export function Home() {
   const alerts = useAlerts();
   const { openOpp } = useShell();
   const week = score(plan, (t) => t.day < 6);
+  const slots = timetable(plan);
+  const worked = workedUntil(NOW.day, NOW.clock);
+  const working = AREAS.map((area) => {
+    const today = tasksIn(plan.tasks, area.id, NOW.day);
+    return {
+      area, total: today.length, done: today.filter((t) => pctOf(plan, t.id) === 100).length,
+      now: today.filter((t) => slots.get(t.id)!.start <= worked && slots.get(t.id)!.end > worked),
+    };
+  });
   const soon = plan.opps
     .map((opp) => ({ opp, status: oppStatus(plan, opp), finish: finishDay(plan.tasks, opp.id) }))
     .filter((x) => x.status.tone !== "ok" || x.status.text === "En plazo")
@@ -44,6 +53,24 @@ export function Home() {
           <p><Pill {...spiStatus(week.spi)} /></p>
           <p className="muted">Hecho el {percent(week.done)} del trabajo de la semana. A esta hora tocaba el {percent(week.due)}.</p>
           <Link href="/avance">Ver el tablero de avance</Link>
+        </section>
+
+        <section className="card full">
+          <h2>Ahora en planta, {hhmm(NOW.clock)}</h2>
+          <ul className="floor">
+            {working.map(({ area, total, done, now }) => (
+              <li key={area.id}>
+                <h3>{area.name}<small>{total ? `${done} de ${total} hechas hoy` : "Sin trabajo hoy"}</small></h3>
+                {now.length ? now.map((t) => (
+                  <button type="button" className={`task${openWait(plan, t.id) ? " hold" : ""}`} key={t.id} onClick={() => openOpp(t.opp)}>
+                    <span className="task-top"><Swatch color={plan.orders.find((o) => o.id === plan.opps.find((x) => x.id === t.opp)!.order)!.color} /><b>{t.opp}</b><span>{pctOf(plan, t.id)}&nbsp;%</span></span>
+                    <span className="task-name">{t.name}</span>
+                    <small>{openWait(plan, t.id) ? "En espera" : slots.get(t.id)!.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(slots.get(t.id)!.end)}`}</small>
+                  </button>
+                )) : <p className="muted">{total ? "Nada programado a esta hora" : "Libre"}</p>}
+              </li>
+            ))}
+          </ul>
         </section>
 
         <section className="card">

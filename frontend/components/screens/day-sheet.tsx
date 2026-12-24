@@ -8,11 +8,14 @@ import { loadOf } from "@/lib/plan";
 import { areaOf, AREAS, WAIT_REASONS } from "@/lib/sample";
 import { sheetCsv, sheetRows, sheetText } from "@/lib/sheet";
 
+import { Logo } from "../logo";
+import { useShell } from "../shell";
 import { notify, usePlan } from "../store";
 import { Empty, PageHead } from "../ui";
 
 export function DaySheet() {
   const plan = usePlan();
+  const { brand } = useShell();
   const [day, setDay] = useState(TOMORROW);
   const [area, setArea] = useState("");
   const [split, setSplit] = useState(false);
@@ -62,6 +65,7 @@ export function DaySheet() {
         <article className={`sheet${split ? " split" : ""}`}>
           <header>
             <div className="hazard" aria-hidden="true" />
+            {brand ? <Logo brand={brand} on="light" width={150} eager /> : null}
             <h2>Hoja de trabajo</h2>
             <p><b>{DAYS[day].name} {DAYS[day].date}</b>, de 08:00 a {hhmm(DAYS[day].close)}{DAYS[day].close > 13 * 60 ? ", refrigerio de 13:00 a 14:00" : ""}</p>
             <p>Motivos de espera: {WAIT_REASONS.map((r, i) => `${i + 1}: ${r}`).join("; ")}. Los minutos son de reloj.</p>

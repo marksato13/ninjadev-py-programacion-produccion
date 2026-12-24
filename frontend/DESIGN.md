@@ -15,7 +15,9 @@ Dial: ENERGY 2 / RHYTHM 1 / MOTION 1
 | Tema | Claro, sin selector | Se usa con luz de planta y acompaña a la hoja impresa |
 | Cajas | Tarjetas blancas de 8 px, sin sombra | Separan tareas distintas. La sombra queda para lo que flota |
 | Iconos | Trazo propio, solo en menú y botones conocidos | Ayudan a localizar; siempre llevan nombre |
-| Identidad | Sin logotipo ni nombre de la empresa cliente | Repositorio público y autorización pendiente (#56) |
+| Identidad | El logotipo se lee de `public/marca/`, que Git ignora; sin esa carpeta se ve el nombre del sistema | Repositorio público y autorización pendiente (#56) |
+| Acceso | Carretera en perspectiva, dibujada en SVG | Es lo que la planta señaliza; no usa fotos sin permiso |
+| Menú | Gris oscuro `#2b2b2a` con ámbar | El logotipo blanco se lee y el ámbar queda para lo activo |
 
 ## Qué mejora del prototipo
 
