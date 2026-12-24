@@ -74,6 +74,15 @@ jobs:
       # Usa el Chrome que ya trae la máquina del CI: no descarga navegadores.
       - run: npm run e2e
 
+  # Es la comprobación que exige la rama: pasa solo si pasan todas las versiones.
+  backend-todas:
+    name: Backend
+    needs: backend
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - run: test "${{ needs.backend.result }}" = success
+
   backend:
     name: Backend / PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
