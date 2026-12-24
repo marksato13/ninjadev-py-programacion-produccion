@@ -208,35 +208,42 @@ function Compare({ plan, after, sim, from }: { plan: Plan; after: Plan; sim: Sim
   const area = touched.find((a) => a.id === picked)?.id ?? touched.toSorted((a, b) => peak(b.id) - peak(a.id))[0].id;
   const first = Math.min(from, DAYS.length - 4);
   const days = DAYS.slice(first, first + 4);
-  const original = new Map(plan.tasks.map((t) => [t.id, t.day]));
+  /* Por actividad y día: lo que queda de una actividad a medias llega con otro identificador. */
+  const original = new Set(plan.tasks.map((t) => `${t.root}|${t.day}`));
 
-  const side = (title: string, source: Plan) => (
-    <section className="card compare">
-      <h3>{title}</h3>
-      <div className="compare-days">
-        {days.map((d) => {
-          const load = loadOf(source, area, d.id);
-          return (
-            <div key={d.id} className={load.over > 0 ? "over" : undefined}>
-              <h4>{dayLabel(d.id)}</h4>
-              <ul>
-                {tasksIn(source.tasks, area, d.id).map((t) => (
-                  <li key={t.id} className={original.get(t.id) === d.id ? undefined : "moved"}><b>{t.opp}</b> {t.name}<span>{hours(t.minutes)}</span></li>
-                ))}
-              </ul>
-              <p className={load.over > 0 ? "bad-text" : undefined}>{loadText(load)}, {hours(load.load)} de {hours(load.capacity)}{load.overtime ? ` y ${hours(load.overtime)} extra` : ""}</p>
-              <Bar value={load.ratio} tone={loadTone(load)} />
-            </div>
-          );
-        })}
+  const side = (title: string, source: Plan, day: number) => {
+    const load = loadOf(source, area, day);
+    const list = tasksIn(source.tasks, area, day);
+    return (
+      <div className={`compare-side${load.over > 0 ? " over" : ""}`}>
+        <h4>{title}</h4>
+        {list.length ? (
+          <ul>
+            {list.map((t) => (
+              <li key={t.id} className={original.has(`${t.root}|${day}`) ? undefined : "moved"}><b>{t.opp}</b> {t.name}<span>{hours(t.minutes)}</span></li>
+            ))}
+          </ul>
+        ) : <p className="muted">Libre</p>}
+        <p className={`compare-load${load.over > 0 ? " bad-text" : ""}`}><span>{loadText(load)}</span><span>{hours(load.load)} de {hours(load.capacity)}{load.overtime ? ` y ${hours(load.overtime)} extra` : ""}</span></p>
+        <Bar value={load.ratio} tone={loadTone(load)} />
       </div>
-    </section>
-  );
+    );
+  };
 
   return (
     <div className="stack">
       <Segmented label="Área que se compara" value={area} onChange={setPicked} options={touched.map((a) => ({ value: a.id, label: a.name }))} />
-      <div className="compare-pair">{side("Antes", plan)}{side("Después", after)}</div>
+      <div className="card compare">
+        <div className="compare-days">
+          {days.map((d) => (
+            <section key={d.id} className={[plan, after].some((p) => tasksIn(p.tasks, area, d.id).length) ? undefined : "idle"}>
+              <h3>{dayLabel(d.id)}</h3>
+              {side("Antes", plan, d.id)}
+              {side("Después", after, d.id)}
+            </section>
+          ))}
+        </div>
+      </div>
       <p className="muted">Con borde discontinuo, lo que cambia de día.</p>
     </div>
   );

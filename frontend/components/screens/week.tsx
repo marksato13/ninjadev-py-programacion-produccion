@@ -30,6 +30,8 @@ export function Week({ initialOrder }: { initialOrder: string }) {
   const [risky, setRisky] = useState(false);
   const [open, setOpen] = useState<ReadonlySet<string>>(new Set());
   const [all, setAll] = useState(false);
+  /* Solo cuenta en pantallas angostas: en las demás los filtros están siempre a la vista. */
+  const [filters, setFilters] = useState(false);
 
   const status = useMemo(() => new Map(plan.opps.map((o) => [o.id, oppStatus(plan, o)])), [plan]);
   const orders = new Map(plan.orders.map((o) => [o.id, o]));
@@ -68,14 +70,13 @@ export function Week({ initialOrder }: { initialOrder: string }) {
     return (
       <li key={task.id}>
         <button type="button" className={`task${wait ? " hold" : ""}${done ? " done" : ""}`} onClick={() => openOpp(task.opp)}>
-          <span className="task-top"><Swatch color={own.color} /><b>{task.opp}</b><span>{hours(task.minutes)}</span></span>
+          <span className="task-top"><Swatch color={own.color} /><b>{task.opp}</b><span>{hours(task.minutes)}</span>{done ? <><Icon name="check" /><span className="sr">, hecho</span></> : null}</span>
           <span className="task-name">{task.name}</span>
-          {own.priority === "alta" || task.lot || wait || done ? (
+          {(own.priority === "alta" && !done) || task.lot || wait ? (
             <span className="tags">
-              {own.priority === "alta" ? <span className="tag high">Alta</span> : null}
+              {own.priority === "alta" && !done ? <span className="tag high">Alta</span> : null}
               {task.lot ? <span className="tag">{task.lot}</span> : null}
               {wait ? <span className="tag hold">En espera</span> : null}
-              {done ? <span className="tag">Hecho</span> : null}
             </span>
           ) : null}
         </button>
@@ -88,13 +89,14 @@ export function Week({ initialOrder }: { initialOrder: string }) {
       <PageHead
         icon="week"
         title="Programa de la semana"
-        actions={
+        actions={<>
+          <Segmented label="Ver el programa" value={view} onChange={setView} options={[{ value: "area", label: "Por área" }, { value: "pedido", label: "Por pedido" }]} />
           <div className="week-nav">
             <button type="button" className="icon-btn" aria-label="Semana anterior" disabled={!weeks.includes(week - 1)} onClick={() => goWeek(week - 1)}><Icon name="left" /></button>
             <b aria-live="polite">{days[0].date} a {days.at(-1)!.date}</b>
             <button type="button" className="icon-btn" aria-label="Semana siguiente" disabled={!weeks.includes(week + 1)} onClick={() => goWeek(week + 1)}><Icon name="right" /></button>
           </div>
-        }
+        </>}
       >
         {plural(plan.tasks.filter((t) => DAYS[t.day].week === week).length, "actividad", "actividades")} en {AREAS.length} áreas
       </PageHead>
@@ -105,8 +107,8 @@ export function Week({ initialOrder }: { initialOrder: string }) {
         </Notice>
       ))}
 
-      <div className="toolbar card">
-        <Segmented label="Ver el programa" value={view} onChange={setView} options={[{ value: "area", label: "Por área" }, { value: "pedido", label: "Por pedido" }]} />
+      <button type="button" className="btn filter-btn" aria-expanded={filters} aria-controls="filters" onClick={() => setFilters(!filters)}><Icon name="filter" />Filtros{filtered ? ` (${[area, order, family, risky].filter(Boolean).length})` : ""}</button>
+      <div className={`toolbar card${filters ? "" : " folded"}`} id="filters">
         <div className="field"><label htmlFor="f-area">Área</label>
           <select id="f-area" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todas</option>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
         <div className="field"><label htmlFor="f-order">Pedido</label>
@@ -114,7 +116,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
         <div className="field"><label htmlFor="f-family">Familia</label>
           <select id="f-family" value={family} onChange={(e) => setFamily(e.target.value)}><option value="">Todas</option>{Object.entries(FAMILIES).map(([id, f]) => <option key={id} value={id}>{f.name}</option>)}</select></div>
         <label className="check"><input type="checkbox" checked={risky} onChange={(e) => setRisky(e.target.checked)} />Solo con problemas</label>
-        {view === "area" ? <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />Mostrar todas las actividades</label> : null}
+        {view === "area" ? <label className="check"><input type="checkbox" checked={all} onChange={(e) => setAll(e.target.checked)} />Mostrar todo</label> : null}
         {filtered ? <button type="button" className="btn quiet" onClick={clear}>Quitar filtros</button> : null}
       </div>
 
@@ -194,8 +196,8 @@ export function Week({ initialOrder }: { initialOrder: string }) {
                         return (
                           <tr key={opp.id}>
                             <th scope="row"><button type="button" className="link" onClick={() => openOpp(opp.id)}>{opp.id}</button></th>
-                            <td data-label="Producto">{opp.product}<small>{plural(opp.qty, "unidad", "unidades")}, {delivered(opp)} entregadas ({percent(delivered(opp) / opp.qty)})</small></td>
-                            <td data-label="Ruta"><Route opp={opp} step={routeStep(plan, opp)} /></td>
+                            <td data-label="Producto" className="wide">{opp.product}<small>{plural(opp.qty, "unidad", "unidades")}, {delivered(opp)} entregadas ({percent(delivered(opp) / opp.qty)})</small></td>
+                            <td data-label="Ruta" className="wide"><Route opp={opp} step={routeStep(plan, opp)} /></td>
                             <td data-label="Comercial" className="nowrap">{isoLabel(opp.commercial)}</td>
                             <td data-label="Termina" className={`nowrap${isLate(opp, finish) ? " bad-text" : ""}`}>{finish === null ? "Sin actividades" : dayLabel(finish)}</td>
                             <td data-label="Estado"><Pill {...status.get(opp.id)!} /></td>

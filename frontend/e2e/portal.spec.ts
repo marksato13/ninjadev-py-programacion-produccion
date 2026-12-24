@@ -93,6 +93,47 @@ for (const width of [360, 390, 768, 1024, 1440]) {
   });
 }
 
+test("en el teléfono, la barra inferior cambia de pantalla y los filtros se abren al pedirlos", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await enter(page);
+  const bar = page.getByRole("navigation", { name: "Pantallas de uso diario" });
+  await expect(bar.getByRole("link")).toHaveCount(5);
+  await bar.getByRole("link", { name: "Programa" }).click();
+  await expect(page).toHaveURL(/\/programa$/);
+  await expect(bar.locator("[aria-current=page]")).toHaveText("Programa");
+  await expect(page.locator("#f-order")).toBeHidden();
+  await page.getByRole("button", { name: "Filtros" }).click();
+  await page.locator("#f-order").selectOption("PV-0412");
+  await expect(page.getByRole("button", { name: "Filtros (1)" })).toBeVisible();
+  /* Lo último de la página no queda debajo de la barra. */
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  const last = await page.locator(".week").boundingBox();
+  expect(last!.y + last!.height).toBeLessThan((await bar.boundingBox())!.y);
+});
+
+test("lo que recibe el foco en el pedido no queda debajo de la barra de guardar", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 720 });
+  await enter(page, "/pedidos");
+  await page.getByLabel("Pedido de venta").focus();
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press("Tab");
+    const hidden = await page.evaluate(() => {
+      const bar = document.querySelector(".confirm-bar")!;
+      const el = document.activeElement!;
+      return !bar.contains(el) && el.tagName === "INPUT" && el.getBoundingClientRect().bottom > bar.getBoundingClientRect().top;
+    });
+    expect(hidden).toBe(false);
+  }
+});
+
+test("en una tablet acostada la semana se ve entera, con el menú angosto", async ({ page }) => {
+  await page.setViewportSize({ width: 1024, height: 768 });
+  await enter(page, "/programa");
+  await expect(page.locator(".day-tabs")).toBeHidden();
+  await expect(page.locator(".week thead th:visible")).toHaveCount(7);
+  await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Reprogramar" })).toBeVisible();
+});
+
 for (const width of [360, 1440]) {
   test(`accesibilidad automática (WCAG 2.2 AA) a ${width} px`, async ({ page }) => {
     test.setTimeout(90_000);

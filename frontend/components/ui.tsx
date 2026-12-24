@@ -35,11 +35,11 @@ export function Notice({ tone, title, live, children, actions }: { tone: Tone; t
   return (
     <div className={`notice ${tone}`} role={live ? "alert" : undefined}>
       <span className="notice-mark" aria-hidden="true">{MARK[tone]}</span>
-      <div>
+      <div className="notice-body">
         {title ? <h2>{title}</h2> : null}
         <div>{children}</div>
-        {actions ? <div className="row">{actions}</div> : null}
       </div>
+      {actions ? <div className="row">{actions}</div> : null}
     </div>
   );
 }

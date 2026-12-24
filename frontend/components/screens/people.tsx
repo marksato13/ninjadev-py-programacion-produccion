@@ -53,7 +53,7 @@ export function People() {
   const over = AREAS.map((a) => ({ a, load: loadOf(plan, a.id, day) })).filter((x) => x.load.over > 0);
   const groups = AREAS.filter((a) => !area || a.id === area)
     .map((a) => ({ a, tasks: tasksIn(plan.tasks, a.id, day).filter((t) => !only || check(plan, t).tone !== "ok") }))
-    .filter((g) => g.tasks.length);
+    .filter((g) => g.tasks.length || !only);
 
   const setPeople = (id: string, people: number) =>
     commit({ method: "PUT", path: `/blocks/${id}/people`, body: { people }, optimistic: (p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === id ? { ...t, people } : t)) }) });
@@ -72,76 +72,59 @@ export function People() {
 
       {over.map(({ a, load }) => (
         <Notice key={a.id} tone="bad" title={`${a.name}: faltan ${hours(load.over)}`} actions={<Link className="btn primary" href="/reprogramar">Reprogramar</Link>}>
-          <p>Repartir mejor a la gente no alcanza: hay {hours(load.load)} de trabajo y {hours(load.capacity)} de capacidad. Reprograma, o aprueba horas extra en la tabla de abajo.</p>
+          <p>Repartir mejor a la gente no alcanza: hay {hours(load.load)} de trabajo y {hours(load.capacity)} de capacidad. Reprograma, o aprueba horas extra en su fila.</p>
         </Notice>
       ))}
 
       <section>
-        <h2>Capacidad por área</h2>
-        <div className="card table-card">
-          <div className="table-wrap">
-            <table className="table" key={day}>
-              <thead><tr><th scope="col">Área</th><th scope="col">Presentes</th><th scope="col">Carga</th><th scope="col" className="num">Horas libres</th><th scope="col">Horas extra</th></tr></thead>
-              <tbody>
-                {AREAS.map((a) => {
-                  const key = cell(a.id, day);
-                  const load = loadOf(plan, a.id, day);
-                  const present = presentIn(plan, a.id, day);
-                  const staff = staffIn(plan, a.id, day);
-                  return (
-                    <tr key={a.id}>
-                      <th scope="row">{a.name}</th>
-                      <td data-label="Presentes">
-                        <Stepper label={`presentes en ${a.name}`} value={present} max={staff} onChange={(n) => void setPresent(a.id, n)} />
-                        <small>de {staff}</small>
-                      </td>
-                      <td data-label="Carga"><span className="bar-text"><Bar value={load.ratio} tone={loadTone(load)} />{loadText(load)}</span></td>
-                      <td data-label="Horas libres" className={`num${load.over ? " bad-text" : ""}`}>{load.over ? `Faltan ${hours(load.over)}` : hours(Math.max(0, load.capacity - load.load))}</td>
-                      <td data-label="Horas extra"><Overtime key={plan.overtime[key] ?? 0} id={`ot-${a.id}`} name={a.name} minutes={plan.overtime[key] ?? 0} onSave={(n) => void setOvertime(a.id, n)} /></td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
-          </div>
-        </div>
-        <p className="muted">Las horas extra se suman aparte: cubren lo que falta, no suben la capacidad normal.</p>
-      </section>
-
-      <section>
-        <h2>Personas por actividad</h2>
+        <h2>Personas por área y actividad</h2>
         <div className="toolbar card">
           <div className="field"><label htmlFor="p-area">Área</label>
             <select id="p-area" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todas</option>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
           <label className="check"><input type="checkbox" checked={only} onChange={(e) => setOnly(e.target.checked)} />Solo lo que necesita atención</label>
         </div>
-        {groups.length ? null : <Empty>{only ? "Nada necesita atención este día." : "Este día no hay actividades en esta área."}</Empty>}
-        {groups.map(({ a, tasks }) => (
-          <section key={a.id} className="card table-card" aria-labelledby={`g-${a.id}`}>
-            <h3 id={`g-${a.id}`}>{a.name}</h3>
+        {groups.length ? (
+          <div className="card table-card">
             <div className="table-wrap">
-              <table className="table">
+              <table className="table roster" key={day}>
                 <thead><tr><th scope="col">Actividad</th><th scope="col">Horario</th><th scope="col" className="num">Trabajo</th><th scope="col">Personas</th><th scope="col" className="num">Duración</th><th scope="col">Revisión</th></tr></thead>
-                <tbody>
-                  {tasks.map((t) => {
-                    const time = duration(t);
-                    return (
-                      <tr key={t.id}>
-                        <th scope="row"><button type="button" className="link" onClick={() => openOpp(t.opp)}><Swatch color={orders.get(t.opp)!.color} />{t.opp}</button> <span className="normal">{t.name}</span></th>
-                        <td data-label="Horario" className="nowrap">{t.people ? slotLabel(t.slot, day) : "Sin asignar"}</td>
-                        <td data-label="Trabajo" className="num">{hours(t.minutes)}</td>
-                        <td data-label="Personas"><Stepper label={`personas en ${t.name} de ${t.opp}`} value={t.people} max={staffIn(plan, a.id, day)} onChange={(n) => void setPeople(t.id, n)} /></td>
-                        <td data-label="Duración" className="num">{time === null ? "Sin asignar" : hours(time)}</td>
-                        <td data-label="Revisión"><Pill {...check(plan, t)} /></td>
+                {groups.map(({ a, tasks }) => {
+                  const key = cell(a.id, day);
+                  const load = loadOf(plan, a.id, day);
+                  const staff = staffIn(plan, a.id, day);
+                  return (
+                    <tbody key={a.id}>
+                      <tr className="group">
+                        <th scope="rowgroup" colSpan={6}>
+                          <div className="group-head">
+                            <h3>{a.name}</h3>
+                            <div className="group-load"><Bar value={load.ratio} tone={loadTone(load)} /><span className={load.over ? "bad-text" : undefined}>{tasks.length ? loadText(load) : "Sin actividades"}, {load.over ? `faltan ${hours(load.over)}` : `${hours(Math.max(0, load.capacity - load.load))} libres`}</span></div>
+                            <div className="group-field"><span>Presentes, de {staff}</span><Stepper label={`presentes en ${a.name}`} value={presentIn(plan, a.id, day)} max={staff} onChange={(n) => void setPresent(a.id, n)} /></div>
+                            <div className="group-field"><span aria-hidden="true">Horas extra</span><Overtime key={plan.overtime[key] ?? 0} id={`ot-${a.id}`} name={a.name} minutes={plan.overtime[key] ?? 0} onSave={(n) => void setOvertime(a.id, n)} /></div>
+                          </div>
+                        </th>
                       </tr>
-                    );
-                  })}
-                </tbody>
+                      {tasks.map((t) => {
+                        const time = duration(t);
+                        return (
+                          <tr key={t.id}>
+                            <th scope="row"><button type="button" className="link" onClick={() => openOpp(t.opp)}><Swatch color={orders.get(t.opp)!.color} />{t.opp}</button> <span className="normal">{t.name}</span></th>
+                            <td data-label="Horario" className="nowrap">{t.people ? slotLabel(t.slot, day) : "Sin asignar"}</td>
+                            <td data-label="Trabajo" className="num">{hours(t.minutes)}</td>
+                            <td data-label="Personas"><Stepper label={`personas en ${t.name} de ${t.opp}`} value={t.people} max={staff} onChange={(n) => void setPeople(t.id, n)} /></td>
+                            <td data-label="Duración" className="num">{time === null ? "Sin asignar" : hours(time)}</td>
+                            <td data-label="Revisión"><Pill {...check(plan, t)} /></td>
+                          </tr>
+                        );
+                      })}
+                    </tbody>
+                  );
+                })}
               </table>
             </div>
-          </section>
-        ))}
-        <p className="muted">Se asigna cuántas personas, no quiénes.</p>
+          </div>
+        ) : <Empty>Nada necesita atención este día.</Empty>}
+        <p className="muted">Se asigna cuántas personas, no quiénes. Las horas extra se suman aparte: cubren lo que falta, no suben la capacidad normal.</p>
       </section>
 
       <Staff />

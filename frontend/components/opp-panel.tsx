@@ -85,7 +85,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
             </ul>
           </section>
           {opp.state !== "entregado" && tasks.some((t) => pctOf(plan, t.id) < 100)
-            ? <Link className="btn primary" href={`/reprogramar?opp=${id}`} onClick={close}>Reprogramar {id}</Link>
+            ? <Link className="btn primary" href={`/reprogramar?opp=${encodeURIComponent(id)}`} onClick={close}>Reprogramar {id}</Link>
             : <p className="muted">No queda nada que reprogramar en esta O.P.P.</p>}
         </div>
       )}

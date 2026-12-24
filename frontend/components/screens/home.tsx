@@ -52,6 +52,8 @@ export function Home() {
       now: today.filter((t) => pctOf(plan, t.id) < 100 && t.slot.start <= worked && t.slot.end > worked),
     };
   });
+  const active = working.filter((w) => w.now.length);
+  const idle = working.filter((w) => !w.now.length);
   const total = working.reduce((n, w) => n + w.total, 0);
   const done = working.reduce((n, w) => n + w.done, 0);
   const soon = plan.opps
@@ -100,7 +102,7 @@ export function Home() {
           {alerts.length ? (
             <ul className="todo">
               {alerts.map((a) => (
-                <li key={a.id} className={a.tone}><div><b>{a.title}</b><p>{a.text}</p></div><Link className="btn" href={a.href}>Resolver<span className="sr">: {a.title}</span></Link></li>
+                <li key={a.id} className={a.tone}><div><b>{a.title}</b><p>{a.text}</p></div><Link className="btn" href={a.href}>{a.action}<span className="sr">: {a.title}</span></Link></li>
               ))}
             </ul>
           ) : <Empty>Nada pendiente: todo cabe, nada está atrasado ni en espera.</Empty>}
@@ -118,20 +120,26 @@ export function Home() {
 
         <section className="card full">
           <h2>Ahora en planta, {hhmm(NOW.clock)}</h2>
+          {active.length ? null : <Empty>Ninguna área tiene trabajo programado a esta hora.</Empty>}
           <ul className="floor">
-            {working.map((w) => (
+            {active.map((w) => (
               <li key={w.area.id}>
-                <h3>{w.area.name}<small>{w.total ? `${w.done} de ${w.total} hechas hoy` : "Sin trabajo hoy"}</small></h3>
-                {w.now.length ? w.now.map((t) => (
+                <h3>{w.area.name}<small>{w.done} de {w.total} hechas hoy</small></h3>
+                {w.now.map((t) => (
                   <button type="button" className={`task${openWait(plan, t.id) ? " hold" : ""}`} key={t.id} onClick={() => openOpp(t.opp)}>
                     <span className="task-top"><Swatch color={plan.orders.find((o) => o.id === plan.opps.find((x) => x.id === t.opp)!.order)!.color} /><b>{t.opp}</b><span>{pctOf(plan, t.id)}&nbsp;%</span></span>
                     <span className="task-name">{t.name}</span>
                     <small>{openWait(plan, t.id) ? "En espera" : !t.people ? "Sin asignar" : t.slot.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(t.slot.end, NOW.day)}`}</small>
                   </button>
-                )) : <p className="muted">{!w.total ? "Libre" : w.done === w.total ? "Terminó lo de hoy" : "Nada programado a esta hora"}</p>}
+                ))}
               </li>
             ))}
           </ul>
+          {idle.length ? (
+            <ul className="floor-idle" aria-label="Áreas sin trabajo a esta hora">
+              {idle.map((w) => <li key={w.area.id}><b>{w.area.name}</b><span>{!w.total ? "Sin trabajo hoy" : w.done === w.total ? "Terminó lo de hoy" : `Nada a esta hora, ${w.done} de ${w.total} hechas`}</span></li>)}
+            </ul>
+          ) : null}
         </section>
 
         <section className="card full">

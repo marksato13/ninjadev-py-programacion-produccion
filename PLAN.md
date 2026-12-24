@@ -28,7 +28,7 @@ Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin espe
 - Motor de calendario, carga, programación y reparto, con pruebas en `backend/tests/motor/`.
 - [#10](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/10) · Vista de la semana con datos inventados, en `frontend/` ([#93](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/93)).
 - [#5](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/5) y [#71](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/71) a [#75](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/75) · Modelo de datos, migraciones y API, en `backend/`, con pruebas contra PostgreSQL 16 y 18.
-- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Pantallas conectadas a la API, con pruebas de extremo a extremo contra la base, en `frontend/`.
+- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Pantallas conectadas a la API, con pruebas de extremo a extremo contra la base, en `frontend/`. La interfaz se adapta a teléfono, tablet y escritorio; las decisiones están en `frontend/DESIGN.md`.
 - RNF-02 · Respaldo y restauración, en `infra/`, comprobados por el CI.
 
 ## Dónde está el detalle
