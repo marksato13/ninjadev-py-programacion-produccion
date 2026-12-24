@@ -11,7 +11,6 @@ export const metadata: Metadata = {
   title: { default: "Programación de producción", template: "%s | Programación de producción" },
   description: "Programa de la semana, reparto del trabajo del día y avance.",
   robots: { index: false, follow: false },
-  icons: { icon: "data:," },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

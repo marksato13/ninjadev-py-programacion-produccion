@@ -159,3 +159,19 @@ export function routeStep(plan: Plan, opp: Opp): number {
   const next = plan.tasks.filter((t) => t.opp === opp.id && pctOf(plan, t.id) < 100).sort((a, b) => a.seq - b.seq)[0];
   return next ? Math.max(0, route.indexOf(next.area)) : route.length;
 }
+
+/* ---------- Guardado ---------- */
+
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === "object" && value !== null && !Array.isArray(value);
+
+/** Lo guardado puede venir de otra versión o estar dañado: solo se usa si todo encaja. */
+export function isPlan(value: unknown): value is Plan {
+  if (!isRecord(value)) return false;
+  const lists = ["orders", "opps", "tasks", "baseline", "waits", "log"].every((key) => Array.isArray(value[key]));
+  if (!lists || !["progress", "present", "overtime"].every((key) => isRecord(value[key]))) return false;
+  const { orders, opps, tasks, baseline } = value as Plan;
+  const orderIds = new Set(orders.map((o) => o?.id));
+  const oppIds = new Set(opps.map((o) => o?.id));
+  return opps.every((o) => orderIds.has(o?.order) && o.family in FAMILIES && Array.isArray(o.deliveries)) &&
+    [...tasks, ...baseline].every((t) => oppIds.has(t?.opp) && DAYS[t.day] !== undefined && AREAS.some((a) => a.id === t.area));
+}

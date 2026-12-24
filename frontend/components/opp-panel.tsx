@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
-import { hours, plural } from "@/lib/format";
+import { hours, lowerFirst, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, timetable } from "@/lib/plan";
 import { areaOf, FAMILIES } from "@/lib/sample";
 
@@ -78,13 +78,15 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
                     <b>{t.name}</b>
                     <span>{areaOf(t.area).name}, {DAYS[t.day].short.toLowerCase()} {DAYS[t.day].date}, {slotLabel(slots.get(t.id)!, t.day)}</span>
                     <span>{hours(t.minutes)}, {plural(t.people, "persona")}, avance {pctOf(plan, t.id)} %</span>
-                    {wait ? <span className="tag hold">En espera: {wait.reason.toLowerCase()}</span> : null}
+                    {wait ? <span className="tag hold">En espera: {lowerFirst(wait.reason)}</span> : null}
                   </li>
                 );
               })}
             </ul>
           </section>
-          <Link className="btn primary" href={`/reprogramar?opp=${id}`} onClick={close}>Reprogramar {id}</Link>
+          {tasks.some((t) => pctOf(plan, t.id) < 100)
+            ? <Link className="btn primary" href={`/reprogramar?opp=${id}`} onClick={close}>Reprogramar {id}</Link>
+            : <p className="muted">Todas sus actividades están hechas: no queda nada que reprogramar.</p>}
         </div>
       )}
     </Modal>

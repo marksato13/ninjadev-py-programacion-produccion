@@ -3,7 +3,7 @@
 import { useState } from "react";
 
 import { DAYS, dayLabel, hhmm, isoLabel, NOW, TOMORROW } from "@/lib/calendar";
-import { hours, plural } from "@/lib/format";
+import { hours, lowerFirst, plural } from "@/lib/format";
 import { finishDay, loadOf, oppStatus, openWait, overloads, pctOf, tasksIn } from "@/lib/plan";
 import { areaOf, AREAS, WAIT_REASONS } from "@/lib/sample";
 import { setsPriority } from "@/lib/roles";
@@ -24,7 +24,7 @@ export function Reschedule({ initialOpp, waits }: { initialOpp?: string; waits: 
   const [tab, setTab] = useState<"cambio" | "esperas">(waits ? "esperas" : "cambio");
   return (
     <>
-      <PageHead title="Reprogramar">Prueba un cambio, mira a quién afecta y confirma. Hasta entonces nada se mueve.</PageHead>
+      <PageHead icon="shift" title="Reprogramar">Prueba un cambio, mira a quién afecta y confirma. Hasta entonces nada se mueve.</PageHead>
       <Segmented label="Qué quieres hacer" value={tab} onChange={setTab} options={[{ value: "cambio", label: "Urgente o cambio de fecha" }, { value: "esperas", label: "Actividades en espera" }]} />
       {tab === "cambio" ? <ChangePlan initialOpp={initialOpp} /> : <Waits />}
     </>
@@ -67,7 +67,7 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
         ...next,
         orders: mode === "fecha" ? next.orders : next.orders.map((o) => (o.id === opp.order ? { ...o, priority: "alta" as const } : o)),
         opps: mode === "fecha" ? next.opps.map((o) => (o.id === opp.id ? { ...o, planned: DAYS[finish].iso } : o)) : next.opps,
-        log: [{ id: `r${p.log.length + 1}`, who: user.name, reason: reason.trim(), text: `${opp.id}: ${MODES.find((m) => m.value === mode)!.title.toLowerCase()}, desde el ${dayLabel(day)} a las ${hhmm(clock)}. ${plural(sim.changes.length, "actividad movida", "actividades movidas")}.` }, ...p.log],
+        log: [{ id: `r${p.log.length + 1}`, who: user.name, reason: reason.trim(), text: `${opp.id}: ${lowerFirst(MODES.find((m) => m.value === mode)!.title)}, desde el ${dayLabel(day)} a las ${hhmm(clock)}. ${plural(sim.changes.length, "actividad movida", "actividades movidas")}.` }, ...p.log],
       };
     }, `Programa actualizado. Rige desde el ${dayLabel(day)} a las ${hhmm(clock)}.`);
     setReason("");
@@ -82,12 +82,16 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
         </Notice>
       ) : null}
 
+      {initialOpp && chosen === initialOpp && opp.id !== initialOpp ? (
+        <Notice tone="idle"><p>{plan.opps.some((o) => o.id === initialOpp) ? `${initialOpp} ya está terminada y no se puede reprogramar.` : `${initialOpp} no existe.`} Se muestra {opp.id}.</p></Notice>
+      ) : null}
+
       <section className="card">
         <h2>Qué cambia</h2>
         <div className="form-grid">
           <div className="field span-2"><label htmlFor="r-opp">O.P.P.</label>
             <select id="r-opp" value={opp.id} onChange={(e) => setOpp(e.target.value)}>{open.map((o) => <option key={o.id} value={o.id}>{o.id}, {o.product}, {o.order}</option>)}</select>
-            <p className="hint">Fecha comercial: {isoLabel(opp.commercial)}. Hoy está: {oppStatus(plan, opp).text.toLowerCase()}.</p></div>
+            <p className="hint">Fecha comercial: {isoLabel(opp.commercial)}. Hoy está: {lowerFirst(oppStatus(plan, opp).text)}.</p></div>
           <div className="field"><label htmlFor="r-day">Rige desde el día</label>
             <select id="r-day" value={day} onChange={(e) => {
               const next = Number(e.target.value);
@@ -288,7 +292,7 @@ function Waits() {
             {open.map((w) => {
               const task = taskOf(w.task);
               return (
-                <li key={w.id}><div><b>{task ? `${task.opp}, ${task.name}` : "Actividad retirada"}</b><p>{w.reason}{w.detail ? `: ${w.detail.toLowerCase()}` : ""}</p><small>{task ? `${areaOf(task.area).name}. ` : ""}Se resolvería el {dayLabel(w.until)}</small></div>
+                <li key={w.id}><div><b>{task ? `${task.opp}, ${task.name}` : "Actividad retirada"}</b><p>{w.reason}{w.detail ? `: ${lowerFirst(w.detail)}` : ""}</p><small>{task ? `${areaOf(task.area).name}. ` : ""}Se resolvería el {dayLabel(w.until)}</small></div>
                   <button type="button" className="btn" onClick={() => commit((p) => ({ ...p, waits: p.waits.map((x) => (x.id === w.id ? { ...x, closed: NOW.day } : x)) }), "Espera cerrada. La actividad vuelve a contar en el programa.")}>Cerrar<span className="sr"> la espera de {task?.opp}</span></button></li>
               );
             })}

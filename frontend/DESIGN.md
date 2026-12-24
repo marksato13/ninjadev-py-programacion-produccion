@@ -2,7 +2,9 @@
 
 Herramienta de trabajo para supervisión y planificación, en escritorio y en tablet dentro de la planta. Sigue el prototipo de alta fidelidad del repositorio privado y lo mejora. Primero la claridad.
 
-Dial: ENERGY 2 / RHYTHM 1 / MOTION 1
+Dial: ENERGY 2 / RHYTHM 2 / MOTION 1
+
+El acceso y el inicio son la portada del portal y llevan el color. Las pantallas de trabajo siguen sobrias: ahí manda el dato.
 
 | Decisión | Valor | Motivo |
 |---|---|---|
@@ -16,14 +18,18 @@ Dial: ENERGY 2 / RHYTHM 1 / MOTION 1
 | Cajas | Tarjetas blancas de 8 px, sin sombra | Separan tareas distintas. La sombra queda para lo que flota |
 | Iconos | Trazo propio, solo en menú y botones conocidos | Ayudan a localizar; siempre llevan nombre |
 | Identidad | El logotipo se lee de `public/marca/`, que Git ignora; sin esa carpeta se ve el nombre del sistema | Repositorio público y autorización pendiente (#56) |
-| Acceso | Carretera en perspectiva, dibujada en SVG | Es lo que la planta señaliza; no usa fotos sin permiso |
+| Acceso | Pórtico de carretera sobre una vía en perspectiva, en SVG. El cielo cambia con la hora de la planta | Es lo que la planta señaliza; no usa fotos sin permiso |
+| Rombo ámbar | Un icono por pantalla: acceso, accesos directos y cabecera | Señal preventiva. El mismo dibujo dice siempre la misma pantalla |
+| Avance del inicio | Camión sobre la vía y poste con bandera | El camión es lo hecho; el poste, lo que tocaba a esta hora. Las cifras van escritas debajo |
+| Botón ámbar | Solo «Entrar al portal» | Es la única acción de esa pantalla |
 | Menú | Gris oscuro `#2b2b2a` con ámbar | El logotipo blanco se lee y el ámbar queda para lo activo |
 
 ## Qué mejora del prototipo
 
 - Los avisos llevan a la pantalla que los resuelve.
 - Reprogramar calcula las tres salidas y las compara antes de confirmar.
-- Todo cambio se puede deshacer.
+- Todo cambio con aviso se puede deshacer, y el aviso no se cierra mientras se señala.
+- Lo escrito en un pedido sin guardar sigue ahí al volver de otra pantalla.
 - Los errores del pegado se corrigen en la misma fila.
 
 ## Tamaños

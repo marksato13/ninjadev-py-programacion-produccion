@@ -7,14 +7,20 @@ import type { Load, Status, Tone } from "@/lib/plan";
 import { areaOf, FAMILIES } from "@/lib/sample";
 import type { Opp } from "@/lib/types";
 
-import { Icon } from "./icon";
+import { Icon, type IconName } from "./icon";
 
-export function PageHead({ title, children, actions }: { title: string; children?: ReactNode; actions?: ReactNode }) {
+/** Rombo de señal preventiva: marca cada pantalla en el acceso, el inicio y su cabecera. */
+export const Sign = ({ icon }: { icon: IconName }) => <span className="sign" aria-hidden="true"><Icon name={icon} /></span>;
+
+export function PageHead({ title, icon, children, actions }: { title: string; icon: IconName; children?: ReactNode; actions?: ReactNode }) {
   return (
     <header className="page-head">
-      <div>
-        <h1>{title}</h1>
-        {children ? <p>{children}</p> : null}
+      <div className="page-title">
+        <Sign icon={icon} />
+        <div>
+          <h1>{title}</h1>
+          {children ? <p>{children}</p> : null}
+        </div>
       </div>
       {actions ? <div className="row">{actions}</div> : null}
     </header>

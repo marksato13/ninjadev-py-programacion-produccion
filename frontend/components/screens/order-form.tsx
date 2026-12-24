@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { DAYS, dayLabel, isoLabel, NOW, TOMORROW } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
@@ -14,7 +14,7 @@ import type { FamilyId, Priority, Task } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
-import { commit, usePlan } from "../store";
+import { commit, notify, usePlan } from "../store";
 import { Bar, Empty, Notice, PageHead, Pill } from "../ui";
 
 type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId };
@@ -33,6 +33,17 @@ const SAMPLE_TEXT = [
   "OPP-0215\tPoste metálico 3 m\t10\tPINTURA\tBase y franjas\t40\tunidad",
 ].join("\n");
 
+type Draft = { head: typeof emptyHead; lines: LineForm[]; text: string };
+/** Lo escrito sin guardar sobrevive a cambiar de pantalla; se pierde al recargar. */
+const draft: { current: Draft | null } = { current: null };
+/** El formulario que está en pantalla, si hay: «Deshacer» puede pulsarse desde otra. */
+const shown: { current: ((saved: Draft) => void) | null } = { current: null };
+const undoTo = (saved: Draft) => { draft.current = saved; shown.current?.(saved); };
+const nextId = (ids: string[], prefix: string) => {
+  const last = Math.max(0, ...ids.map((id) => Number(id.match(/\d+$/)?.[0] ?? 0)));
+  return (step: number) => `${prefix}-${String(last + step).padStart(4, "0")}`;
+};
+
 const COLUMN: Partial<Record<Problem["field"], number>> = { opp: 0, qty: 2, area: 3 };
 
 export function OrderForm() {
@@ -40,9 +51,9 @@ export function OrderForm() {
   const router = useRouter();
   const { user } = useShell();
   const form = useRef<HTMLFormElement>(null);
-  const [head, setHead] = useState(emptyHead);
-  const [lines, setLines] = useState([emptyLine(0)]);
-  const [text, setText] = useState("");
+  const [head, setHead] = useState(draft.current?.head ?? emptyHead);
+  const [lines, setLines] = useState(draft.current?.lines ?? [emptyLine(0)]);
+  const [text, setText] = useState(draft.current?.text ?? "");
   const [tried, setTried] = useState(false);
 
   const today = DAYS[NOW.day].iso;
@@ -89,14 +100,31 @@ export function OrderForm() {
     setText(raw.join("\n"));
   };
 
-  const fillSample = () => {
-    setHead({ id: "PV-0415", quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: "2026-12-11", planned: "2026-12-09" });
-    setLines([
-      { key: 0, opp: "OPP-0214", product: "Señal en fibra 60 × 60 cm", qty: "30", family: "fibra" },
-      { key: 1, opp: "OPP-0215", product: "Poste metálico 3 m", qty: "10", family: "poste" },
-    ]);
-    setText(SAMPLE_TEXT);
+  const dirty = Boolean(text || Object.entries(head).some(([k, v]) => v !== emptyHead[k as keyof typeof emptyHead]) || lines.length > 1 || lines[0].opp || lines[0].product || lines[0].qty);
+  useEffect(() => { draft.current = dirty ? { head, lines, text } : null; }, [dirty, head, lines, text]);
+  const restore = (saved: Draft) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
+  useEffect(() => {
+    shown.current = (saved) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
+    return () => { shown.current = null; };
+  }, []);
+  const clear = () => {
+    const saved = { head, lines, text };
+    restore({ head: emptyHead, lines: [emptyLine(0)], text: "" });
     setTried(false);
+    notify("Formulario vacío.", () => undoTo(saved));
+  };
+
+  const fillSample = () => {
+    const saved = { head, lines, text };
+    const opp = nextId(plan.opps.map((o) => o.id), "OPP");
+    setHead({ id: nextId(plan.orders.map((o) => o.id), "PV")(1), quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: "2026-12-11", planned: "2026-12-09" });
+    setLines([
+      { key: 0, opp: opp(1), product: "Señal en fibra 60 × 60 cm", qty: "30", family: "fibra" },
+      { key: 1, opp: opp(2), product: "Poste metálico 3 m", qty: "10", family: "poste" },
+    ]);
+    setText(SAMPLE_TEXT.replace(/OPP-021[45]/g, (id) => opp(id === "OPP-0214" ? 1 : 2)));
+    setTried(false);
+    if (dirty) notify("El ejemplo reemplazó lo que habías escrito.", () => undoTo(saved));
   };
 
   const blocked = Object.keys(errors).length > 0 || bad.length > 0 || !rows.length || missing.length > 0 || fit.unplaced > 0;
@@ -121,6 +149,7 @@ export function OrderForm() {
       baseline: [...p.baseline, ...fit.tasks],
       log: [{ id: `r${p.log.length + 1}`, who: user.name, text: `${id} registrado con ${plural(lines.length, "línea")}.` }, ...p.log],
     }), `${id} guardado y programado.`);
+    draft.current = null;
     router.push(`/programa?pedido=${encodeURIComponent(id)}`);
   };
 
@@ -133,7 +162,8 @@ export function OrderForm() {
 
   return (
     <form ref={form} className="stack wide-gap" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
-      <PageHead title="Registro de pedido" actions={<>
+      <PageHead icon="order" title="Registro de pedido" actions={<>
+        {dirty ? <button type="button" className="btn quiet" onClick={clear}>Vaciar</button> : null}
         <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
         <button className="btn primary">Guardar y programar</button>
       </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>

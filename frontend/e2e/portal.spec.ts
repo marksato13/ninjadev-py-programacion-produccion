@@ -1,0 +1,103 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
+import { enter, expect, test } from "./base";
+
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+const SCREENS = ["/", "/pedidos", "/programa", "/reprogramar", "/reprogramar?vista=esperas", "/personas", "/hoja", "/avance"];
+
+test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
+  await enter(page);
+  const doors = page.getByRole("navigation", { name: "Accesos directos" }).getByRole("link");
+  await expect(doors).toHaveCount(6);
+  for (let i = 0; i < 6; i++) {
+    const href = await doors.nth(i).getAttribute("href");
+    await doors.nth(i).click();
+    await expect(page).toHaveURL(new RegExp(`${href}$`));
+    await expect(page.getByRole("navigation", { name: "Principal" }).locator("[aria-current=page]")).toHaveAttribute("href", href!);
+    await page.goto("/");
+  }
+});
+
+test("buscar con el teclado, sin tildes, y abrir la ficha", async ({ page }) => {
+  await enter(page);
+  const box = page.getByRole("searchbox");
+  /* El atajo existe cuando la página termina de cargar su código. */
+  await expect(async () => {
+    await page.keyboard.press("Control+k");
+    await expect(box).toBeFocused({ timeout: 300 });
+  }).toPass();
+  await box.fill("SENAL grande");
+  await box.press("Enter");
+  await expect(page.getByRole("dialog", { name: "OPP-0205" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await page.keyboard.press("Control+k");
+  await box.fill("zzz");
+  await expect(page.getByText(/Nada coincide con «zzz»/)).toBeVisible();
+});
+
+test("los avisos llevan a donde se resuelven", async ({ page }) => {
+  await enter(page);
+  await page.getByRole("button", { name: "Avisos: 3" }).click();
+  await page.getByRole("region", { name: "Avisos" }).getByRole("link", { name: /en espera/ }).click();
+  await expect(page.getByRole("heading", { name: "En espera ahora (2)" })).toBeVisible();
+});
+
+test("un guardado dañado no rompe la web", async ({ page }) => {
+  await enter(page);
+  await page.evaluate(() => localStorage.setItem("programacion-plan-v1", '{"tasks":[{}],"baseline":[],"orders":null}'));
+  await page.goto("/avance");
+  await expect(page.getByRole("heading", { name: "Tablero de avance" })).toBeVisible();
+});
+
+test("una página que no existe lo dice y ofrece volver", async ({ page }) => {
+  await enter(page);
+  await page.goto("/nada");
+  await page.getByRole("link", { name: "Ir al inicio" }).click();
+  await expect(page.getByRole("heading", { level: 1 })).toContainText("Supervisión");
+});
+
+for (const width of [360, 390, 768, 1024, 1440]) {
+  test(`a ${width} px ninguna pantalla se desborda`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 800 });
+    const check = async (path: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
+    await page.goto("/acceso");
+    await check("/acceso");
+    const board = page.locator(".gantry-board");
+    expect(await board.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await enter(page);
+    for (const path of SCREENS) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await check(path);
+    }
+  });
+}
+
+for (const width of [360, 1440]) {
+  test(`accesibilidad automática (WCAG 2.2 AA) a ${width} px`, async ({ page }) => {
+    test.setTimeout(90_000);
+    await page.setViewportSize({ width, height: 900 });
+    const check = async (path: string) => {
+      await page.evaluate(axe);
+      const found = await page.evaluate(async () => {
+        const run = (window as unknown as { axe: { run: (o: object) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }> } }).axe.run;
+        const { violations } = await run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] });
+        return violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`);
+      });
+      expect(found, path).toEqual([]);
+    };
+    await page.goto("/acceso");
+    await check("/acceso");
+    await enter(page);
+    for (const path of SCREENS) {
+      await page.goto(path);
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await check(path);
+    }
+    await page.goto("/");
+    await page.getByRole("button", { name: /OPP-0205/ }).first().click();
+    await check("ficha");
+  });
+}

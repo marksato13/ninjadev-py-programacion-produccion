@@ -4,6 +4,7 @@ __pycache__/
 .venv/
 node_modules/
 .next/
+test-results/
 *.mp3
 *.m4a
 *.ogg

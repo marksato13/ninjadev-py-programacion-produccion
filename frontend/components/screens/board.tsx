@@ -39,7 +39,7 @@ export function Board() {
 
   return (
     <>
-      <PageHead title="Tablero de avance">Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
+      <PageHead icon="progress" title="Tablero de avance">Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
       <div className="toolbar card">
         <div className="field"><label htmlFor="b-against">Comparar con</label><select id="b-against" value={against} onChange={(e) => setAgainst(e.target.value as Against)}><option value="original">El plan original</option><option value="vigente">El plan vigente</option></select></div>
         <div className="field"><label htmlFor="b-measure">Medir con</label><select id="b-measure" value={measure} onChange={(e) => setMeasure(e.target.value as Measure)}><option value="avance">El avance anotado</option><option value="minutos">Los minutos reales</option></select></div>
@@ -139,7 +139,9 @@ function RegisterRow({ task, end }: { task: Task; end?: number }) {
   /* Solo se guarda aquí lo que la persona tocó; el resto sale siempre del plan. */
   const [draft, setDraft] = useState<{ pct?: string; reason?: string }>({});
   const pct = draft.pct ?? String(saved?.pct ?? 0);
-  const reason = draft.reason ?? wait?.reason ?? "";
+  /* Lo que ya está hecho no espera nada: al 100 % la espera se cierra. */
+  const done = pct === "100";
+  const reason = done ? "" : draft.reason ?? wait?.reason ?? "";
   const [text, setText] = useState("");
   const [unreadable, setUnreadable] = useState("");
   const steps = [...new Set([0, 25, 50, 75, 100, saved?.pct ?? 0])].sort((a, b) => a - b);
@@ -168,7 +170,7 @@ function RegisterRow({ task, end }: { task: Task; end?: number }) {
       <td data-label="Minutos reales"><div className="field"><label className="sr" htmlFor={`m-${task.id}`}>Minutos reales de {task.name}</label>
         <input id={`m-${task.id}`} className="short" value={text} placeholder={saved?.minutes === undefined ? "45 o 1:30" : String(saved.minutes)} onChange={(e) => setText(e.target.value)} aria-invalid={unreadable ? true : undefined} aria-describedby={unreadable ? `m-${task.id}-e` : undefined} />
         {unreadable ? <p className="error" id={`m-${task.id}-e`} role="alert">No se entiende «{unreadable}». {keep}</p> : null}</div></td>
-      <td data-label="Motivo de espera"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r}>{r}</option>)}</select></td>
+      <td data-label="Motivo de espera"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} disabled={done} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r}>{r}</option>)}</select></td>
       <td><button type="button" className="btn" onClick={save}>Guardar<span className="sr"> {task.name}</span></button></td>
     </tr>
   );

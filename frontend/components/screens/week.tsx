@@ -44,6 +44,9 @@ export function Week({ initialOrder }: { initialOrder: string }) {
   const over = overloads(plan);
   const shown = plan.opps.filter((o) => matches(o.id) && (!area || plan.tasks.some((t) => t.opp === o.id && t.area === area)));
 
+  const visible = (inWeek: number) => plan.tasks.some((t) => DAYS[t.day].week === inWeek && matches(t.opp) && (!area || t.area === area));
+  const elsewhere = view === "area" && filtered && !visible(week) && visible(1 - week);
+
   const goWeek = (next: number) => {
     setWeek(next);
     setDay(next === 0 ? NOW.day : 6);
@@ -81,6 +84,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
   return (
     <>
       <PageHead
+        icon="week"
         title="Programa de la semana"
         actions={
           <div className="week-nav">
@@ -114,6 +118,11 @@ export function Week({ initialOrder }: { initialOrder: string }) {
 
       {view === "area" ? (
         <div className="week-wrap">
+          {elsewhere ? (
+            <Notice tone="idle" actions={<button type="button" className="btn" onClick={() => goWeek(1 - week)}>Ver la semana {week ? "anterior" : "siguiente"}</button>}>
+              <p>Con estos filtros no hay nada esta semana: está en la {week ? "anterior" : "siguiente"}.</p>
+            </Notice>
+          ) : null}
           <div className="day-tabs" role="group" aria-label="Día">
             {days.map((d) => (
               <button key={d.id} type="button" aria-pressed={d.id === day} onClick={() => setDay(d.id)}>
