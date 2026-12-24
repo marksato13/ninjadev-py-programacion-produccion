@@ -12,6 +12,7 @@ Un sistema para programar la producción de la semana, repartir el trabajo del d
 |---|---|
 | Reglas (RN) y funciones (RF) | `docs/01-requisitos.md` |
 | Lo que no se sabe todavía | `docs/02-preguntas.md` |
+| En qué va y qué sigue | `PLAN.md` |
 | Orden de construcción | `docs/03-plan.md` |
 | Stack y por qué | `docs/adr/` |
 | Pantallas | repositorio privado `ninjasec-programacion-prototipos` ([por qué](docs/prototipos.md)) |

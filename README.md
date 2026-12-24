@@ -9,6 +9,7 @@ Sistema para programar la producción semanal, repartir el trabajo del día sigu
 | Qué se va a construir | [Requisitos](docs/01-requisitos.md) |
 | Qué falta preguntar | [Preguntas abiertas](docs/02-preguntas.md) |
 | Con qué y por qué | [ADR 0001: stack](docs/adr/0001-stack.md) |
+| En qué va y qué sigue | [Plan del proyecto](PLAN.md) |
 | En qué orden | [Plan por bloques](docs/03-plan.md) |
 | Cómo se verán las pantallas | [Wireframes](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/README.md) · repositorio privado ([por qué](docs/prototipos.md)) |
 | Cómo trabajamos | [Ramas, issues y CI](CONTRIBUTING.md) |
