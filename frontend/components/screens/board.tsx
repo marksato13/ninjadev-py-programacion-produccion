@@ -155,7 +155,9 @@ function RegisterRow({ task, end }: { task: Task; end?: number }) {
     setSaving(true);
     /* Un tiempo ilegible no toca el valor anterior ni impide guardar lo demás (RF-19). */
     const saved = await commit({
-      method: "PUT", path: `/blocks/${task.id}/progress`, body: { pct: Number(pct), minutes: minutes ?? null, reason: reasonId(reason) },
+      method: "PUT", path: `/blocks/${task.id}/progress`, 
+      /* Solo lo que se tocó: lo demás puede haberlo cambiado otra persona hace un momento. */
+      body: { ...(draft.pct !== undefined && { pct: Number(pct) }), minutes: minutes ?? null, ...(draft.reason !== undefined && { reason: reasonId(reason) }) },
       message: `${task.opp}, ${task.name}: avance ${pct} % guardado${minutes === null ? "; los minutos no se entendieron" : ""}.`,
     });
     setSaving(false);

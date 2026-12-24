@@ -30,7 +30,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
     }
     setError("");
     const saved = await commit({
-      path: `/lines/${encodeURIComponent(id)}/deliveries`, body: { quantity: value },
+      path: `/lines/${encodeURIComponent(id)}/deliveries`, body: { quantity: value, delivered: delivered(opp) },
       message: `Entrega de ${plural(value, "unidad", "unidades")} de ${id} registrada.`,
     });
     if (saved) setQty((now) => (now === qty ? "" : now));

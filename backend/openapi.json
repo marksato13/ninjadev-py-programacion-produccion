@@ -1129,6 +1129,18 @@
       "type": "integer",
       "exclusiveMinimum": 0.0,
       "title": "Quantity"
+     },
+     "delivered": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivered"
      }
     },
     "additionalProperties": false,
@@ -1725,9 +1737,16 @@
    "ProgressIn": {
     "properties": {
      "pct": {
-      "type": "integer",
-      "maximum": 100.0,
-      "minimum": 0.0,
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 100.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "null"
+       }
+      ],
       "title": "Pct"
      },
      "minutes": {
@@ -1757,10 +1776,8 @@
     },
     "additionalProperties": false,
     "type": "object",
-    "required": [
-     "pct"
-    ],
-    "title": "ProgressIn"
+    "title": "ProgressIn",
+    "description": "Lo que no se manda se queda como está: así no se pisa lo que otra persona acaba de guardar."
    },
    "ProgressOut": {
     "properties": {

@@ -91,10 +91,13 @@ class StaffIn(PeopleIn):
 
 
 class ProgressIn(Input):
-    pct: Annotated[int, Field(ge=0, le=100)]
+    """Lo que no se manda se queda como está: así no se pisa lo que otra persona acaba de guardar."""
+
+    pct: Annotated[int, Field(ge=0, le=100)] | None = None
     minutes: Annotated[float, Field(ge=0, lt=100_000)] | None = None
     """Vacío conserva los minutos anteriores (RF-19)."""
     reason: int | None = None
+    """Mandarlo vacío cierra la espera."""
 
 
 class WaitIn(Input):
@@ -106,3 +109,5 @@ class WaitIn(Input):
 
 class DeliveryIn(Input):
     quantity: Annotated[int, Field(gt=0)]
+    delivered: Annotated[int, Field(ge=0)] | None = None
+    """Lo ya entregado según quien registra. Si no coincide se rechaza: evita anotar dos veces la misma entrega."""

@@ -238,3 +238,52 @@ test("lo guardado sobrevive a recargar y el ejemplo se restaura con confirmació
   await expect(toast(page)).toContainText("Se restauraron los datos de ejemplo.", { timeout: 15_000 });
   await expect(present.locator("output")).toHaveText("4");
 });
+
+test("reprogramar aguanta que desaparezca la O.P.P. que se estaba mirando", async ({ page, api }) => {
+  const saved = await api("POST", "/orders", {
+    number: "PV/26", commercial: "2026-12-04",
+    lines: [{ code: "0215/26", product: "Poste", quantity: 2, family: "poste" }],
+    activities: [{ row: 1, line: "0215/26", quantity: 2, area: "pin", name: "Base", minutes: 60, kind: "por_unidad" }],
+  });
+  expect(saved.status).toBe(201);
+  const { change } = (await saved.json()) as { change: number };
+  await enter(page, "/reprogramar?opp=0215%2F26");
+  await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible();
+  await page.route("**/api/reschedule/preview", (route) => setTimeout(() => void route.continue().catch(() => null), 1500));
+  expect((await api("POST", `/changes/${change}/undo`)).status).toBe(200);
+  await expect(page.getByText("0215/26 no existe.")).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole("button", { name: "Confirmar los cambios" })).toBeEnabled({ timeout: 10_000 });
+});
+
+test("rf05: si el cálculo falla por un corte, se repite solo", async ({ page, expected }) => {
+  expected.errors.push(/Failed to load resource/);
+  await page.route("**/api/reschedule/preview", (route) => route.abort());
+  await enter(page, "/reprogramar");
+  await expect(page.getByText("No se pudo calcular el cambio")).toBeVisible();
+  await page.unroute("**/api/reschedule/preview");
+  await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible({ timeout: 10_000 });
+});
+
+test("rf14: si la entrega entró pero la respuesta se perdió, repetirla no la duplica", async ({ page, expected }) => {
+  expected.errors.push(/Failed to load resource/);
+  await enter(page, "/programa");
+  await page.getByRole("button", { name: "Por pedido" }).click();
+  await page.getByRole("button", { name: "OPP-0201" }).click();
+  const panel = page.getByRole("dialog", { name: "OPP-0201" });
+  await page.route("**/deliveries", async (route) => { await route.fetch(); await route.fulfill({ status: 500, body: "" }); });
+  await panel.getByLabel(/entrega parcial/).fill("5");
+  await panel.getByRole("button", { name: "Registrar" }).click();
+  await expect(toast(page)).toContainText("No se sabe si el cambio se guardó");
+  await expect(panel.getByText("25 de 40")).toBeVisible();
+});
+
+test("rnf02: al volver a una copia anterior, la pantalla abierta se pone al día", async ({ page, api }) => {
+  const old = await (await api("GET", "/plan")).json();
+  expect((await api("PUT", "/areas/con/days/2026-12-02/present", { people: 1 })).status).toBe(200);
+  await enter(page, "/personas");
+  const present = page.getByRole("group", { name: "Presentes en Concreto" }).locator("output");
+  await expect(present).toHaveText("1");
+  await page.route("**/api/plan", (route) => route.fulfill({ json: old }));
+  await page.route("**/api/plan/version", (route) => route.fulfill({ json: { version: old.version, now: old.now } }));
+  await expect(present).toHaveText("4", { timeout: 10_000 });
+});

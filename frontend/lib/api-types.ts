@@ -301,7 +301,7 @@ export interface paths {
         put?: never;
         /**
          * Reset
-         * @description Vuelve a los datos inventados. Solo existe en una base que nació de ellos.
+         * @description Vuelve a los datos inventados y borra lo demás. Solo existe en una base que nació de ellos.
          */
         post: operations["reset_demo_reset_post"];
         delete?: never;
@@ -461,6 +461,8 @@ export interface components {
         DeliveryIn: {
             /** Quantity */
             quantity: number;
+            /** Delivered */
+            delivered?: number | null;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -689,10 +691,13 @@ export interface components {
             /** Log */
             log: components["schemas"]["LogOut"][];
         };
-        /** ProgressIn */
+        /**
+         * ProgressIn
+         * @description Lo que no se manda se queda como está: así no se pisa lo que otra persona acaba de guardar.
+         */
         ProgressIn: {
             /** Pct */
-            pct: number;
+            pct?: number | null;
             /** Minutes */
             minutes?: number | null;
             /** Reason */

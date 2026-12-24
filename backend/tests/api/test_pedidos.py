@@ -117,3 +117,21 @@ def test_rn08_y_rf14_culminada_con_parciales_queda_entregada_al_completar(pla):
     last = status(ok(pla.post("/lines/OPP-0198/deliveries", json={"quantity": 10}), 201)["plan"])
     assert last["status"] == "entregado" and [d["quantity"] for d in last["deliveries"]] == [60, 30, 10]
     assert pla.post("/lines/OPP-9999/deliveries", json={"quantity": 1}).status_code == 404
+
+
+def test_rf14_repetir_una_entrega_que_ya_entro_se_rechaza(pla):
+    same = {"quantity": 10, "delivered": 60}
+    ok(pla.post("/lines/OPP-0198/deliveries", json=same), 201)
+    again = pla.post("/lines/OPP-0198/deliveries", json=same)
+    assert again.status_code == 409 and "ya lleva 70" in again.json()["detail"]
+
+
+def test_rn06_un_codigo_con_barra_tambien_se_entrega(pla):
+    order = {
+        "number": "PV/26", "commercial": "2026-12-18",
+        "lines": [{"code": "0215/26", "product": "Poste", "quantity": 2, "family": "poste"}],
+        "activities": [{"row": 1, "line": "0215/26", "quantity": 2, "area": "met", "name": "Corte", "minutes": 5, "kind": "por_unidad"}],
+    }
+    ok(pla.post("/orders", json=order), 201)
+    plan = ok(pla.post("/lines/0215%2F26/deliveries", json={"quantity": 2, "delivered": 0}), 201)["plan"]
+    assert next(l for l in plan["lines"] if l["code"] == "0215/26")["status"] == "entregado"

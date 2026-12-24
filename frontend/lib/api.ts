@@ -107,9 +107,12 @@ export const toFit = (api: Schemas["FitOut"], days: { iso: string }[]) => ({ tas
 
 export class ApiError extends Error {
   readonly status: number;
-  constructor(status: number, message: string) {
+  /** El servidor no llegó a decir qué pasó. */
+  readonly unclear: boolean;
+  constructor(status: number, message: string, unclear = false) {
     super(message);
     this.status = status;
+    this.unclear = unclear;
   }
 }
 
@@ -118,8 +121,9 @@ const OFFLINE = "No hay conexión con el servidor.";
 /** Lo que dice el servidor, si lo dice en una frase; si no, un texto propio. */
 export async function readError(response: Response): Promise<ApiError> {
   const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
-  const text = typeof body?.detail === "string" ? body.detail : response.status >= 500 ? "El servidor falló. No se guardó nada." : "El servidor no aceptó los datos. No se guardó nada.";
-  return new ApiError(response.status, text);
+  if (typeof body?.detail === "string") return new ApiError(response.status, body.detail);
+  if (response.status >= 500) return new ApiError(response.status, "El servidor falló.", true);
+  return new ApiError(response.status, "El servidor no aceptó los datos. No se guardó nada.");
 }
 
 export async function request<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
@@ -131,7 +135,7 @@ export async function request<T>(method: "GET" | "POST" | "PUT", path: string, b
     });
   } catch (error) {
     if (signal?.aborted) throw error;
-    throw new ApiError(0, OFFLINE);
+    throw new ApiError(0, OFFLINE, true);
   }
   if (!response.ok) throw await readError(response);
   return (await response.json()) as T;

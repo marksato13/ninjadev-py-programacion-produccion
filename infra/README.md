@@ -48,7 +48,7 @@ a la autorización escrita del uso de los archivos de la empresa.
 
 ## Respaldo y restauración (RNF-02)
 
-`respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. El CI hace las dos cosas en cada PR.
+`respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. Para la API mientras cambia y la arranca al terminar, que es cuando pone al día una copia de antes de una migración. El CI hace las dos cosas en cada PR.
 
 En la máquina **todavía no está activado**, porque la base de producción no está conectada. Cuando lo esté:
 

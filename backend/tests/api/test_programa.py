@@ -218,3 +218,16 @@ def test_el_programa_se_abre_cualquier_dia_y_a_cualquier_hora(sup, monkeypatch, 
     assert any(d["day"] == moment[:10] for d in plan["days"])
     assert any(d["week"] == 0 for d in plan["days"]) and any(d["week"] == 1 for d in plan["days"])
     assert {b["day"] for b in plan["blocks"]} <= {d["day"] for d in plan["days"]}
+
+
+def test_rf08_guardar_solo_una_cosa_no_pisa_lo_que_guardo_otra_persona(sup, pla):
+    block = next(b["id"] for b in ok(sup.get("/plan"))["blocks"] if b["line"] == "OPP-0207" and b["name"] == "Vaciado, segundo lote")
+    progress = lambda plan: next(p["pct"] for p in plan["progress"] if p["block"] == block)
+    waiting = lambda plan: [w["reason"] for w in plan["waits"] if w["block"] == block and w["closed"] is None]
+    ok(pla.put(f"/blocks/{block}/progress", json={"pct": 50, "reason": 1}))
+    plan = ok(sup.put(f"/blocks/{block}/progress", json={"pct": 75}))["plan"]
+    assert (progress(plan), waiting(plan)) == (75, [1])
+    plan = ok(pla.put(f"/blocks/{block}/progress", json={"reason": 2}))["plan"]
+    assert (progress(plan), waiting(plan)) == (75, [2])
+    plan = ok(pla.put(f"/blocks/{block}/progress", json={"reason": None}))["plan"]
+    assert (progress(plan), waiting(plan)) == (75, [])

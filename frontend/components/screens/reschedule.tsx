@@ -50,10 +50,12 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
   const opp = open.find((o) => o.id === chosen) ?? open[0];
 
   const asked = opp ? { line: opp.id, day: DAYS[day].iso, clock, overtime_per_person: cap } : null;
-  const { data, pending, error } = usePreview("/reschedule/preview", asked, (api) => toSimulations(api, plan, DAYS));
+  const { data, pending, error } = usePreview("/reschedule/preview", asked, (api) => ({ ...toSimulations(api, plan, DAYS), plan }));
 
   if (!opp) return <Empty>No queda ninguna O.P.P. abierta que reprogramar.</Empty>;
   const sim = data?.sims[mode];
+  /* El resultado se lee con el programa del que salió: en el de ahora puede faltar una O.P.P. */
+  const base = data?.plan ?? plan;
   const lateNow = (s: Simulation) => s.finishes.filter((f) => f.late);
   const own = sim?.finishes.find((f) => f.opp === opp.id);
   const nothing = sim?.changes.length === 0;
@@ -137,7 +139,7 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
           {own ? ` ${opp.id} ${own.before === own.after ? "sigue terminando" : "pasa a terminar"} el ${dayLabel(own.after)}.` : ""}
         </p>
         {nothing ? <Empty>Con esta salida el programa queda igual.</Empty> : <>
-          <Compare plan={plan} after={{ ...plan, tasks: sim.tasks, overtime: sim.overtime }} sim={sim} from={day} />
+          <Compare plan={base} after={{ ...base, tasks: sim.tasks, overtime: sim.overtime }} sim={sim} from={day} />
           <div className="split-2">
             <section className="card table-card">
               <h3>Qué se mueve ({sim.changes.length})</h3>
@@ -146,7 +148,7 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
                 <tbody>
                   {sim.changes.map((c) => (
                     <tr key={c.task.id}>
-                      <th scope="row"><Swatch color={plan.orders.find((o) => o.id === plan.opps.find((x) => x.id === c.task.opp)!.order)!.color} />{c.task.opp} <span className="normal">{c.task.name}</span></th>
+                      <th scope="row"><Swatch color={base.orders.find((o) => o.id === base.opps.find((x) => x.id === c.task.opp)!.order)!.color} />{c.task.opp} <span className="normal">{c.task.name}</span></th>
                       <td data-label="Área">{areaOf(c.task.area).name}</td>
                       <td data-label="Antes" className="nowrap">{dayLabel(c.from)}{c.overdue ? <small>Atrasada</small> : null}</td>
                       <td data-label="Después">{c.to.map((p) => `${dayLabel(p.day)}${c.to.length > 1 ? ` (${hours(p.minutes)})` : ""}`).join(", ") || "Sin sitio"}{c.overdue ? <small>Solo lo que falta</small> : null}</td>
@@ -159,7 +161,7 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
               <h3>Efecto en las entregas</h3>
               <ul className="due">
                 {sim.finishes.map((f) => (
-                  <li key={f.opp} className="due-row"><span><b>{f.opp}</b><small>{f.before === f.after ? `Termina el ${dayLabel(f.after)}, como antes` : `Del ${dayLabel(f.before)} al ${dayLabel(f.after)}`}. Fecha comercial: {isoLabel(plan.opps.find((o) => o.id === f.opp)!.commercial)}</small></span>
+                  <li key={f.opp} className="due-row"><span><b>{f.opp}</b><small>{f.before === f.after ? `Termina el ${dayLabel(f.after)}, como antes` : `Del ${dayLabel(f.before)} al ${dayLabel(f.after)}`}. Fecha comercial: {isoLabel(base.opps.find((o) => o.id === f.opp)!.commercial)}</small></span>
                     <Pill tone={f.late ? "bad" : "ok"} text={f.late ? "No llega a su fecha" : "A tiempo"} /></li>
                 ))}
               </ul>

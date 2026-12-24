@@ -44,6 +44,9 @@ const nextId = (ids: string[], prefix: string) => {
   return (step: number) => `${prefix}-${String(last + step).padStart(4, "0")}`;
 };
 
+/** Fecha de aquí a unos días, para que el ejemplo nunca nazca vencido. */
+const inDays = (days: number) => new Date(Date.parse(DAYS[NOW.day].iso) + days * 86_400_000).toISOString().slice(0, 10);
+
 const COLUMN: Partial<Record<Problem["field"], number>> = { opp: 0, qty: 2, area: 3 };
 
 export function OrderForm() {
@@ -123,7 +126,7 @@ export function OrderForm() {
   const fillSample = () => {
     const before = { user: user.user, head, lines, text };
     const opp = nextId(plan.opps.map((o) => o.id), "OPP");
-    setHead({ id: nextId(plan.orders.map((o) => o.id), "PV")(1), quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: "2026-12-11", planned: "2026-12-09" });
+    setHead({ id: nextId(plan.orders.map((o) => o.id), "PV")(1), quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: inDays(10), planned: inDays(8) });
     setLines([
       { key: 0, opp: opp(1), product: "Señal en fibra 60 × 60 cm", qty: "30", family: "fibra" },
       { key: 1, opp: opp(2), product: "Poste metálico 3 m", qty: "10", family: "poste" },

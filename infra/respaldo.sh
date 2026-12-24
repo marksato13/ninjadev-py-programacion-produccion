@@ -36,9 +36,12 @@ find "$DESTINO" -maxdepth 1 -name "$BASE-*.dump" -mtime "+$DIAS" -print -delete
 [ "${1:-}" = "--probar" ] || exit 0
 
 contar() {
-    local tabla
-    for tabla in $(sql "$1" "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1"); do
-        echo "$tabla $(sql "$1" "SELECT count(*), md5(coalesce(string_agg(t::text, '|' ORDER BY t::text), '')) FROM public.\"$tabla\" t")"
+    # Cada consulta se guarda antes de escribirla: dentro de un echo, un fallo pasaria por tabla vacia.
+    local tabla tablas filas
+    tablas=$(sql "$1" "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY 1") || return 1
+    for tabla in $tablas; do
+        filas=$(sql "$1" "SELECT count(*), coalesce(sum(hashtextextended(t::text, 0)), 0) FROM public.\"$tabla\" t") || return 1
+        echo "$tabla $filas"
     done
 }
 borrar_prueba() { sql postgres "DROP DATABASE IF EXISTS $PRUEBA WITH (FORCE)"; }
@@ -47,9 +50,10 @@ trap 'rm -f "$ARCHIVO.parcial"; borrar_prueba' EXIT
 borrar_prueba
 sql postgres "CREATE DATABASE $PRUEBA"
 en_postgres pg_restore --exit-on-error --no-owner -U "$USUARIO" -d "$PRUEBA" < "$ARCHIVO"
-RESTAURADA=$(contar "$PRUEBA")
+RESTAURADA=$(contar "$PRUEBA") || { echo "ERROR: no se pudo leer la copia restaurada"; exit 1; }
+ORIGINAL=$(contar "$BASE") || { echo "ERROR: no se pudo leer la base"; exit 1; }
 [ -n "$RESTAURADA" ] || { echo "ERROR: la copia no tiene tablas"; exit 1; }
-if [ "$RESTAURADA" = "$(contar "$BASE")" ]; then
+if [ "$RESTAURADA" = "$ORIGINAL" ]; then
     echo "restauracion probada: $(echo "$RESTAURADA" | wc -l) tablas identicas"
 else
     echo "ERROR: la copia restaurada no coincide con la base. Si alguien guardo algo en estos segundos, repite."

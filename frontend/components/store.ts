@@ -36,6 +36,8 @@ const trouble = createStore("");
 let confirmed: Snapshot | null = null;
 let queue: Promise<unknown> = Promise.resolve();
 let sending = 0;
+/** Cuántos cambios se han mandado desde aquí. */
+let sent = 0;
 
 /** El calendario y las áreas se fijan antes de avisar, para que cada pantalla lea todo del mismo plan. */
 function show(snapshot: Snapshot) {
@@ -52,12 +54,15 @@ const signedOut = (error: unknown) => {
   location.assign(`/acceso?volver=${encodeURIComponent(location.pathname + location.search)}`);
   return true;
 };
-const textOf = (error: unknown) => (error instanceof ApiError ? error.message : "Algo falló en esta pantalla. No se guardó nada.");
+const textOf = (error: unknown) => (error instanceof ApiError ? error.message : "Algo falló en esta pantalla.");
+/** Se cortó sin respuesta clara: el servidor pudo guardarlo antes de caerse. */
+const unsure = (error: unknown) => !(error instanceof ApiError) || error.unclear;
 
 async function load() {
+  const before = sent;
   const api = await request<ApiPlan>("GET", "/plan");
-  /* Si mientras tanto se guardó algo aquí, esa respuesta es más nueva que esta. */
-  if (sending === 0 && api.version >= (confirmed?.version ?? 0)) show(toSnapshot(api));
+  /* Si mientras tanto se guardó algo aquí, esa respuesta es más nueva que esta. No se comparan versiones: al restaurar una copia, la buena es la menor. */
+  if (sending === 0 && sent === before) show(toSnapshot(api));
 }
 
 export async function refresh() {
@@ -120,6 +125,7 @@ export function commit({ method = "POST", path, body, message, undoable = true, 
   const before = shown.get();
   if (optimistic && before) shown.set({ ...before, plan: optimistic(before.plan) });
   sending++;
+  sent++;
   const result = queue.then(async () => {
     try {
       const done = await request<ApiChange>(method, path, body);
@@ -131,7 +137,7 @@ export function commit({ method = "POST", path, body, message, undoable = true, 
     } catch (error) {
       sending--;
       if (confirmed) show(confirmed);
-      if (!signedOut(error)) notify(textOf(error));
+      if (!signedOut(error)) notify(unsure(error) ? `${textOf(error)} No se sabe si el cambio se guardó: mira cómo quedó antes de repetirlo.` : textOf(error));
       /* Un rechazo suele ser porque otra persona cambió algo: se trae cuanto antes. */
       void refresh();
       return false;
@@ -159,14 +165,20 @@ export function usePreview<T>(path: string, body: unknown, convert: (api: never)
   useEffect(() => {
     if (!key) return;
     const control = new AbortController();
-    const timer = setTimeout(async () => {
+    let timer: ReturnType<typeof setTimeout>;
+    const ask = async () => {
       try {
         const api = await request<never>("POST", path, JSON.parse(key.slice(key.indexOf("|") + 1)), control.signal);
         if (!control.signal.aborted) setAnswer({ key, data: latest.current(api), error: "" });
       } catch (error) {
-        if (!control.signal.aborted && !signedOut(error)) setAnswer({ key, data: null, error: textOf(error) });
+        if (!control.signal.aborted && !signedOut(error)) {
+          setAnswer({ key, data: null, error: textOf(error) });
+          /* Un corte se arregla solo; un rechazo del servidor, no. */
+          if (unsure(error)) timer = setTimeout(ask, POLL_MS);
+        }
       }
-    }, 150);
+    };
+    timer = setTimeout(ask, 150);
     return () => {
       clearTimeout(timer);
       control.abort();
