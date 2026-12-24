@@ -65,3 +65,11 @@ test("sesión: un usuario guardado con mayúsculas también entra", () => {
   const upper = { ...env, APP_USERS: env.APP_USERS.replace('"ana"', '"Ana"') };
   assert.equal(checkPassword(upper, "ana", "clave larga")?.user, "ana");
 });
+
+test("una lista de usuarios mal escrita deja el acceso sin configurar y no lanza", () => {
+  for (const bad of ["{", "{}", "[{}]", "[null]"]) {
+    const env = { NODE_ENV: "production", SESSION_SECRET: "x".repeat(32), APP_USERS: bad };
+    assert.equal(isConfigured(env), false);
+    assert.equal(checkPassword(env, "ana", "clave"), null);
+  }
+});

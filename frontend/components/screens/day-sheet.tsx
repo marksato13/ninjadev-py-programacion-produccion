@@ -42,6 +42,7 @@ export function DaySheet() {
   return (
     <>
       <PageHead
+        icon="sheet"
         title="Hoja del día"
         actions={<>
           <button type="button" className="btn" disabled={!rows.length} onClick={copy}>Copiar como texto</button>

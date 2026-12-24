@@ -8,6 +8,7 @@ import { signOut } from "@/app/acceso/actions";
 import { DAYS, dayLabel, hhmm, NOW } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { overdue, overloads } from "@/lib/plan";
+import { fold } from "@/lib/portal";
 import type { Brand } from "@/lib/brand";
 import { areaOf } from "@/lib/sample";
 import type { User } from "@/lib/session";
@@ -42,7 +43,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
     </li>
   );
   return (
-    <nav aria-label="Principal">
+    <nav className="menu" aria-label="Principal">
       <ul>{item("/", "Inicio", "home")}</ul>
       {GROUPS.map((group) => (
         <div key={group.title}>
@@ -75,8 +76,8 @@ export function useAlerts(): Alert[] {
 function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (id: string) => void }) {
   const plan = usePlan();
   const [text, setText] = useState("");
-  const words = text.trim().toLowerCase().split(/\s+/);
-  const found = plan.opps.filter((o) => words.every((w) => `${o.id} ${o.order} ${o.product}`.toLowerCase().includes(w)));
+  const words = fold(text).trim().split(/\s+/);
+  const found = plan.opps.filter((o) => words.every((w) => fold(`${o.id} ${o.order} ${o.product}`).includes(w)));
   return (
     <Modal title="Buscar" onClose={onClose}>
       {(close) => {
@@ -109,20 +110,22 @@ function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (id: s
 
 function Toast() {
   const toast = useToast();
+  return <div className="toast-region" role="status">{toast ? <ToastBody key={toast.id} toast={toast} /> : null}</div>;
+}
+
+function ToastBody({ toast }: { toast: NonNullable<ReturnType<typeof useToast>> }) {
+  /* Con el puntero o el foco encima no se cierra: da tiempo a leer y a deshacer. */
+  const [held, setHeld] = useState(false);
   useEffect(() => {
-    if (!toast) return;
+    if (held) return;
     const timer = setTimeout(dismiss, toast.undo ? 9000 : 5000);
     return () => clearTimeout(timer);
-  }, [toast]);
+  }, [toast, held]);
   return (
-    <div className="toast-region" role="status">
-      {toast ? (
-        <div className="toast" key={toast.id}>
-          <span>{toast.text}</span>
-          {toast.undo ? <button type="button" onClick={() => { toast.undo?.(); dismiss(); }}>Deshacer</button> : null}
-          <button type="button" className="icon-btn" aria-label="Cerrar el aviso" onClick={dismiss}><Icon name="close" /></button>
-        </div>
-      ) : null}
+    <div className="toast" onPointerEnter={() => setHeld(true)} onPointerLeave={() => setHeld(false)} onFocus={() => setHeld(true)} onBlur={() => setHeld(false)}>
+      <span>{toast.text}</span>
+      {toast.undo ? <button type="button" onClick={() => { toast.undo?.(); dismiss(); }}>Deshacer</button> : null}
+      <button type="button" className="icon-btn" aria-label="Cerrar el aviso" onClick={dismiss}><Icon name="close" /></button>
     </div>
   );
 }
@@ -132,6 +135,16 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const alerts = useAlerts();
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
+        event.preventDefault();
+        setSearch(true);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
@@ -146,7 +159,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
         <div className="app-main">
           <header className="topbar">
             <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
-            <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span></button>
+            <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button>
             <p className="now"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}<span className="tag">Datos de ejemplo</span></p>
             <button type="button" className="icon-btn" popoverTarget="alerts" aria-label={`Avisos: ${alerts.length}`}>
               <Icon name="bell" />{alerts.length ? <span className="count" aria-hidden="true">{alerts.length}</span> : null}

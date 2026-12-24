@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { DAYS, dayLabel, TOMORROW } from "@/lib/calendar";
-import { hours } from "@/lib/format";
+import { hours, lowerFirst } from "@/lib/format";
 import { cell, duration, loadOf, openWait, presentIn, slotLabel, tasksIn, timetable, type Slot, type Status } from "@/lib/plan";
 import { AREAS } from "@/lib/sample";
 import type { Plan, Task } from "@/lib/types";
@@ -16,7 +16,7 @@ import { Bar, Empty, loadText, loadTone, Notice, PageHead, Pill, Segmented, Swat
 
 function check(plan: Plan, task: Task, slot: Slot): Status {
   const wait = openWait(plan, task.id);
-  if (wait) return { tone: "hold", text: `En espera: ${wait.reason.toLowerCase()}` };
+  if (wait) return { tone: "hold", text: `En espera: ${lowerFirst(wait.reason)}` };
   if (task.people === 0) return { tone: "bad", text: "Sin personas" };
   if (task.people > presentIn(plan, task.area, task.day)) return { tone: "bad", text: "Más personas que las presentes" };
   if (slot.end > DAYS[task.day].minutes) return { tone: "warn", text: "No termina en el turno" };
@@ -61,7 +61,7 @@ export function People() {
 
   return (
     <>
-      <PageHead title="Asignación de personas" actions={<Link className="btn primary" href="/hoja">Abrir la hoja del día</Link>}>
+      <PageHead icon="people" title="Asignación de personas" actions={<Link className="btn primary" href="/hoja">Abrir la hoja del día</Link>}>
         Cuántas personas hace cada actividad. Los cambios se guardan al momento.
       </PageHead>
 

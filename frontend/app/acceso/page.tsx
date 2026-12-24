@@ -2,31 +2,47 @@ import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { type IconName } from "@/components/icon";
 import { Logo } from "@/components/logo";
+import { Scene } from "@/components/scene";
+import { Sign } from "@/components/ui";
 import { getBrand } from "@/lib/brand";
+import { GREETING, plantClock, safeReturn, skyAt } from "@/lib/portal";
 import { COOKIE, isDemo, readToken } from "@/lib/session";
 
-import { Road } from "./road";
 import { SignInForm } from "./sign-in-form";
 
 export const metadata: Metadata = { title: "Iniciar sesión" };
 
-export default async function SignInPage() {
-  if (readToken(process.env, (await cookies()).get(COOKIE)?.value)) redirect("/");
+const STEPS: { icon: IconName; title: string; text: string }[] = [
+  { icon: "week", title: "Planifica", text: "la semana" },
+  { icon: "people", title: "Prepara", text: "el día" },
+  { icon: "progress", title: "Sigue", text: "el avance" },
+];
+
+export default async function SignInPage({ searchParams }: { searchParams: Promise<{ volver?: string }> }) {
+  const back = safeReturn((await searchParams).volver);
+  if (readToken(process.env, (await cookies()).get(COOKIE)?.value)) redirect(back);
   const brand = getBrand();
+  const sky = skyAt(plantClock());
   return (
-    <main className="signin">
-      <section className="signin-brand">
-        <div className="hazard" aria-hidden="true" />
-        {brand ? <Logo brand={brand} on="dark" width={240} eager /> : null}
-        <p className="signin-title">Programación de producción</p>
-        <p className="signin-lead">Qué hace cada área, con cuántas personas y si llega a tiempo.</p>
-        <Road />
+    <main className="portal">
+      <Scene sky={sky} />
+      <section className="gantry" aria-label="Qué es este portal">
+        <div className="gantry-board">
+          {brand ? <Logo brand={brand} on="dark" width={210} eager /> : null}
+          <p className="gantry-title">Programación de producción</p>
+          <ul>
+            {STEPS.map((step) => <li key={step.title}><Sign icon={step.icon} /><span><b>{step.title}</b> {step.text}</span></li>)}
+          </ul>
+        </div>
       </section>
-      <section className="signin-panel">
-        <div className="signin-box">
-          <h1>Iniciar sesión</h1>
-          <SignInForm demo={isDemo(process.env)} />
+      <section className="gate">
+        <div className="hazard" aria-hidden="true" />
+        <div className="gate-body">
+          <h1>{GREETING[sky]}</h1>
+          <p className="gate-lead">{back === "/" ? "Entra y mira qué toca hoy en la planta." : "Entra para seguir donde lo dejaste."}</p>
+          <SignInForm demo={isDemo(process.env)} back={back} />
         </div>
       </section>
     </main>

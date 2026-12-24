@@ -3,6 +3,7 @@
 import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 
+import { safeReturn } from "@/lib/portal";
 import { checkPassword, COOKIE, createLimiter, createToken, isConfigured, SESSION_SECONDS } from "@/lib/session";
 
 const limiter = createLimiter();
@@ -34,7 +35,7 @@ export async function signIn(_: SignInState, form: FormData): Promise<SignInStat
     path: "/",
     maxAge: SESSION_SECONDS,
   });
-  redirect("/");
+  redirect(safeReturn(form.get("volver")));
 }
 
 export async function signOut(): Promise<void> {

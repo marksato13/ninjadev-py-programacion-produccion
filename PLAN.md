@@ -17,7 +17,7 @@ Bloqueado hasta aprobar los requisitos:
 - [#5](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/5) · Modelo de datos y migraciones.
 - [#71](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/71) a [#75](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/75) · API sobre el motor.
 - [#61](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/61) a [#63](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/63) · Resto del motor.
-- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Conectar las pantallas a la API. Ya funcionan con datos inventados, en `frontend/`.
+- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Conectar las pantallas a la API. Ya funcionan con datos inventados, en `frontend/`, con pruebas de extremo a extremo en `frontend/e2e/`.
 - [#58](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/58) · Prueba de aceptación.
 
 ## Decisiones pendientes

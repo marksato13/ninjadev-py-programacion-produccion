@@ -8,6 +8,9 @@ export const percent = (value: number) => `${Math.round(value * 100)}\u00a0%`;
 export const index = (value: number) => ratio.format(value);
 export const plural = (n: number, singular: string, many = `${singular}s`) => `${n} ${n === 1 ? singular : many}`;
 
+/** Para seguir una frase: baja solo la primera letra y respeta siglas como «O.P.». */
+export const lowerFirst = (text: string) => text.charAt(0).toLowerCase() + text.slice(1);
+
 /**
  * Minutos reales como los escribe la planta: 45, 12,5, 12.5 o 1:30 (RF-19).
  * Devuelve null si no se entiende; quien llama conserva el valor anterior.

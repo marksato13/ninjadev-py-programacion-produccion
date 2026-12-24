@@ -71,6 +71,8 @@ jobs:
       - run: npx eslint . --max-warnings 0
       - run: npm test
       - run: npm run build
+      # Usa el Chrome que ya trae la máquina del CI: no descarga navegadores.
+      - run: npm run e2e
 
   backend:
     name: Backend

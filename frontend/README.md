@@ -1,6 +1,6 @@
 # Frontend
 
-Sistema web de programación de producción: acceso, menú y siete pantallas. Los datos son inventados. Todavía no usa la API: lo que se cambia se guarda en ese navegador (`localStorage`), las demás personas no lo ven (RNF-04 pendiente), y se restablece desde el menú de la cuenta.
+Sistema web de programación de producción: acceso, menú y siete pantallas. Los datos son inventados. Todavía no usa la API: lo que se cambia se guarda en ese navegador (`localStorage`), las demás personas no lo ven (RNF-04 pendiente), y se restablece desde el menú de la cuenta. Ctrl+K busca una O.P.P. desde cualquier pantalla.
 
 ```bash
 cd frontend
@@ -13,7 +13,7 @@ En desarrollo se entra con `supervision` o `planificacion` y la contraseña `dem
 | Ruta | Pantalla | Requisitos |
 |---|---|---|
 | `/acceso` | Inicio de sesión | |
-| `/` | Inicio: lo que hay que resolver | |
+| `/` | Portal de inicio: cómo va la semana, accesos directos y lo que hay que resolver | |
 | `/pedidos` | Registro de pedido, con pegado desde Excel | RF-02, RF-03 |
 | `/programa` | Programa de la semana, por área o por pedido | RF-01 |
 | `/reprogramar` | Urgentes, cambios de fecha y esperas | RF-05, RN-04, RN-11, RN-13 |
@@ -29,7 +29,10 @@ Las mismas que corre el CI:
 npx eslint . --max-warnings 0
 npm test
 npm run build
+npm run e2e
 ```
+
+`npm run e2e` abre la web construida en Google Chrome y la usa como una persona: acceso, los flujos de las siete pantallas, guardado, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita Chrome instalado y un `npm run build` previo. Las pruebas están en `e2e/`.
 
 ## Usuarios en un servidor
 

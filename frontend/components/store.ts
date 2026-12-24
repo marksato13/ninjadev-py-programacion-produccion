@@ -2,6 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 
+import { isPlan } from "@/lib/plan";
 import { samplePlan } from "@/lib/sample";
 import type { Plan } from "@/lib/types";
 
@@ -31,13 +32,22 @@ const initial = samplePlan();
 const plan = createStore(initial);
 let loaded = false;
 
+/** Sin almacenamiento o con datos dañados se empieza desde el ejemplo. */
+function read(text: string | null): Plan {
+  try {
+    const saved: unknown = JSON.parse(text ?? "null");
+    return isPlan(saved) ? saved : initial;
+  } catch {
+    return initial;
+  }
+}
+
 function load() {
   loaded = true;
   try {
-    const saved = JSON.parse(localStorage.getItem(KEY) ?? "null") as Plan | null;
-    if (saved && Array.isArray(saved.tasks) && Array.isArray(saved.baseline)) plan.set(saved);
+    plan.set(read(localStorage.getItem(KEY)));
   } catch {
-    /* Sin almacenamiento o con datos dañados se empieza desde el ejemplo. */
+    /* El navegador no deja leer: se sigue con el ejemplo. */
   }
 }
 
@@ -47,7 +57,7 @@ function subscribe(listener: () => void) {
   const other = (event: StorageEvent) => {
     if (event.key === KEY || event.key === null) {
       dismiss();
-      plan.set(event.newValue ? (JSON.parse(event.newValue) as Plan) : initial);
+      plan.set(read(event.newValue));
     }
   };
   window.addEventListener("storage", other);

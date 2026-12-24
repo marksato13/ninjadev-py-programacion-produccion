@@ -20,7 +20,14 @@ const DUMMY = hashPassword(randomBytes(16).toString("hex"));
 export const isDemo = (env: Env) => !env.APP_USERS && (env.NODE_ENV !== "production" || env.DEMO_ACCESS === "1");
 
 function accounts(env: Env): Account[] {
-  if (env.APP_USERS) return (JSON.parse(env.APP_USERS) as Account[]).map((a) => ({ ...a, user: a.user.toLowerCase() }));
+  if (env.APP_USERS) {
+    /* Una lista mal escrita deja el acceso sin configurar, con su aviso, en vez de tumbar la web. */
+    try {
+      return (JSON.parse(env.APP_USERS) as Account[]).map((a) => ({ ...a, user: a.user.toLowerCase() }));
+    } catch {
+      return [];
+    }
+  }
   if (!isDemo(env)) return [];
   shared.demoAccounts ??= [
     { user: "supervision", name: "Supervisión", role: "Supervisión", hash: hashPassword(DEMO_PASSWORD) },
