@@ -176,3 +176,19 @@ def test_rn13_en_cualquier_programa_se_conserva_el_trabajo_y_lo_pasado(seed):
         for (area, day), minutes in load(sim.blocks).items():
             if day >= start.day:
                 assert minutes <= max(1080 + sim.overtime.get((area, day), 0), fixed[area, day])
+
+
+def test_rn01_un_lote_que_no_cabe_el_sabado_espera_al_lunes_entero():
+    short = tuple(replace(d, periods=((480, 720),)) if n == 1 else d for n, d in enumerate(DAYS))
+    plan = replace(make([block("x", "X", "B", 1, 10)]), days=short)
+    placed, left = fit_new(plan, [block("n", "N", "A", 0, 300, per_batch=True)], START, 30)
+    assert left == 0 and [(b.day, b.minutes) for b in placed] == [(D[2], 300)]
+
+
+def test_rn12_lo_entregado_no_vuelve_al_programa_aunque_falte_anotar_su_avance():
+    plan = make([block("d", "D", "A", 0, 300), block("u", "U", "A", 3, 300)], progress={"d": 50})
+    assert overdue(plan, Moment(D[1], 480)) == {"d"}
+    plan = replace(plan, lines={**plan.lines, "D": replace(plan.lines["D"], delivered=True)})
+    assert overdue(plan, Moment(D[1], 480)) == set()
+    sim = reschedule(plan, ask("U", start=Moment(D[2], 480)), Moment(D[1], 480))
+    assert days_of(sim, "D") == {"d": D[0]} and {m.block.id for m in sim.moves} == {"u"}

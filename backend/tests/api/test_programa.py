@@ -1,6 +1,10 @@
 from collections import Counter
 
 import pytest
+from sqlalchemy.orm import Session
+
+from app import demo
+from app.errors import RuleError
 
 from .conftest import TOMORROW, find, ok
 
@@ -179,14 +183,31 @@ def test_rn09_las_horas_extra_se_guardan_aparte(pla):
     assert pla.put("/areas/pin/days/2026-12-03/overtime", json={"minutes": 2000}).status_code == 422
 
 
-def test_el_ejemplo_se_restaura_y_nunca_borra_pedidos_reales(sup, sql):
+def test_el_ejemplo_se_restaura_y_nunca_borra_pedidos_reales(sup, pla, sql, connection, now):
+    assert pla.post("/demo/reset").status_code == 403
     ok(sup.post("/lines/OPP-0206/deliveries", json={"quantity": 5}), 201)
     before = ok(sup.get("/plan/version"))["version"]
     plan = ok(sup.post("/demo/reset"))["plan"]
     assert plan["version"] > before
     assert next(l for l in plan["lines"] if l["code"] == "OPP-0206")["deliveries"] == []
+    sql("INSERT INTO customer_orders (number, commercial_date, planned_date) VALUES ('PV-9001', '2026-12-10', '2026-12-10')")
+    with Session(connection, join_transaction_mode="create_savepoint") as session, pytest.raises(RuleError):
+        demo.seed(session, now)
     sql("DELETE FROM settings WHERE key = 'demo'")
     assert sup.post("/demo/reset").status_code == 404
+
+
+def test_rn12_el_plan_original_solo_trae_ordenes_que_se_estan_viendo(sup, sql, monkeypatch):
+    """Lo entregado antes de tiempo sale de la vista también en el plan original."""
+    ok(sup.post("/lines/OPP-0201/deliveries", json={"quantity": 20}), 201)
+    sql("UPDATE baseline_blocks SET day = '2026-12-08' WHERE activity_id IN "
+        "(SELECT a.id FROM activities a JOIN order_lines l ON l.id = a.line_id WHERE l.code = 'OPP-0201')")
+    sql("UPDATE order_lines SET status = 'entregado'")
+    monkeypatch.setenv("APP_NOW", "2026-12-07T09:00")
+    plan = ok(sup.get("/plan"))
+    lines = {l["code"] for l in plan["lines"]}
+    assert "OPP-0201" not in lines
+    assert {b["line"] for b in plan["baseline"]} <= lines
 
 
 @pytest.mark.parametrize("moment", ["2026-12-05T11:00", "2026-12-06T10:00", "2026-12-07T06:00", "2027-02-10T09:00"])

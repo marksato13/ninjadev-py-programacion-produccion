@@ -51,6 +51,7 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
     # RN-12: lo entregado sale de la vista cuando ya no tiene trabajo en los días que se enseñan.
     lines = [l for l in program.lines.values() if l.status != "entregado" or l.code in with_blocks]
     orders = {l.order for l in lines}
+    codes = {l.code for l in lines}
     this_week = nucleo.monday(program.now.day)
     return out.PlanOut(
         version=nucleo.version(db), now=moment(program.now), demo=demo.enabled(db),
@@ -74,7 +75,7 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
             for l in lines
         ],
         blocks=blocks(p.blocks, motor.timetable(p.blocks, p.people), program.details),
-        baseline=blocks(base, {b.id: b.slot for b in base if b.slot}, program.details),
+        baseline=blocks([b for b in base if b.line in codes], {b.id: b.slot for b in base if b.slot}, program.details),
         progress=[
             out.ProgressOut(block=str(b), pct=d.pct, minutes=d.minutes)
             for b, d in sorted(avance.progress(db).items()) if str(b) in ids

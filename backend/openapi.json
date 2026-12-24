@@ -758,7 +758,7 @@
      "ejemplo"
     ],
     "summary": "Reset",
-    "description": "Vuelve a los datos inventados. Solo existe en una base que nació de ellos.",
+    "description": "Vuelve a los datos inventados y borra lo demás. Solo existe en una base que nació de ellos.",
     "operationId": "reset_demo_reset_post",
     "responses": {
      "200": {

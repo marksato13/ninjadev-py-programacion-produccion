@@ -18,7 +18,7 @@ from app.modules.tablero import service as tablero
 from app.motor.plan import Moment
 
 from . import schemas as body
-from .deps import Db, Supervisor, Token, User, Writer
+from .deps import Db, Reader, Supervisor, Token, User, Writer
 
 router = APIRouter()
 Id = Annotated[int, Path(ge=1, lt=2**31)]
@@ -61,7 +61,7 @@ def sign_out(db: Db, token: Token) -> Response:
 
 
 @router.get("/plan", tags=["programa"])
-def plan(db: Db, user: User) -> out.PlanOut:
+def plan(db: Reader, user: User) -> out.PlanOut:
     return tablero.plan(db, clock.now())
 
 
@@ -83,7 +83,7 @@ def _lines(db: Session, data: body.BreakdownIn) -> tuple[list[pedidos.NewLine], 
 
 
 @router.post("/orders/preview", tags=["pedidos"])
-def preview_order(data: body.BreakdownIn, db: Db, user: User) -> out.FitOut:
+def preview_order(data: body.BreakdownIn, db: Reader, user: User) -> out.FitOut:
     """Dónde cabría el pedido. No guarda nada."""
     lines, activities = _lines(db, data)
     known = {l.code for l in lines}
@@ -113,7 +113,7 @@ def deliver(code: str, data: body.DeliveryIn, db: Writer, user: User) -> out.Cha
 
 
 @router.post("/reschedule/preview", tags=["reprogramar"])
-def preview_reschedule(data: body.RescheduleIn, db: Db, user: User) -> out.SimulationsOut:
+def preview_reschedule(data: body.RescheduleIn, db: Reader, user: User) -> out.SimulationsOut:
     """Las tres salidas a la vez, para compararlas. No guarda nada."""
     program, sims = planificacion.simulate(
         db, clock.now(), data.line, Moment(data.day, data.clock), data.overtime_per_person, ["primero", "extra", "fecha"],
@@ -185,8 +185,8 @@ def undo(change: Id, db: Writer, user: User) -> out.ChangeOut:
 
 
 @router.post("/demo/reset", tags=["ejemplo"])
-def reset(db: Writer, user: User) -> out.ChangeOut:
-    """Vuelve a los datos inventados. Solo existe en una base que nació de ellos."""
+def reset(db: Writer, user: Supervisor) -> out.ChangeOut:
+    """Vuelve a los datos inventados y borra lo demás. Solo existe en una base que nació de ellos."""
     if not demo.enabled(db):
         raise RuleError(404, "Esta base no es de ejemplo.")
-    return _done(db, demo.seed(db, clock.now()))
+    return _done(db, demo.seed(db, clock.now(), discard=True))

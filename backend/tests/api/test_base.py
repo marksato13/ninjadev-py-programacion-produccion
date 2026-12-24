@@ -8,6 +8,8 @@ from alembic.config import Config
 from sqlalchemy import text
 from sqlalchemy.exc import DatabaseError, IntegrityError
 
+from app import demo
+
 
 def config(connection) -> Config:
     result = Config(Path(__file__).parents[2] / "alembic.ini")
@@ -19,6 +21,10 @@ def test_la_migracion_baja_entera_y_los_modelos_coinciden_con_ella(engine):
     with engine.connect() as connection:
         outer = connection.begin()
         command.check(config(connection))
+        with pytest.raises(IntegrityError), connection.begin_nested():
+            command.downgrade(config(connection), "0001")
+        assert connection.execute(text("SELECT count(*) FROM order_lines")).scalar_one() > 0
+        connection.execute(text(f"TRUNCATE {demo.CLEARED}"))
         command.downgrade(config(connection), "base")
         left = connection.execute(text(
             "SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' "

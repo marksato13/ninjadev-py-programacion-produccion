@@ -63,6 +63,8 @@ class Line:
 
     commercial: date
     high: bool = False
+    delivered: bool = False
+    """Entregada entera: ya no le queda trabajo, aunque el avance no se anotara."""
 
 
 @dataclass(frozen=True)
@@ -119,7 +121,10 @@ def overdue(plan: Plan, at: Moment) -> set[str]:
     """Bloques que debían haber terminado y no están al 100 % (RF-09)."""
     slots = timetable(plan.blocks, plan.people)
     worked = next((d.worked_until(at.clock) for d in plan.days if d.day == at.day), 0)
-    return {b.id for b in plan.blocks if plan.progress.get(b.id, 0) < 100 and is_due(slots[b.id], b.day, at, worked)}
+    return {
+        b.id for b in plan.blocks
+        if plan.progress.get(b.id, 0) < 100 and not plan.lines[b.line].delivered and is_due(slots[b.id], b.day, at, worked)
+    }
 
 
 def worked_between(days: Iterable[WorkDay], start: Moment, end: Moment) -> int:

@@ -107,8 +107,8 @@ def _fill(
         day = days[index]
         free = board.free(item.block.area, day)
         minutes = min(int(room(index, free)), left)
-        # Un lote que cabe en un turno no se parte.
-        whole_only = item.block.per_batch and left <= day.minutes
+        # Un lote que cabe en un turno no se parte: si este día es corto, espera a uno que alcance.
+        whole_only = item.block.per_batch and left <= max(d.minutes for d in days[index:])
         if minutes <= 0 or (minutes < left and (whole_only or minutes < min_piece)):
             continue
         pieces.append(Piece(day.day, minutes))
@@ -155,7 +155,7 @@ def reschedule(plan: Plan, request: Request, now: Moment) -> Simulation:
     for block in plan.blocks:
         past = block.day < request.start.day
         pct = plan.progress.get(block.id, 0)
-        if pct == 100 or block.id in plan.waiting or (past and block.id not in late):
+        if pct == 100 or block.id in plan.waiting or plan.lines[block.line].delivered or (past and block.id not in late):
             fixed.append(lived(block))
             continue
         done = block.minutes * pct // 100

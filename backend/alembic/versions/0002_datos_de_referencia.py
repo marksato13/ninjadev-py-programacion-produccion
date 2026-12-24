@@ -72,6 +72,6 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    op.execute(
-        "TRUNCATE work_periods, work_schedules, settings, wait_reasons, family_steps, product_families, areas CASCADE"
-    )
+    """Sin CASCADE: si ya hay pedidos o plantilla, falla y no borra nada."""
+    for table in ["work_periods", "work_schedules", "settings", "wait_reasons", "family_steps", "product_families", "areas"]:
+        op.execute(f"DELETE FROM {table}")

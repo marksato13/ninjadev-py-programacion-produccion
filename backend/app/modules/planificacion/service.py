@@ -95,7 +95,7 @@ def load(db: Session, now: datetime) -> Program:
         now=at,
         plan=motor.Plan(
             days=days, blocks=tuple(blocks),
-            lines={l.code: motor.Line(l.commercial, l.high) for l in lines.values()},
+            lines={l.code: motor.Line(l.commercial, l.high, l.status == "entregado") for l in lines.values()},
             people={**staff, **present}, overtime=extra,
             progress={str(k): v.pct for k, v in avance.progress(db).items() if str(k) in ids},
             waiting=frozenset(str(i) for i in db.scalars(select(Wait.block_id).where(Wait.closed_at.is_(None)))),

@@ -162,13 +162,16 @@ def _step(route: tuple[str, ...], area: str) -> int:
 
 
 def enabled(db: Session) -> bool:
-    """La marca la pone `seed`: una base con pedidos reales nunca la tiene."""
+    """La marca la pone `seed`: una base que empezó vacía nunca la tiene."""
     return bool(nucleo.settings(db).get("demo"))
 
 
-def seed(db: Session, now: datetime) -> nucleo.Change:
-    """Deja la base con el ejemplo, colocado en la semana de `now`. Se niega si hay pedidos que no son de ejemplo."""
-    if pedidos.orders(db) and not enabled(db):
+def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
+    """Deja la base con el ejemplo, colocado en la semana de `now`.
+
+    Se niega si hay pedidos que no son de ejemplo. `discard` los descarta, y solo en una base que nació del ejemplo.
+    """
+    if {o.number for o in pedidos.orders(db)} - set(ORDERS) and not (discard and enabled(db)):
         raise RuleError(409, "La base tiene pedidos que no son de ejemplo. No se tocó nada.")
     last = nucleo.version(db)
     db.execute(text(f"TRUNCATE {CLEARED} RESTART IDENTITY"))

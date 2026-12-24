@@ -19,9 +19,12 @@ LOCK = 7151
 # ---------- Cambios (RNF-03) ----------
 
 
-def lock(db: Session) -> None:
-    """Un cambio cada vez: quien llega después ve el programa ya actualizado."""
-    db.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": LOCK})
+def lock(db: Session, *, shared: bool = False) -> None:
+    """Un cambio cada vez: quien llega después ve el programa ya actualizado.
+
+    Compartido, para leer: varias personas a la vez, pero nunca con un cambio a medias.
+    """
+    db.execute(text(f"SELECT pg_advisory_xact_lock{'_shared' if shared else ''}(:key)"), {"key": LOCK})
 
 
 def version(db: Session) -> int:

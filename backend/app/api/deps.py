@@ -10,7 +10,8 @@ from app.modules.nucleo import service as nucleo
 
 COOKIE = "sesion"
 
-Db = Annotated[Session, Depends(get_db)]
+# Con alcance de función la transacción se cierra antes de responder: un 200 siempre está guardado.
+Db = Annotated[Session, Depends(get_db, scope="function")]
 
 
 def token(request: Request) -> str:
@@ -45,4 +46,11 @@ def writer(db: Db, user: User) -> Session:
     return db
 
 
+def reader(db: Db, user: User) -> Session:
+    """Para leer el programa entero: varias consultas, todas del mismo momento."""
+    nucleo.lock(db, shared=True)
+    return db
+
+
+Reader = Annotated[Session, Depends(reader)]
 Writer = Annotated[Session, Depends(writer)]
