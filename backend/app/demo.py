@@ -1,0 +1,254 @@
+"""Datos de ejemplo. Todo es inventado: pedidos, productos, cantidades, tiempos y personas."""
+
+from datetime import datetime, timedelta
+from decimal import Decimal
+from fractions import Fraction
+from typing import Any
+
+from sqlalchemy import text
+from sqlalchemy.orm import Session
+
+from app.errors import RuleError
+from app.modules.almacen import service as almacen
+from app.modules.avance import service as avance
+from app.modules.nucleo import service as nucleo
+from app.modules.nucleo.models import AreaStaffing, Setting
+from app.modules.pedidos import service as pedidos
+from app.modules.planificacion import service as planificacion
+from app.modules.planificacion.models import Block, Wait
+from app.motor import plan as motor
+
+PEOPLE = {"con": 4, "met": 3, "mad": 2, "fib": 2, "pin": 2, "imp": 1, "ens": 3, "gen": 2}
+ORDERS = ["PV-0407", "PV-0409", "PV-0410", "PV-0411", "PV-0412", "PV-0413", "PV-0414"]
+HIGH = "PV-0412"
+# O.P.P., pedido, producto, cantidad, familia, fecha comercial y planeada en días desde el lunes, ya entregadas.
+LINES = [
+    ("OPP-0198", "PV-0407", "Hito de concreto", 100, "concreto", 2, 1, 60),
+    ("OPP-0201", "PV-0409", "Señal en fibra 60 × 60 cm", 40, "fibra", 2, 2, 20),
+    ("OPP-0202", "PV-0409", "Señal en fibra Ø 60 cm", 25, "fibra", 4, 3, 0),
+    ("OPP-0203", "PV-0409", "Poste metálico 3 m", 12, "poste", 4, 4, 0),
+    ("OPP-0204", "PV-0410", "Señal en ACP 120 × 80 cm", 6, "acp", 4, 4, 0),
+    ("OPP-0205", "PV-0410", "Señal grande con estructura", 2, "grande", 7, 5, 0),
+    ("OPP-0206", "PV-0411", "Hito de concreto", 80, "concreto", 8, 7, 0),
+    ("OPP-0207", "PV-0411", "Delineador de concreto", 50, "concreto", 8, 8, 0),
+    ("OPP-0208", "PV-0412", "Poste metálico 2,5 m", 20, "poste", 3, 3, 0),
+    ("OPP-0209", "PV-0413", "Señal en fibra 75 × 75 cm", 30, "fibra", 9, 4, 0),
+    ("OPP-0210", "PV-0413", "Poste metálico 3 m", 8, "poste", 8, 4, 0),
+    ("OPP-0211", "PV-0413", "Señal en ACP 240 × 120 cm", 4, "acp", 11, 10, 0),
+    ("OPP-0212", "PV-0413", "Poste doble 3,5 m", 6, "poste", 7, 5, 0),
+    ("OPP-0213", "PV-0414", "Poste metálico 2,5 m", 30, "poste", 11, 9, 0),
+]
+# Área, día laborable desde el lunes, O.P.P., actividad, horas de una persona, personas y detalles.
+ROWS: list[tuple[Any, ...]] = [
+    ("con", 0, "0206", "Vaciado, primer lote", 10, 2, {"units": 30}),
+    ("con", 0, "0207", "Encofrado y armado", 12, 2),
+    ("con", 0, "0206", "Habilitado de fierro", 8, 1),
+    ("con", 1, "0206", "Vaciado, segundo lote", 10, 2, {"units": 30}),
+    ("con", 1, "0207", "Vaciado, primer lote", 9, 2, {"units": 25}),
+    ("con", 1, "0206", "Desmoldado", 4, 1, {"lot": "lote 1", "units": 30}),
+    ("con", 1, "0206", "Pulido", 7, 1, {"lot": "lote 1", "units": 30}),
+    ("con", 2, "0206", "Vaciado, tercer lote", 7, 2, {"units": 20}),
+    ("con", 2, "0207", "Vaciado, segundo lote", 9, 2, {"units": 25}),
+    ("con", 2, "0206", "Desmoldado", 4, 1, {"lot": "lote 2", "units": 30}),
+    ("con", 2, "0207", "Desmoldado", 3, 1, {"lot": "lote 1", "units": 25}),
+    ("con", 2, "0206", "Pulido", 7, 1, {"lot": "lote 2", "units": 30}),
+    ("con", 3, "0206", "Base blanca", 10, 2, {"units": 50}),
+    ("con", 3, "0207", "Pulido", 8, 1),
+    ("con", 3, "0207", "Desmoldado", 3, 1, {"lot": "lote 2", "units": 25}),
+    ("con", 3, "0206", "Desmoldado y pulido", 8, 1, {"lot": "lote 3", "units": 20}),
+    ("con", 4, "0206", "Rotulado", 12, 2),
+    ("con", 4, "0207", "Pintado", 10, 2),
+    ("con", 5, "0206", "Base blanca, último lote", 6, 2, {"units": 30}),
+    ("met", 0, "0208", "Corte y soldadura de base", 12, 2),
+    ("met", 0, "0203", "Corte y perforado", 4, 1),
+    ("met", 0, "0205", "Corte de la estructura", 5, 1),
+    ("met", 0, "0212", "Corte de tubo", 3, 1),
+    ("met", 0, "0210", "Corte de tubo", 3, 1),
+    ("met", 1, "0208", "Limpieza y desengrase", 4, 1),
+    ("met", 1, "0205", "Armado de la estructura", 8, 2),
+    ("met", 1, "0203", "Soldadura de base", 5, 1),
+    ("met", 1, "0210", "Soldadura de base", 3, 1),
+    ("met", 1, "0212", "Soldadura de brazo", 4, 1),
+    ("met", 2, "0205", "Soldadura de anclajes", 9, 2),
+    ("met", 2, "0203", "Limpieza y desengrase", 3, 1),
+    ("met", 2, "0212", "Limpieza y desengrase", 2, 1),
+    ("met", 2, "0213", "Corte y perforado", 8, 2),
+    ("met", 3, "0205", "Prueba de montaje", 5, 1),
+    ("met", 3, "0210", "Limpieza y desengrase", 2, 1),
+    ("met", 3, "0213", "Soldadura de base", 12, 2),
+    ("met", 4, "0213", "Limpieza y desengrase", 4, 1),
+    ("mad", 1, "0204", "Habilitado del bastidor", 4, 1),
+    ("mad", 2, "0204", "Armado del bastidor", 6, 2),
+    ("mad", 3, "0211", "Habilitado del bastidor", 5, 1),
+    ("fib", 0, "0205", "Laminado de piezas", 6, 2),
+    ("fib", 0, "0209", "Corte de planchas", 4, 1),
+    ("fib", 1, "0209", "Lijado y perforado", 6, 1),
+    ("fib", 1, "0205", "Desmoldado de piezas", 3, 1),
+    ("fib", 2, "0209", "Preparación de superficie", 4, 1),
+    ("fib", 3, "0205", "Forrado de la estructura", 10, 2),
+    ("fib", 4, "0205", "Masillado y acabado", 6, 2),
+    ("pin", 1, "0208", "Anticorrosivo", 8, 2),
+    ("pin", 2, "0203", "Lijado", 5, 1),
+    ("pin", 2, "0208", "Lijado entre capas", 4, 1),
+    ("pin", 2, "0203", "Anticorrosivo", 3, 1),
+    ("pin", 3, "0208", "Base y franjas", 14, 2),
+    ("pin", 3, "0203", "Base y franjas", 9, 2),
+    ("pin", 3, "0208", "Acabado y retoque", 4, 1),
+    ("pin", 3, "0212", "Anticorrosivo", 2, 1),
+    ("pin", 4, "0212", "Base y franjas", 5, 1),
+    ("pin", 4, "0210", "Anticorrosivo y pintura", 3, 1, {"wait": "Falta de material"}),
+    ("imp", 0, "0201", "Impresión", 0.8, 1, {"per_batch": True, "units": 20}),
+    ("imp", 0, "0202", "Impresión", 0.6, 1, {"per_batch": True}),
+    ("imp", 0, "0204", "Impresión a dos caras", 1.5, 1),
+    ("imp", 0, "0202", "Laminado", 2, 1),
+    ("imp", 1, "0209", "Impresión y laminado", 3.3, 1),
+    ("imp", 1, "0201", "Laminado", 2, 1, {"units": 20}),
+    ("imp", 1, "0211", "Prueba de color", 2, 1, {"wait": "Espera de O.P. o información"}),
+    ("imp", 2, "0205", "Corte de vinilo", 4, 1),
+    ("imp", 2, "0212", "Impresión de vinilo", 1.5, 1),
+    ("imp", 3, "0205", "Corte de leyenda", 6, 1),
+    ("imp", 4, "0205", "Laminado", 2, 1),
+    ("ens", 0, "0202", "Pegado y perfilado", 6, 2),
+    ("ens", 0, "0201", "Corte y pegado de lámina", 6, 2, {"units": 20}),
+    ("ens", 0, "0204", "Corte de panel", 1, 1),
+    ("ens", 1, "0202", "Remachado", 4, 1),
+    ("ens", 1, "0209", "Pegado y perfilado", 8, 2),
+    ("ens", 1, "0204", "Pegado de vinilo", 4, 2),
+    ("ens", 1, "0201", "Remachado", 3, 1, {"units": 20}),
+    ("ens", 2, "0209", "Remachado", 5, 1),
+    ("ens", 2, "0202", "Control de calidad", 2, 1),
+    ("ens", 3, "0204", "Montaje en el bastidor", 5, 2),
+    ("ens", 3, "0209", "Control de calidad", 2, 1),
+    ("ens", 4, "0205", "Montaje del panel", 8, 3),
+    ("ens", 5, "0205", "Control final", 3, 2),
+    ("gen", 1, "0198", "Embalaje, última entrega", 4, 2, {"units": 40}),
+    ("gen", 2, "0201", "Embalaje", 1.5, 1, {"units": 20}),
+    ("gen", 3, "0202", "Embalaje", 2.5, 1),
+    ("gen", 3, "0208", "Embalaje", 2, 1),
+    ("gen", 4, "0209", "Embalaje", 2, 1),
+    ("gen", 4, "0203", "Embalaje", 1.5, 1),
+    ("gen", 4, "0204", "Embalaje", 1, 1),
+    ("gen", 5, "0205", "Embalaje", 2, 2),
+    ("gen", 5, "0212", "Embalaje", 1, 1),
+    # Semana siguiente.
+    ("pin", 6, "0213", "Anticorrosivo", 8, 2),
+    ("pin", 7, "0213", "Base y franjas", 16, 2),
+    ("gen", 7, "0206", "Embalaje", 6, 2),
+    ("gen", 7, "0207", "Embalaje", 4, 2),
+    ("gen", 8, "0213", "Embalaje", 3, 1),
+    ("ens", 8, "0211", "Montaje en el bastidor", 6, 2),
+    ("gen", 9, "0211", "Embalaje", 1, 1),
+    ("gen", 6, "0210", "Embalaje", 1, 1),
+]
+# Actividades que van por detrás de lo planificado.
+BEHIND = {
+    ("0202", "Pegado y perfilado"): 75,
+    ("0205", "Laminado de piezas"): 50,
+    ("0208", "Corte y soldadura de base"): 75,
+    ("0208", "Limpieza y desengrase"): 50,
+    ("0205", "Armado de la estructura"): 25,
+    ("0211", "Prueba de color"): 0,
+}
+WAITS = {"Falta de material": ("Falta esmalte negro", 3), "Espera de O.P. o información": ("Falta el arte aprobado", 2)}
+CLEARED = (
+    "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
+    "customer_orders, attendance, overtime, area_staffing, change_rows, changes"
+)
+
+
+def _step(route: tuple[str, ...], area: str) -> int:
+    """Un área fuera de la ruta de la familia va al principio del día."""
+    return route.index(area) if area in route else -1
+
+
+def enabled(db: Session) -> bool:
+    """La marca la pone `seed`: una base con pedidos reales nunca la tiene."""
+    return bool(nucleo.settings(db).get("demo"))
+
+
+def seed(db: Session, now: datetime) -> nucleo.Change:
+    """Deja la base con el ejemplo, colocado en la semana de `now`. Se niega si hay pedidos que no son de ejemplo."""
+    if pedidos.orders(db) and not enabled(db):
+        raise RuleError(409, "La base tiene pedidos que no son de ejemplo. No se tocó nada.")
+    last = nucleo.version(db)
+    db.execute(text(f"TRUNCATE {CLEARED} RESTART IDENTITY"))
+    # La versión sigue creciendo: quien tenga la pantalla abierta se entera del cambio.
+    db.execute(text("SELECT setval('changes_id_seq', :last)"), {"last": last + 1})
+    db.expire_all()
+    change = nucleo.record(db, None, "ejemplo", "Datos de ejemplo.")
+    if not enabled(db):
+        db.add(Setting(key="demo", value=True, question=None, description="Esta base solo tiene datos inventados."))
+
+    monday = nucleo.monday(now.date())
+    at = nucleo.moment(now)
+    days = [d.day for d in nucleo.calendar(db, monday, monday + timedelta(days=20)) if d.minutes]
+    areas = {a.code: a for a in nucleo.areas(db)}
+    families = {f.code: f for f in nucleo.families(db)}
+    for code, people in PEOPLE.items():
+        db.add(AreaStaffing(area_id=areas[code].id, people=people, valid_from=monday - timedelta(days=364)))
+
+    line_ids: dict[str, int] = {}
+    for number in ORDERS:
+        own = [l for l in LINES if l[1] == number]
+        commercial, planned = max(l[5] for l in own), max(l[6] for l in own)
+        ids = pedidos.register(
+            db, number=number, quote="", customer="", priority="alta" if number == HIGH else "normal",
+            commercial=monday + timedelta(days=commercial), planned=monday + timedelta(days=planned),
+            new_lines=[pedidos.NewLine(l[0], l[2], l[3], families[l[4]].id) for l in own],
+        )
+        line_ids |= ids
+        for l in own:
+            pedidos.set_dates(db, ids[l[0]], monday + timedelta(days=l[5]), monday + timedelta(days=l[6]))
+
+    quantity = {l[0]: l[3] for l in LINES}
+    route = {l[0]: families[l[4]].route for l in LINES}
+    seq: dict[int, int] = {}
+    for code in line_ids:
+        own_rows = [i for i, row in enumerate(ROWS) if f"OPP-{row[2]}" == code]
+        own_rows.sort(key=lambda i: (ROWS[i][1], _step(route[code], ROWS[i][0])))
+        seq |= {i: n for n, i in enumerate(own_rows)}
+
+    placed: list[Block] = []
+    position: dict[tuple[str, int], int] = {}
+    for i, (area, day, short, name, hours, people, *rest) in enumerate(ROWS):
+        extra = rest[0] if rest else {}
+        code = f"OPP-{short}"
+        total, per_batch = round(hours * 60), extra.get("per_batch", False)
+        units = extra.get("units")
+        activity = planificacion.add_activity(
+            db, line_id=line_ids[code], area_id=areas[area].id, name=name, position=seq[i], per_batch=per_batch,
+            minutes=Decimal(total) if per_batch else Decimal(total) / (units or quantity[code]),
+            units=units, lot=extra.get("lot", ""),
+        )
+        block = Block(activity_id=activity, day=days[day], minutes=total, people=people, position=position.get((area, day), 0))
+        position[area, day] = block.position + 1
+        db.add(block)
+        db.flush()
+        placed.append(block)
+
+    program = planificacion.load(db, now)
+    slots = motor.timetable(program.plan.blocks, program.plan.people)
+    planificacion.save_baseline(db, program.plan.blocks, slots)
+    worked = {d.day: d.worked_until(at.clock) for d in program.plan.days}
+    for block, row in zip(placed, ROWS, strict=True):
+        slot = slots[str(block.id)]
+        if block.day < at.day:
+            share = Fraction(1)
+        elif block.day > at.day or worked[at.day] <= slot.start:
+            share = Fraction(0)
+        else:
+            share = min(Fraction(1), Fraction(worked[at.day] - slot.start, slot.end - slot.start))
+        if share:
+            pct = BEHIND.get((row[2], row[3]), round(share * 20) * 5)
+            avance.save(db, block.id, pct, block.minutes if pct == 100 else None)
+        if len(row) > 6 and "wait" in row[6]:
+            detail, until = WAITS[row[6]["wait"]]
+            reason = next(r.id for r in planificacion.reasons(db) if r.name == row[6]["wait"])
+            opened = min(now, datetime.combine(block.day, now.time(), now.tzinfo))
+            db.add(Wait(block_id=block.id, reason_id=reason, detail=detail, opened_at=opened, expected_on=max(days[until], at.day)))
+    for l in LINES:
+        if l[7]:
+            almacen.add(db, line_ids[l[0]], l[7], monday)
+        planificacion.refresh_status(db, line_ids[l[0]])
+    nucleo.check_rules(db)
+    return change

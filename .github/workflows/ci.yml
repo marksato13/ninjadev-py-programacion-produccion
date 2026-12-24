@@ -75,9 +75,26 @@ jobs:
       - run: npm run e2e
 
   backend:
-    name: Backend
+    name: Backend / PostgreSQL ${{ matrix.postgres }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        # 16 es la que corre hoy; 18, la del ADR 0002.
+        postgres: ["16", "18"]
+    services:
+      postgres:
+        image: postgres:${{ matrix.postgres }}-alpine
+        env:
+          POSTGRES_DB: pruebas
+          POSTGRES_USER: produccion
+          POSTGRES_PASSWORD: solo-ci
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U produccion" --health-interval 2s --health-retries 20
+    env:
+      TEST_DATABASE_URL: postgresql://produccion:solo-ci@127.0.0.1:5432/pruebas
     steps:
       - uses: actions/checkout@v4
         with:
@@ -90,9 +107,14 @@ jobs:
       - run: pip install -r backend/requirements-dev.txt
       - run: python -m pytest -q
         working-directory: backend
-      - name: La imagen se construye y responde
+      - name: La imagen responde sin base y, con una vacía, la crea y deja entrar
         run: |
           docker build -q -t produccion-backend backend
-          docker run -d --name api -p 8030:8030 produccion-backend
-          for i in $(seq 1 20); do curl -fsS http://127.0.0.1:8030/health && exit 0; sleep 1; done
-          docker logs api; exit 1
+          espera() { for i in $(seq 1 30); do curl -fsS "$1/health" && return 0; sleep 1; done; docker logs "$2"; return 1; }
+          docker run -d --name sin-base -p 8031:8030 produccion-backend
+          espera http://127.0.0.1:8031 sin-base
+          psql "$TEST_DATABASE_URL" -c "CREATE DATABASE imagen"
+          docker run -d --name api --network host -e DATABASE_URL="${TEST_DATABASE_URL%pruebas}imagen" produccion-backend
+          espera http://127.0.0.1:8030 api
+          docker exec api python -m app.cli ejemplo
+          curl -fsS http://127.0.0.1:8030/session -H "content-type: application/json" -d '{"user":"supervision","password":"demo"}' > /dev/null

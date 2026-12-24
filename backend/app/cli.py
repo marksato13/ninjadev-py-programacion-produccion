@@ -1,0 +1,57 @@
+"""Órdenes de administración: `python -m app.cli usuario`, `baja` y `ejemplo`."""
+
+import argparse
+import getpass
+import sys
+
+from sqlalchemy.orm import Session
+
+from app import clock, demo, models  # noqa: F401
+from app.db import engine
+from app.errors import RuleError
+from app.modules.cuentas import service as cuentas
+from app.modules.nucleo import service as nucleo
+
+MIN_PASSWORD = 12
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(prog="python -m app.cli")
+    orders = parser.add_subparsers(dest="order", required=True)
+    user = orders.add_parser("usuario", help="crea una cuenta o cambia su nombre, cargo y contraseña")
+    user.add_argument("usuario")
+    user.add_argument("nombre")
+    user.add_argument("cargo", choices=["supervision", "planificacion"])
+    off = orders.add_parser("baja", help="desactiva una cuenta y cierra sus sesiones")
+    off.add_argument("usuario")
+    orders.add_parser("ejemplo", help="llena una base vacía con datos inventados y dos cuentas con contraseña «demo»")
+    args = parser.parse_args(argv)
+
+    with Session(engine()) as db, db.begin():
+        nucleo.lock(db)
+        if args.order == "usuario":
+            password = getpass.getpass(f"Contraseña ({MIN_PASSWORD} caracteres o más): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+            if len(password) < MIN_PASSWORD:
+                print("La contraseña es corta. No se guardó nada.", file=sys.stderr)
+                return 1
+            cuentas.save_user(db, args.usuario, args.nombre, args.cargo, password)
+            print(f"Cuenta «{args.usuario}» guardada.")
+        elif args.order == "baja":
+            if not cuentas.deactivate(db, args.usuario):
+                print("Esa cuenta no existe.", file=sys.stderr)
+                return 1
+            print(f"Cuenta «{args.usuario}» desactivada.")
+        else:
+            try:
+                demo.seed(db, clock.now())
+            except RuleError as error:
+                print(error.detail, file=sys.stderr)
+                return 1
+            cuentas.save_user(db, "supervision", "Supervisión", "supervision", "demo")
+            cuentas.save_user(db, "planificacion", "Planificación", "planificacion", "demo")
+            print("Datos de ejemplo guardados. Cuentas: supervision y planificacion, contraseña demo.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

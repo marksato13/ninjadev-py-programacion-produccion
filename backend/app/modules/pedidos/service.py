@@ -1,0 +1,110 @@
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+
+from sqlalchemy import select
+from sqlalchemy.orm import Session
+
+from app.errors import RuleError, not_found
+
+from .models import CustomerOrder, OrderLine
+
+Order = CustomerOrder
+
+
+@dataclass(frozen=True)
+class Line:
+    id: int
+    code: str
+    order: str
+    product: str
+    quantity: int
+    family_id: int
+    status: str
+    commercial: date
+    planned: date
+    high: bool
+
+
+@dataclass(frozen=True)
+class NewLine:
+    code: str
+    product: str
+    quantity: int
+    family_id: int
+
+
+def lines(db: Session) -> list[Line]:
+    rows = db.execute(
+        select(OrderLine, CustomerOrder).join(CustomerOrder, CustomerOrder.id == OrderLine.order_id)
+        .order_by(CustomerOrder.id, OrderLine.id)
+    )
+    return [
+        Line(
+            id=l.id, code=l.code, order=o.number, product=l.product, quantity=l.quantity, family_id=l.family_id,
+            status=l.status, commercial=l.commercial_date or o.commercial_date, planned=l.planned_date or o.planned_date,
+            high=o.priority == "alta",
+        )
+        for l, o in rows
+    ]
+
+
+def line(db: Session, code: str) -> Line:
+    found = next((l for l in lines(db) if l.code == code), None)
+    if found is None:
+        raise not_found(f"la O.P.P. «{code}»")
+    return found
+
+
+def orders(db: Session) -> list[Order]:
+    return list(db.scalars(select(CustomerOrder).order_by(CustomerOrder.id)))
+
+
+def register(
+    db: Session, *, number: str, quote: str, customer: str, priority: str, commercial: date, planned: date,
+    new_lines: Iterable[NewLine],
+) -> dict[str, int]:
+    """Guarda el pedido con una O.P.P. por línea (RF-02, RN-06). Devuelve el identificador de cada una."""
+    new_lines = list(new_lines)
+    if db.scalar(select(CustomerOrder.id).where(CustomerOrder.number == number)):
+        raise RuleError(409, f"{number} ya está registrado.")
+    codes = [l.code for l in new_lines]
+    if len(set(codes)) < len(codes):
+        raise RuleError(422, "Hay una O.P.P. repetida en el pedido.")
+    if taken := db.scalar(select(OrderLine.code).where(OrderLine.code.in_(codes))):
+        raise RuleError(409, f"{taken} ya existe en otro pedido.")
+    order = CustomerOrder(
+        number=number, quote=quote, customer=customer, priority=priority, commercial_date=commercial, planned_date=planned,
+    )
+    db.add(order)
+    db.flush()
+    rows = [OrderLine(order_id=order.id, code=l.code, product=l.product, quantity=l.quantity, family_id=l.family_id) for l in new_lines]
+    for row in rows:
+        db.add(row)
+        db.flush()
+    return {row.code: row.id for row in rows}
+
+
+def set_status(db: Session, line_id: int, *, started: bool, finished: bool, delivered: int) -> None:
+    """RN-08: pendiente, en proceso, culminado (producción terminó) y entregado (todo pasó a almacén)."""
+    row = db.get_one(OrderLine, line_id)
+    if delivered >= row.quantity:
+        row.status = "entregado"
+    elif finished:
+        row.status = "culminado"
+    else:
+        row.status = "en_proceso" if started or delivered else "pendiente"
+
+
+def give_priority(db: Session, line_id: int) -> None:
+    db.get_one(CustomerOrder, db.get_one(OrderLine, line_id).order_id).priority = "alta"
+
+
+def set_planned(db: Session, line_id: int, planned: date) -> None:
+    db.get_one(OrderLine, line_id).planned_date = planned
+
+
+def set_dates(db: Session, line_id: int, commercial: date, planned: date) -> None:
+    """Fechas propias de una línea, cuando no son las del pedido."""
+    row = db.get_one(OrderLine, line_id)
+    row.commercial_date, row.planned_date = commercial, planned
