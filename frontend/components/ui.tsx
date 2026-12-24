@@ -4,7 +4,7 @@ import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 
 import { percent } from "@/lib/format";
 import type { Load, Status, Tone } from "@/lib/plan";
-import { areaOf, FAMILIES } from "@/lib/sample";
+import { areaOf, FAMILIES } from "@/lib/reference";
 import type { Opp } from "@/lib/types";
 
 import { Icon, type IconName } from "./icon";
@@ -45,6 +45,13 @@ export function Notice({ tone, title, live, children, actions }: { tone: Tone; t
 }
 
 export const Swatch = ({ color }: { color: string }) => <span className="swatch" style={{ background: color }} aria-hidden="true" />;
+
+export const Ghost = () => (
+  <div className="stack wide-gap" role="status">
+    <span className="sr">Cargando la pantalla</span>
+    <div className="ghost title" /><div className="ghost" /><div className="ghost tall" />
+  </div>
+);
 
 /** Barra de proporción. El dato va siempre escrito al lado. */
 export function Bar({ value, tone = "idle", mark }: { value: number; tone?: Tone; mark?: number }) {

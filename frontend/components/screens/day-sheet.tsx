@@ -2,10 +2,10 @@
 
 import { useState } from "react";
 
-import { DAYS, dayLabel, hhmm, NOW, TOMORROW } from "@/lib/calendar";
+import { DAYS, dayLabel, NEXT, nextName, NOW, shiftText } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
 import { loadOf } from "@/lib/plan";
-import { areaOf, AREAS, WAIT_REASONS } from "@/lib/sample";
+import { areaOf, AREAS, WAIT_REASONS } from "@/lib/reference";
 import { sheetCsv, sheetRows, sheetText } from "@/lib/sheet";
 
 import { Logo } from "../logo";
@@ -16,7 +16,7 @@ import { Empty, PageHead } from "../ui";
 export function DaySheet() {
   const plan = usePlan();
   const { brand } = useShell();
-  const [day, setDay] = useState(TOMORROW);
+  const [day, setDay] = useState(NEXT);
   const [area, setArea] = useState("");
   const [split, setSplit] = useState(false);
   const rows = sheetRows(plan, day, area);
@@ -55,7 +55,7 @@ export function DaySheet() {
       <div className="toolbar card">
         <div className="field"><label htmlFor="s-day">Día</label>
           <select id="s-day" value={day} onChange={(e) => setDay(Number(e.target.value))}>
-            {DAYS.slice(NOW.day).map((d) => <option key={d.id} value={d.id}>{d.id === NOW.day ? "Hoy, " : d.id === TOMORROW ? "Mañana, " : ""}{dayLabel(d.id)}</option>)}
+            {DAYS.slice(NOW.day).map((d) => <option key={d.id} value={d.id}>{d.id === NOW.day ? "Hoy, " : d.id === NEXT ? `${nextName()}, ` : ""}{dayLabel(d.id)}</option>)}
           </select></div>
         <div className="field"><label htmlFor="s-area">Área</label>
           <select id="s-area" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todas</option>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
@@ -68,8 +68,8 @@ export function DaySheet() {
             <div className="hazard" aria-hidden="true" />
             {brand ? <Logo brand={brand} on="light" width={150} eager /> : null}
             <h2>Hoja de trabajo</h2>
-            <p><b>{DAYS[day].name} {DAYS[day].date}</b>, de 08:00 a {hhmm(DAYS[day].close)}{DAYS[day].close > 13 * 60 ? ", refrigerio de 13:00 a 14:00" : ""}</p>
-            <p>Motivos de espera: {WAIT_REASONS.map((r, i) => `${i + 1}: ${r}`).join("; ")}. Los minutos son de reloj.</p>
+            <p><b>{DAYS[day].name} {DAYS[day].date}</b>, {shiftText(day)}</p>
+            <p>Motivos de espera: {WAIT_REASONS.map((r, i) => `${i + 1}: ${r.name}`).join("; ")}. Los minutos son de reloj.</p>
           </header>
           {areas.map((a) => {
             const load = loadOf(plan, a.id, day);

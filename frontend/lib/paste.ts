@@ -1,4 +1,4 @@
-import { AREAS } from "./sample.ts";
+import { AREAS } from "./reference.ts";
 import type { AreaId } from "./types.ts";
 
 export type Line = { opp: string; product: string; qty: number };
@@ -12,6 +12,7 @@ export type PastedRow = {
 export type CheckedRow = { row: PastedRow; problems: Problem[]; area?: AreaId };
 
 const plain = (text: string) => text.normalize("NFD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^a-z0-9]/g, "");
+/** Otros nombres con los que la planta escribe las mismas áreas. */
 const ALIASES = new Map<string, AreaId>([
   ["carpmetalica", "met"], ["carpinteriametalica", "met"], ["carpmadera", "mad"], ["carpinteriademadera", "mad"], ["fibra", "fib"], ["embalaje", "gen"],
 ]);
@@ -60,7 +61,3 @@ export function checkRows(rows: PastedRow[], lines: Line[]): CheckedRow[] {
     return { row, problems, area };
   });
 }
-
-/** RN-01: por unidad se multiplica por la cantidad; por lote el total no depende de ella. */
-export const totalMinutes = (row: PastedRow, qty: number) =>
-  /^lote$/i.test(row.kind) ? Number(row.minutes) : Number(row.minutes) * qty;

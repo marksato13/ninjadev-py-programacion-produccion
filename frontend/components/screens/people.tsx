@@ -1,12 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useState, type FormEvent } from "react";
 
-import { DAYS, dayLabel, TOMORROW } from "@/lib/calendar";
-import { hours, lowerFirst } from "@/lib/format";
-import { cell, duration, loadOf, openWait, presentIn, slotLabel, tasksIn, timetable, type Slot, type Status } from "@/lib/plan";
-import { AREAS } from "@/lib/sample";
+import { DAYS, dayLabel, isoLabel, NEXT, nextName, NOW, weekDays } from "@/lib/calendar";
+import { hours, lowerFirst, plural } from "@/lib/format";
+import { cell, duration, loadOf, openWait, presentIn, slotLabel, staffIn, tasksIn, type Status } from "@/lib/plan";
+import { AREAS } from "@/lib/reference";
+import { isSupervisor } from "@/lib/roles";
 import type { Plan, Task } from "@/lib/types";
 
 import { Icon } from "../icon";
@@ -14,12 +15,12 @@ import { useShell } from "../shell";
 import { commit, usePlan } from "../store";
 import { Bar, Empty, loadText, loadTone, Notice, PageHead, Pill, Segmented, Swatch } from "../ui";
 
-function check(plan: Plan, task: Task, slot: Slot): Status {
+function check(plan: Plan, task: Task): Status {
   const wait = openWait(plan, task.id);
   if (wait) return { tone: "hold", text: `En espera: ${lowerFirst(wait.reason)}` };
   if (task.people === 0) return { tone: "bad", text: "Sin personas" };
   if (task.people > presentIn(plan, task.area, task.day)) return { tone: "bad", text: "Más personas que las presentes" };
-  if (slot.end > DAYS[task.day].minutes) return { tone: "warn", text: "No termina en el turno" };
+  if (task.slot.end > DAYS[task.day].minutes) return { tone: "warn", text: "No termina en el turno" };
   if (task.perBatch && task.people > 1) return { tone: "warn", text: "Por lote: no se acorta" };
   return { tone: "ok", text: "Entra en el turno" };
 }
@@ -45,19 +46,21 @@ function Overtime({ id, name, minutes, onSave }: { id: string; name: string; min
 export function People() {
   const plan = usePlan();
   const { openOpp } = useShell();
-  const [day, setDay] = useState(TOMORROW);
+  const [day, setDay] = useState(NEXT);
   const [area, setArea] = useState("");
   const [only, setOnly] = useState(false);
-  const slots = timetable(plan);
   const orders = new Map(plan.opps.map((o) => [o.id, plan.orders.find((p) => p.id === o.order)!]));
   const over = AREAS.map((a) => ({ a, load: loadOf(plan, a.id, day) })).filter((x) => x.load.over > 0);
   const groups = AREAS.filter((a) => !area || a.id === area)
-    .map((a) => ({ a, tasks: tasksIn(plan.tasks, a.id, day).filter((t) => !only || check(plan, t, slots.get(t.id)!).tone !== "ok") }))
+    .map((a) => ({ a, tasks: tasksIn(plan.tasks, a.id, day).filter((t) => !only || check(plan, t).tone !== "ok") }))
     .filter((g) => g.tasks.length);
 
   const setPeople = (id: string, people: number) =>
-    commit((p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === id ? { ...t, people } : t)) }));
-  const setPresent = (key: string, present: number) => commit((p) => ({ ...p, present: { ...p.present, [key]: present } }));
+    commit({ method: "PUT", path: `/blocks/${id}/people`, body: { people }, optimistic: (p) => ({ ...p, tasks: p.tasks.map((t) => (t.id === id ? { ...t, people } : t)) }) });
+  const setPresent = (of: string, people: number) =>
+    commit({ method: "PUT", path: `/areas/${of}/days/${DAYS[day].iso}/present`, body: { people }, optimistic: (p) => ({ ...p, present: { ...p.present, [cell(of, day)]: people } }) });
+  const setOvertime = (of: string, minutes: number) =>
+    commit({ method: "PUT", path: `/areas/${of}/days/${DAYS[day].iso}/overtime`, body: { minutes }, optimistic: (p) => ({ ...p, overtime: { ...p.overtime, [cell(of, day)]: minutes } }) });
 
   return (
     <>
@@ -65,7 +68,7 @@ export function People() {
         Cuántas personas hace cada actividad. Los cambios se guardan al momento.
       </PageHead>
 
-      <Segmented label="Día" value={day} onChange={setDay} options={DAYS.slice(TOMORROW, 6).map((d) => ({ value: d.id, label: d.id === TOMORROW ? `Mañana, ${dayLabel(d.id)}` : dayLabel(d.id) }))} />
+      <Segmented label="Día" value={day} onChange={setDay} options={weekDays(DAYS[NEXT].week).filter((d) => d.id >= NEXT).map((d) => ({ value: d.id, label: d.id === NEXT ? `${nextName()}, ${dayLabel(d.id)}` : dayLabel(d.id) }))} />
 
       {over.map(({ a, load }) => (
         <Notice key={a.id} tone="bad" title={`${a.name}: faltan ${hours(load.over)}`} actions={<Link className="btn primary" href="/reprogramar">Reprogramar</Link>}>
@@ -84,16 +87,17 @@ export function People() {
                   const key = cell(a.id, day);
                   const load = loadOf(plan, a.id, day);
                   const present = presentIn(plan, a.id, day);
+                  const staff = staffIn(plan, a.id, day);
                   return (
                     <tr key={a.id}>
                       <th scope="row">{a.name}</th>
                       <td data-label="Presentes">
-                        <Stepper label={`presentes en ${a.name}`} value={present} max={a.people} onChange={(n) => setPresent(key, n)} />
-                        <small>de {a.people}</small>
+                        <Stepper label={`presentes en ${a.name}`} value={present} max={staff} onChange={(n) => void setPresent(a.id, n)} />
+                        <small>de {staff}</small>
                       </td>
                       <td data-label="Carga"><span className="bar-text"><Bar value={load.ratio} tone={loadTone(load)} />{loadText(load)}</span></td>
                       <td data-label="Horas libres" className={`num${load.over ? " bad-text" : ""}`}>{load.over ? `Faltan ${hours(load.over)}` : hours(Math.max(0, load.capacity - load.load))}</td>
-                      <td data-label="Horas extra"><Overtime key={plan.overtime[key] ?? 0} id={`ot-${a.id}`} name={a.name} minutes={plan.overtime[key] ?? 0} onSave={(n) => commit((p) => ({ ...p, overtime: { ...p.overtime, [key]: n } }))} /></td>
+                      <td data-label="Horas extra"><Overtime key={plan.overtime[key] ?? 0} id={`ot-${a.id}`} name={a.name} minutes={plan.overtime[key] ?? 0} onSave={(n) => void setOvertime(a.id, n)} /></td>
                     </tr>
                   );
                 })}
@@ -124,11 +128,11 @@ export function People() {
                     return (
                       <tr key={t.id}>
                         <th scope="row"><button type="button" className="link" onClick={() => openOpp(t.opp)}><Swatch color={orders.get(t.opp)!.color} />{t.opp}</button> <span className="normal">{t.name}</span></th>
-                        <td data-label="Horario" className="nowrap">{t.people ? slotLabel(slots.get(t.id)!, day) : "Sin asignar"}</td>
+                        <td data-label="Horario" className="nowrap">{t.people ? slotLabel(t.slot, day) : "Sin asignar"}</td>
                         <td data-label="Trabajo" className="num">{hours(t.minutes)}</td>
-                        <td data-label="Personas"><Stepper label={`personas en ${t.name} de ${t.opp}`} value={t.people} max={a.people} onChange={(n) => setPeople(t.id, n)} /></td>
+                        <td data-label="Personas"><Stepper label={`personas en ${t.name} de ${t.opp}`} value={t.people} max={staffIn(plan, a.id, day)} onChange={(n) => void setPeople(t.id, n)} /></td>
                         <td data-label="Duración" className="num">{time === null ? "Sin asignar" : hours(time)}</td>
-                        <td data-label="Revisión"><Pill {...check(plan, t, slots.get(t.id)!)} /></td>
+                        <td data-label="Revisión"><Pill {...check(plan, t)} /></td>
                       </tr>
                     );
                   })}
@@ -139,7 +143,59 @@ export function People() {
         ))}
         <p className="muted">Se asigna cuántas personas, no quiénes.</p>
       </section>
+
+      <Staff />
     </>
+  );
+}
+
+/** RF-18: la plantilla cambia desde una fecha; lo anterior se queda como estaba. */
+function Staff() {
+  const plan = usePlan();
+  const { user } = useShell();
+  const today = DAYS[NOW.day].iso;
+  const [area, setArea] = useState(AREAS[0].id);
+  const [people, setPeople] = useState("");
+  const [from, setFrom] = useState(DAYS[NEXT].iso);
+  const [tried, setTried] = useState(false);
+  const errors = {
+    people: /^\d{1,3}$/.test(people.trim()) && Number(people) <= 500 ? "" : "Escribe un número entero, de 0 a 500.",
+    from: from >= today ? "" : "Elige hoy o un día posterior.",
+  };
+  const name = AREAS.find((a) => a.id === area)!.name;
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (errors.people || errors.from) return document.getElementById(errors.people ? "st-people" : "st-from")?.focus();
+    const count = Number(people);
+    const saved = await commit({
+      path: `/areas/${area}/staff`, body: { people: count, valid_from: from },
+      message: `${name}: ${plural(count, "persona")} en plantilla desde el ${isoLabel(from)}.`,
+    });
+    if (!saved) return;
+    setPeople((now) => (now === people ? "" : now));
+    setTried(false);
+  };
+
+  return (
+    <section>
+      <h2>Plantilla</h2>
+      {isSupervisor(user) ? (
+        <form className="card toolbar" noValidate onSubmit={save}>
+          <div className="field"><label htmlFor="st-area">Área que cambia</label>
+            <select id="st-area" value={area} onChange={(e) => setArea(e.target.value)}>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}, hoy {staffIn(plan, a.id, NOW.day)}</option>)}</select></div>
+          <div className="field"><label htmlFor="st-people">Personas en plantilla</label>
+            <input id="st-people" className="short" inputMode="numeric" autoComplete="off" value={people} onChange={(e) => setPeople(e.target.value)} aria-invalid={tried && errors.people ? true : undefined} aria-describedby={tried && errors.people ? "st-people-error" : undefined} />
+            {tried && errors.people ? <p className="error" id="st-people-error" role="alert">{errors.people}</p> : null}</div>
+          <div className="field"><label htmlFor="st-from">Desde el día</label>
+            <input id="st-from" type="date" min={today} value={from} onChange={(e) => setFrom(e.target.value)} aria-invalid={tried && errors.from ? true : undefined} aria-describedby={tried && errors.from ? "st-from-error" : undefined} />
+            {tried && errors.from ? <p className="error" id="st-from-error" role="alert">{errors.from}</p> : null}</div>
+          <button className="btn">Cambiar la plantilla</button>
+        </form>
+      ) : <p className="muted">La plantilla de cada área la cambia supervisión.</p>}
+      <p className="muted">Es el equipo habitual del área. Si alguien falta un solo día, cambia los presentes de ese día.</p>
+    </section>
   );
 }
 

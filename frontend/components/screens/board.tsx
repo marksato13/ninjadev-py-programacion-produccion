@@ -2,11 +2,11 @@
 
 import { useState, useSyncExternalStore, useRef, useCallback } from "react";
 
-import { clockAt, DAYS, dayLabel, hhmm, NOW, workedUntil } from "@/lib/calendar";
+import { clockAt, DAYS, dayLabel, hhmm, inThisWeek, NOW, weekDays, workedUntil } from "@/lib/calendar";
 import { hours, index, parseMinutes, percent, plural } from "@/lib/format";
-import { earned, finishDay, loadOf, openWait, oppStatus, overdue, pctOf, score, spiStatus, tasksIn, worst, type Against, type Measure } from "@/lib/plan";
-import { areaOf, AREAS, WAIT_REASONS } from "@/lib/sample";
-import type { AreaId, Task } from "@/lib/types";
+import { earned, finishDay, loadOf, openWait, oppStatus, overdue, pctOf, score, spiStatus, tasksIn, weekScore, worst } from "@/lib/plan";
+import { areaOf, AREAS, reasonId, SETTINGS, WAIT_REASONS } from "@/lib/reference";
+import type { Against, AreaId, Measure, Task } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
@@ -15,15 +15,16 @@ import { Bar, Empty, loadText, loadTone, Modal, PageHead, Pill, Segmented, Swatc
 
 export function Board() {
   const plan = usePlan();
-  const [against, setAgainst] = useState<Against>("original");
-  const [measure, setMeasure] = useState<Measure>("avance");
+  const [against, setAgainst] = useState<Against>(SETTINGS.against);
+  const [measure, setMeasure] = useState<Measure>(SETTINGS.measure);
   const [sort, setSort] = useState<"spi" | "fin">("spi");
   const [open, setOpen] = useState<string | null>(null);
   const [cell, setCell] = useState<{ area: AreaId; day: number } | null>(null);
   const [list, setList] = useState<"atrasadas" | "hoy">("atrasadas");
   const { openOpp } = useShell();
 
-  const week = score(plan, (t) => t.day < 6, against, measure);
+  const week = weekScore(plan, against, measure);
+  const days = weekDays(0);
   const late = overdue(plan);
   const today = plan.tasks.filter((t) => t.day === NOW.day);
   const orders = plan.orders.map((order) => {
@@ -89,11 +90,11 @@ export function Board() {
           <p className="legend"><span><i className="heat ok" />Hasta 85 %</span><span><i className="heat warn" />Hasta el tope</span><span><i className="heat bad" />No alcanza</span></p>
           <div className="table-scroll" tabIndex={0} role="region" aria-label="Carga por área y día">
             <table className="heatmap">
-              <thead><tr><th scope="col">Área</th>{DAYS.slice(0, 6).map((d) => <th scope="col" key={d.id}>{d.short}<small>{d.id === NOW.day ? "Hoy" : d.date}</small></th>)}</tr></thead>
+              <thead><tr><th scope="col">Área</th>{days.map((d) => <th scope="col" key={d.id}>{d.short}<small>{d.id === NOW.day ? "Hoy" : d.date}</small></th>)}</tr></thead>
               <tbody>
                 {AREAS.map((a) => (
                   <tr key={a.id}><th scope="row">{a.name}</th>
-                    {DAYS.slice(0, 6).map((d) => {
+                    {days.map((d) => {
                       const load = loadOf(plan, a.id, d.id);
                       return <td key={d.id}>{load.load ? <button type="button" className={`heat ${loadTone(load)}`} onClick={() => setCell({ area: a.id, day: d.id })} aria-label={`${a.name}, ${dayLabel(d.id)}: ${loadText(load)}. Ver actividades`}>{loadText(load)}</button> : <span className="heat none">Libre</span>}</td>;
                     })}</tr>
@@ -144,34 +145,38 @@ function RegisterRow({ task, end }: { task: Task; end?: number }) {
   const reason = done ? "" : draft.reason ?? wait?.reason ?? "";
   const [text, setText] = useState("");
   const [unreadable, setUnreadable] = useState("");
+  const [saving, setSaving] = useState(false);
   const steps = [...new Set([0, 25, 50, 75, 100, saved?.pct ?? 0])].sort((a, b) => a - b);
   const keep = saved?.minutes === undefined ? "Aún no hay minutos registrados." : `Se conserva ${saved.minutes} min.`;
 
-  const save = () => {
+  const save = async () => {
     const minutes = text.trim() ? parseMinutes(text) : undefined;
     setUnreadable(minutes === null ? text : "");
+    setSaving(true);
     /* Un tiempo ilegible no toca el valor anterior ni impide guardar lo demás (RF-19). */
-    commit((p) => {
-      const current = p.waits.find((w) => w.task === task.id && w.closed === undefined);
-      let waits = p.waits;
-      if (current && current.reason !== reason) waits = waits.map((w) => (w === current ? { ...w, closed: NOW.day } : w));
-      if (reason && current?.reason !== reason) waits = [{ id: `e-${task.id}-${p.waits.length}`, task: task.id, reason, detail: "", from: NOW.day, until: NOW.day + 1, lost: 0 }, ...waits];
-      return { ...p, waits, progress: { ...p.progress, [task.id]: { ...p.progress[task.id], pct: Number(pct), ...(typeof minutes === "number" && { minutes }) } } };
-    }, `${task.opp}, ${task.name}: avance ${pct} % guardado${minutes === null ? "; los minutos no se entendieron" : ""}.`);
-    setDraft({});
-    if (minutes !== null) setText("");
+    const saved = await commit({
+      method: "PUT", path: `/blocks/${task.id}/progress`, 
+      /* Solo lo que se tocó: lo demás puede haberlo cambiado otra persona hace un momento. */
+      body: { ...(draft.pct !== undefined && { pct: Number(pct) }), minutes: minutes ?? null, ...(draft.reason !== undefined && { reason: reasonId(reason) }) },
+      message: `${task.opp}, ${task.name}: avance ${pct} % guardado${minutes === null ? "; los minutos no se entendieron" : ""}.`,
+    });
+    setSaving(false);
+    if (!saved) return;
+    /* Lo que se haya escrito mientras se guardaba no se pierde. */
+    setDraft((now) => (now === draft ? {} : now));
+    if (minutes !== null) setText((now) => (now === text ? "" : now));
   };
 
   return (
     <tr>
       <th scope="row">{task.opp} <span className="normal">{task.name}</span><small>{areaOf(task.area).name}, {hours(task.minutes)}</small></th>
-      <td data-label="Debía terminar" className="nowrap">{end === undefined ? dayLabel(task.day) : `${dayLabel(task.day)}, ${clockAt(end)}`}</td>
+      <td data-label="Debía terminar" className="nowrap">{end === undefined ? dayLabel(task.day) : `${dayLabel(task.day)}, ${clockAt(end, task.day)}`}</td>
       <td data-label="Avance"><label className="sr" htmlFor={`p-${task.id}`}>Avance de {task.name}</label><select id={`p-${task.id}`} value={pct} onChange={(e) => setDraft({ ...draft, pct: e.target.value })}>{steps.map((n) => <option key={n} value={n}>{n} %</option>)}</select></td>
       <td data-label="Minutos reales"><div className="field"><label className="sr" htmlFor={`m-${task.id}`}>Minutos reales de {task.name}</label>
         <input id={`m-${task.id}`} className="short" value={text} placeholder={saved?.minutes === undefined ? "45 o 1:30" : String(saved.minutes)} onChange={(e) => setText(e.target.value)} aria-invalid={unreadable ? true : undefined} aria-describedby={unreadable ? `m-${task.id}-e` : undefined} />
         {unreadable ? <p className="error" id={`m-${task.id}-e`} role="alert">No se entiende «{unreadable}». {keep}</p> : null}</div></td>
-      <td data-label="Motivo de espera"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} disabled={done} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r}>{r}</option>)}</select></td>
-      <td><button type="button" className="btn" onClick={save}>Guardar<span className="sr"> {task.name}</span></button></td>
+      <td data-label="Motivo de espera"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} disabled={done} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r.id}>{r.name}</option>)}</select></td>
+      <td><button type="button" className="btn" disabled={saving} onClick={save}>Guardar<span className="sr"> {task.name}</span></button></td>
     </tr>
   );
 }
@@ -191,17 +196,20 @@ function useWidth() {
 function Curve({ against, measure }: { against: Against; measure: Measure }) {
   const plan = usePlan();
   const { ref, width } = useWidth();
-  const inWeek = (t: Task) => t.day < 6;
-  const at = (day: number, clock: number) => score(plan, inWeek, against, measure, { day, clock });
-  const plannedPoints = [0, ...DAYS.slice(0, 6).map((d) => at(d.id, d.close).planned)];
-  const total = plannedPoints[6] || 1;
-  const cut = NOW.day + workedUntil(NOW.day, NOW.clock) / DAYS[NOW.day].minutes;
+  const days = weekDays(0);
+  const first = days[0].id;
+  const count = days.length;
+  const at = (day: number, clock: number) => score(plan, inThisWeek, against, measure, { day, clock });
+  const plannedPoints = [0, ...days.map((d) => at(d.id, 24 * 60).planned)];
+  const total = plannedPoints[count] || 1;
+  const today = NOW.day - first;
+  const cut = today + workedUntil(NOW.day, NOW.clock) / (DAYS[NOW.day].minutes || 1);
   const now = at(NOW.day, NOW.clock);
-  const doneBefore = plan.tasks.filter((t) => t.day < NOW.day).reduce((n, t) => n + earned(plan, t, measure), 0);
+  const doneBefore = plan.tasks.filter((t) => inThisWeek(t) && t.day < NOW.day).reduce((n, t) => n + earned(plan, t, measure), 0);
 
   const height = 280, left = 52, right = 16, top = 28, bottom = 30;
   const max = Math.ceil(total / 60 / 100) * 100 * 60;
-  const x = (day: number) => left + ((width - left - right) * day) / 6;
+  const x = (day: number) => left + ((width - left - right) * day) / count;
   const y = (minutes: number) => top + (height - top - bottom) * (1 - minutes / max);
   const line = (points: [number, number][]) => points.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" ");
   const narrow = width < 520;
@@ -213,11 +221,11 @@ function Curve({ against, measure }: { against: Against; measure: Measure }) {
         {Array.from({ length: max / 6000 + 1 }, (_, i) => i * 6000).filter((v) => v % (max > 30000 ? 12000 : 6000) === 0).map((v) => (
           <g key={v}><line x1={left} x2={width - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end">{hours(v)}</text></g>
         ))}
-        {DAYS.slice(0, 6).map((d) => <text key={d.id} x={x(d.id + 0.5)} y={height - 8} textAnchor="middle" className={d.id === NOW.day ? "strong" : undefined}>{narrow ? d.short : `${d.short} ${d.date}`}</text>)}
+        {days.map((d) => <text key={d.id} x={x(d.id - first + 0.5)} y={height - 8} textAnchor="middle" className={d.id === NOW.day ? "strong" : undefined}>{narrow ? d.short : `${d.short} ${d.date}`}</text>)}
         <line x1={x(cut)} x2={x(cut)} y1={top} y2={height - bottom} className="cut" />
         <text x={x(cut)} y={16} textAnchor="middle" className="strong">Corte {hhmm(NOW.clock)}</text>
         <polyline points={line(plannedPoints.map((v, i) => [i, v]))} className="planned" />
-        <polyline points={line([[0, 0], [NOW.day, Math.min(doneBefore, now.earned)], [cut, now.earned]])} className="done" />
+        <polyline points={line([[0, 0], [today, Math.min(doneBefore, now.earned)], [cut, now.earned]])} className="done" />
         <circle cx={x(cut)} cy={y(now.planned)} r="5" className="dot-planned" /><circle cx={x(cut)} cy={y(now.earned)} r="5" className="dot-done" />
       </svg>
     </div>

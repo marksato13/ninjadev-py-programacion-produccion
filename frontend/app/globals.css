@@ -277,6 +277,8 @@ main#contenido section > .card + .card { margin-top: 12px; }
 
 /* Estados de página */
 .ghost { height: 120px; border-radius: var(--radius); background: #e2e3e3; }
+.result { transition: opacity 120ms ease; }
+.result[aria-busy="true"] { opacity: 0.55; }
 .ghost.title { width: min(320px, 70%); height: 40px; }
 .ghost.tall { height: 420px; }
 .message { display: grid; gap: 14px; justify-items: start; max-width: 620px; }

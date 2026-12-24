@@ -22,9 +22,12 @@ def delivered(db: Session, line_id: int) -> int:
     return db.scalar(select(func.coalesce(func.sum(Delivery.quantity), 0)).where(Delivery.line_id == line_id)) or 0
 
 
-def register(db: Session, user: Account, line: Line, quantity: int, today: date) -> nucleo.Change:
+def register(db: Session, user: Account, line: Line, quantity: int, today: date, *, seen: int | None = None) -> nucleo.Change:
     """Entrega parcial de hoy (RF-14)."""
-    missing = line.quantity - delivered(db, line.id)
+    done = delivered(db, line.id)
+    if seen is not None and seen != done:
+        raise RuleError(409, f"{line.code} ya lleva {done} entregadas, no {seen}. Revisa si esta entrega ya está anotada.")
+    missing = line.quantity - done
     if quantity > missing:
         raise RuleError(409, f"Faltan {missing} por entregar de {line.code}." if missing else f"{line.code} ya está entregada.")
     change = nucleo.record(db, user, "entrega", f"{line.code}: {quantity} entregadas a almacén.")

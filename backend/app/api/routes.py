@@ -104,10 +104,11 @@ def create_order(data: body.OrderIn, db: Writer, user: User) -> out.ChangeOut:
     ))
 
 
-@router.post("/lines/{code}/deliveries", status_code=201, tags=["almacén"])
+# `path`: el código de una O.P.P. puede llevar «/».
+@router.post("/lines/{code:path}/deliveries", status_code=201, tags=["almacén"])
 def deliver(code: str, data: body.DeliveryIn, db: Writer, user: User) -> out.ChangeOut:
     line = pedidos.line(db, code)
-    change = almacen.register(db, user, line, data.quantity, clock.now().date())
+    change = almacen.register(db, user, line, data.quantity, clock.now().date(), seen=data.delivered)
     planificacion.refresh_status(db, line.id)
     return _done(db, change)
 
@@ -160,7 +161,7 @@ def set_staff(area: str, data: body.StaffIn, db: Writer, user: Supervisor) -> ou
 @router.put("/blocks/{block}/progress", tags=["avance"])
 def set_progress(block: Id, data: body.ProgressIn, db: Writer, user: User) -> out.ChangeOut:
     return _done(db, planificacion.record_progress(
-        db, user, clock.now(), block, pct=data.pct, minutes=data.minutes, reason_id=data.reason,
+        db, user, clock.now(), block, pct=data.pct, minutes=data.minutes, reason_id=data.reason, keep_wait="reason" not in data.model_fields_set,
     ))
 
 

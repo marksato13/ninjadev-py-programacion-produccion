@@ -2,8 +2,6 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 
 import { fold, plantClock, safeReturn, skyAt } from "./portal.ts";
-import { samplePlan } from "./sample.ts";
-import { isPlan } from "./plan.ts";
 
 test("el cielo cambia con la hora de la planta", () => {
   assert.deepEqual([4 * 60, 7 * 60, 12 * 60, 18 * 60 + 30].map(skyAt), ["noche", "manana", "tarde", "noche"]);
@@ -17,9 +15,3 @@ test("tras entrar solo se vuelve a una pantalla propia", () => {
 });
 
 test("buscar no distingue tildes ni mayúsculas", () => assert.equal(fold("Señal en FIBRA"), "senal en fibra"));
-
-test("un guardado dañado no se acepta como plan", () => {
-  assert.equal(isPlan(samplePlan()), true);
-  assert.equal(isPlan(JSON.parse(JSON.stringify(samplePlan()))), true);
-  for (const bad of [null, 3, "x", [], {}, { ...samplePlan(), waits: undefined }, { ...samplePlan(), progress: null }, { ...samplePlan(), opps: [] }]) assert.equal(isPlan(bad), false);
-});

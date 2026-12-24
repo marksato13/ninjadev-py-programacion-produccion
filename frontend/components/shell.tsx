@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useState, type ReactNode } from "react";
 
 import { signOut } from "@/app/acceso/actions";
 import { DAYS, dayLabel, hhmm, NOW } from "@/lib/calendar";
@@ -10,14 +10,15 @@ import { hours, percent, plural } from "@/lib/format";
 import { overdue, overloads } from "@/lib/plan";
 import { fold } from "@/lib/portal";
 import type { Brand } from "@/lib/brand";
-import { areaOf } from "@/lib/sample";
-import type { User } from "@/lib/session";
+import { areaOf } from "@/lib/reference";
+import { isSupervisor } from "@/lib/roles";
+import { ROLE_NAMES, type User } from "@/lib/session";
 
 import { Icon, type IconName } from "./icon";
 import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
-import { dismiss, resetPlan, usePlan, useToast } from "./store";
-import { Empty, Modal, Swatch } from "./ui";
+import { dismiss, refresh, resetPlan, useLivePlan, usePlan, useShown, useToast, useTrouble } from "./store";
+import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
 const GROUPS: { title: string; links: { href: string; label: string; icon: IconName }[] }[] = [
   { title: "Planificar", links: [
@@ -60,7 +61,7 @@ export type Alert = { id: string; tone: "bad" | "warn"; title: string; text: str
 export function useAlerts(): Alert[] {
   const plan = usePlan();
   const late = overdue(plan);
-  const waits = plan.waits.filter((w) => w.closed === undefined);
+  const waits = plan.waits.filter((w) => w.closed === null);
   return [
     ...overloads(plan).map(({ area, day, load }): Alert => ({
       id: `${area}-${day}`, tone: "bad",
@@ -71,6 +72,31 @@ export function useAlerts(): Alert[] {
     ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", href: "/avance#registro" }] : []),
     ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", href: "/reprogramar?vista=esperas" }] : []),
   ];
+}
+
+function AlertsButton() {
+  const { length } = useAlerts();
+  return (
+    <button type="button" className="icon-btn" popoverTarget="alerts" aria-label={`Avisos: ${length}`}>
+      <Icon name="bell" />{length ? <span className="count" aria-hidden="true">{length}</span> : null}
+    </button>
+  );
+}
+
+function AlertsPanel() {
+  const alerts = useAlerts();
+  return (
+    <div id="alerts" popover="auto" className="popover" role="region" aria-label="Avisos">
+      <h2>Avisos</h2>
+      {alerts.length ? (
+        <ul className="alert-list">
+          {alerts.map((a) => (
+            <li key={a.id}><Link href={a.href} className={a.tone} onClick={() => document.getElementById("alerts")?.hidePopover()}><b>{a.title}</b><span>{a.text}</span></Link></li>
+          ))}
+        </ul>
+      ) : <Empty>No hay nada que resolver.</Empty>}
+    </div>
+  );
 }
 
 function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (id: string) => void }) {
@@ -134,7 +160,10 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const [opp, openOpp] = useState<string | null>(null);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
-  const alerts = useAlerts();
+  const [resetting, setResetting] = useState(false);
+  const shown = useShown();
+  const trouble = useTrouble();
+  useLivePlan();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
@@ -160,33 +189,40 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
           <header className="topbar">
             <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
             <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-            <p className="now"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}<span className="tag">Datos de ejemplo</span></p>
-            <button type="button" className="icon-btn" popoverTarget="alerts" aria-label={`Avisos: ${alerts.length}`}>
-              <Icon name="bell" />{alerts.length ? <span className="count" aria-hidden="true">{alerts.length}</span> : null}
-            </button>
+            <p className="now">{shown ? <><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}{shown.demo ? <span className="tag">Datos de ejemplo</span> : null}</> : null}</p>
+            {shown ? <AlertsButton /> : null}
             <button type="button" className="user-btn" popoverTarget="account"><span className="avatar" aria-hidden="true">{initials}</span><span className="user-name">{user.name}</span></button>
           </header>
-          <div id="alerts" popover="auto" className="popover" role="region" aria-label="Avisos">
-            <h2>Avisos</h2>
-            {alerts.length ? (
-              <ul className="alert-list">
-                {alerts.map((a) => (
-                  <li key={a.id}><Link href={a.href} className={a.tone} onClick={() => document.getElementById("alerts")?.hidePopover()}><b>{a.title}</b><span>{a.text}</span></Link></li>
-                ))}
-              </ul>
-            ) : <Empty>No hay nada que resolver.</Empty>}
-          </div>
+          {shown ? <AlertsPanel /> : null}
           <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
-            <p><b>{user.name}</b><br />{user.role}</p>
-            <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); resetPlan(); }}>Restaurar los datos de ejemplo</button>
+            <p><b>{user.name}</b><br />{ROLE_NAMES[user.role]}</p>
+            {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
           </div>
-          <main id="contenido" tabIndex={-1}>{children}</main>
+          <main id="contenido" tabIndex={-1}>
+            {trouble ? (
+              <Notice tone="bad" live title={trouble} actions={<button type="button" className="btn" onClick={() => void refresh()}>Reintentar ahora</button>}>
+                <p>{shown ? "Lo que ves puede no estar al día y los cambios no se guardan." : "El programa no se pudo cargar."} Se vuelve a intentar cada pocos segundos.</p>
+              </Notice>
+            ) : null}
+            {/* Al cambiar de día se montan de nuevo: sus selectores guardan posiciones del calendario. */}
+            {shown ? <Fragment key={`${DAYS[0].iso}|${DAYS[NOW.day].iso}|${DAYS.length}`}>{children}</Fragment> : trouble ? null : <Ghost />}
+          </main>
         </div>
       </div>
       {menu ? <Modal title="Menú" kind="drawer" onClose={() => setMenu(false)}>{(close) => <Nav onNavigate={close} />}</Modal> : null}
-      {search ? <SearchDialog onClose={() => setSearch(false)} onPick={openOpp} /> : null}
-      {opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
+      {shown && search ? <SearchDialog onClose={() => setSearch(false)} onPick={openOpp} /> : null}
+      {resetting ? (
+        <Modal title="¿Restaurar los datos de ejemplo?" onClose={() => setResetting(false)}>
+          {(close) => (
+            <div className="stack">
+              <p>Se borra todo lo que se haya guardado en esta base, para todas las personas: pedidos registrados, avances, entregas y cambios de programa. No se puede deshacer.</p>
+              <div className="row end"><button type="button" className="btn" onClick={close}>Conservar los datos</button><button type="button" className="btn primary" onClick={() => { close(); void resetPlan(); }}>Borrar y restaurar el ejemplo</button></div>
+            </div>
+          )}
+        </Modal>
+      ) : null}
+      {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
       <Toast />
     </Shell>
   );

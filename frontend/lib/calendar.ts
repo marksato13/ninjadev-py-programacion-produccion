@@ -1,61 +1,86 @@
-/** Dos semanas de lunes a sábado. Horario provisional de la pregunta 5 (RN-09). */
-const FIRST = Date.UTC(2026, 10, 30);
-const NAMES = ["Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+/**
+ * El calendario llega del servidor con cada plan (RN-09, pregunta 5): aquí solo se lee.
+ * `DAYS`, `NOW` y `NEXT` cambian con `setCalendar`; quien los importa ve siempre el último valor.
+ */
+const NAMES = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
 const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "set", "oct", "nov", "dic"];
-const OPEN = 8 * 60;
-const LUNCH = 13 * 60;
-const LUNCH_MINUTES = 60;
 
-export type Day = { id: number; week: number; iso: string; name: string; short: string; date: string; close: number; minutes: number };
-
-export const DAYS: Day[] = Array.from({ length: 12 }, (_, id) => {
-  const weekday = id % 6;
-  const week = Math.floor(id / 6);
-  const date = new Date(FIRST + (week * 7 + weekday) * 86_400_000);
-  const close = (weekday === 5 ? 12 : weekday === 4 ? 17 : 18) * 60;
-  return {
-    id,
-    week,
-    iso: date.toISOString().slice(0, 10),
-    name: NAMES[weekday],
-    short: NAMES[weekday].slice(0, 3),
-    date: `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`,
-    close,
-    minutes: close - OPEN - (close > LUNCH ? LUNCH_MINUTES : 0),
-  };
-});
-
+/** Tramo de trabajo, en minutos desde la medianoche. */
+export type Period = [start: number, end: number];
+export type Day = {
+  id: number;
+  /** 0 es la semana actual; las anteriores son negativas. */
+  week: number;
+  iso: string; name: string; short: string; date: string;
+  periods: Period[];
+  /** Minutos de turno. */
+  minutes: number;
+};
 export type Moment = { day: number; clock: number };
+export type Calendar = { days: Day[]; now: Moment };
 
-/** «Ahora» de los datos de ejemplo: martes 1 de diciembre, 15:40. */
-export const NOW: Moment = { day: 1, clock: 15 * 60 + 40 };
-export const TOMORROW = NOW.day + 1;
+/** Días laborables que se pueden ver, más hoy aunque no se trabaje. */
+export let DAYS: Day[] = [];
+export let NOW: Moment = { day: 0, clock: 0 };
+/** El siguiente día de trabajo. */
+export let NEXT = 0;
 
-/** Minutos de trabajo transcurridos desde la apertura hasta una hora. */
-export function workedUntil(day: number, clock: number): number {
-  const end = Math.min(Math.max(clock, OPEN), DAYS[day].close);
-  const lunch = Math.min(Math.max(end - LUNCH, 0), LUNCH_MINUTES);
-  return end - OPEN - lunch;
+export function makeDay(id: number, week: number, iso: string, periods: Period[]): Day {
+  const date = new Date(`${iso}T00:00:00Z`);
+  const name = NAMES[date.getUTCDay()];
+  return {
+    id, week, iso, name, short: name.slice(0, 3), date: `${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`,
+    periods, minutes: periods.reduce((n, [start, end]) => n + end - start, 0),
+  };
 }
 
-/** Hora del reloj para un minuto de trabajo. Al final de un tramo se queda antes del refrigerio. */
-export function clockAt(worked: number, isStart = false): string {
-  const morning = LUNCH - OPEN;
-  const afterLunch = isStart ? worked >= morning : worked > morning;
-  const clock = OPEN + worked + (afterLunch ? LUNCH_MINUTES : 0);
-  return hhmm(clock);
+export function setCalendar({ days, now }: Calendar) {
+  DAYS = days;
+  NOW = now;
+  NEXT = days.find((d) => d.id > now.day && d.minutes > 0)?.id ?? days.length - 1;
+}
+
+export const weekDays = (week: number) => DAYS.filter((d) => d.week === week);
+export const inThisWeek = (item: { day: number }) => DAYS[item.day].week === 0;
+
+/** «Mañana» solo si de verdad es mañana: después del sábado viene el lunes. */
+export const nextName = () => (Date.parse(DAYS[NEXT].iso) - Date.parse(DAYS[NOW.day].iso) === 86_400_000 ? "Mañana" : "Próximo día");
+
+/** Minutos de trabajo transcurridos desde la apertura hasta una hora. */
+export const workedUntil = (day: number, clock: number) =>
+  DAYS[day].periods.reduce((n, [start, end]) => n + Math.max(0, Math.min(clock, end) - start), 0);
+
+/** Hora del reloj para un minuto de trabajo. Al final de un tramo se queda antes del refrigerio, salvo que algo empiece ahí. */
+export function clockAt(worked: number, day: number, isStart = false): string {
+  const { periods } = DAYS[day];
+  let left = worked;
+  for (const [i, [start, end]] of periods.entries()) {
+    const length = end - start;
+    if (left < length || (left === length && !isStart) || i === periods.length - 1) return hhmm(start + left);
+    left -= length;
+  }
+  return hhmm(0);
 }
 
 export function hhmm(clock: number): string {
   return `${String(Math.floor(clock / 60)).padStart(2, "0")}:${String(clock % 60).padStart(2, "0")}`;
 }
 
-export function dayLabel(day: number): string {
-  return `${DAYS[day].short.toLowerCase()} ${DAYS[day].date}`;
+/** Horario del día para la hoja impresa. */
+export function shiftText(day: number): string {
+  const { periods } = DAYS[day];
+  if (!periods.length) return "sin turno";
+  const breaks = periods.slice(1).map(([start], i) => `de ${hhmm(periods[i][1])} a ${hhmm(start)}`);
+  return `de ${hhmm(periods[0][0])} a ${hhmm(periods.at(-1)![1])}${breaks.length ? `, refrigerio ${breaks.join(" y ")}` : ""}`;
 }
 
+/** Horas en punto en las que hay turno. */
+export const shiftHours = (day: number) =>
+  Array.from({ length: 24 }, (_, h) => h * 60).filter((clock) => DAYS[day].periods.some(([start, end]) => clock >= start && clock < end));
+
+export const dayLabel = (day: number) => isoLabel(DAYS[day].iso);
+
 export function isoLabel(iso: string): string {
-  const date = new Date(`${iso}T00:00:00Z`);
-  const weekday = ["dom", "lun", "mar", "mié", "jue", "vie", "sáb"][date.getUTCDay()];
-  return `${weekday} ${date.getUTCDate()} ${MONTHS[date.getUTCMonth()]}`;
+  const { short, date } = makeDay(0, 0, iso, []);
+  return `${short.toLowerCase()} ${date}`;
 }

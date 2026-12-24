@@ -22,6 +22,11 @@ test("una sesión falsificada no entra", async ({ page, context, baseURL }) => {
   await expect(page).toHaveURL(/\/acceso/);
 });
 
+test("rnf03: sin sesión la API tampoco responde a través de la web", async ({ request }) => {
+  for (const path of ["/api/plan", "/api/plan/version", "/api/session"]) expect((await request.get(path)).status(), path).toBe(401);
+  expect((await request.post("/api/demo/reset")).status()).toBe(401);
+});
+
 test("usuario y contraseña: error, freno tras cinco fallos y entrada con teclado", async ({ page }) => {
   await page.goto("/acceso");
   const user = page.getByLabel("Usuario");

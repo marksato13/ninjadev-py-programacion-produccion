@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { createRequire } from "node:module";
 
-import { enter, expect, test } from "./base";
+import { enter, expect, test, toast } from "./base";
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
 const SCREENS = ["/", "/pedidos", "/programa", "/reprogramar", "/reprogramar?vista=esperas", "/personas", "/hoja", "/avance"];
@@ -44,11 +44,29 @@ test("los avisos llevan a donde se resuelven", async ({ page }) => {
   await expect(page.getByRole("heading", { name: "En espera ahora (2)" })).toBeVisible();
 });
 
-test("un guardado dañado no rompe la web", async ({ page }) => {
-  await enter(page);
-  await page.evaluate(() => localStorage.setItem("programacion-plan-v1", '{"tasks":[{}],"baseline":[],"orders":null}'));
-  await page.goto("/avance");
-  await expect(page.getByRole("heading", { name: "Tablero de avance" })).toBeVisible();
+test("rnf04: si el servidor deja de responder se avisa, no se pierde la pantalla y al volver se quita el aviso", async ({ page, expected }) => {
+  expected.errors.push(/Failed to load resource/);
+  await enter(page, "/personas");
+  const people = page.getByRole("group", { name: "Personas en Vaciado, segundo lote de OPP-0207" });
+  await expect(people.locator("output")).toHaveText("2");
+  await page.route("**/api/**", (route) => route.abort());
+  await people.getByRole("button", { name: /^Añadir/ }).click();
+  await expect(toast(page)).toContainText("No hay conexión con el servidor.");
+  await expect(people.locator("output")).toHaveText("2");
+  await expect(page.getByText(/Lo que ves puede no estar al día/)).toBeVisible({ timeout: 10_000 });
+  await page.unroute("**/api/**");
+  await page.getByRole("button", { name: "Reintentar ahora" }).click();
+  await expect(page.getByText(/Lo que ves puede no estar al día/)).toHaveCount(0);
+});
+
+test("si la sesión termina a mitad del trabajo, se vuelve a entrar en la misma pantalla", async ({ page, context, expected }) => {
+  expected.errors.push(/401/);
+  await enter(page, "/programa?pedido=PV-0412");
+  await expect(page.locator("#f-order")).toHaveValue("PV-0412");
+  await context.clearCookies();
+  await expect(page).toHaveURL(/\/acceso\?volver=/, { timeout: 10_000 });
+  await page.getByRole("button", { name: "Entrar como Supervisión" }).click();
+  await expect(page.locator("#f-order")).toHaveValue("PV-0412");
 });
 
 test("una página que no existe lo dice y ofrece volver", async ({ page }) => {

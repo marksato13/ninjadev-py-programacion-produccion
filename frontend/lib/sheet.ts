@@ -1,16 +1,15 @@
 import { DAYS } from "./calendar.ts";
-import { duration, openWait, slotLabel, tasksIn, timetable } from "./plan.ts";
-import { AREAS } from "./sample.ts";
+import { duration, openWait, slotLabel, tasksIn } from "./plan.ts";
+import { AREAS } from "./reference.ts";
 import type { AreaId, Plan } from "./types.ts";
 
 export type SheetRow = { id: string; area: AreaId; opp: string; high: boolean; name: string; qty: string; people: number; time: string; minutes: number | null; wait: string | null };
 
 /** Una sola lista para la hoja impresa, el mensaje y el Excel: así coinciden (RF-17). */
 export function sheetRows(plan: Plan, day: number, area = ""): SheetRow[] {
-  const slots = timetable(plan);
   return AREAS.filter((a) => !area || a.id === area).flatMap((a) =>
     tasksIn(plan.tasks, a.id, day)
-      .toSorted((x, y) => slots.get(x.id)!.start - slots.get(y.id)!.start)
+      .toSorted((x, y) => x.slot.start - y.slot.start)
       .map((t) => {
         const opp = plan.opps.find((o) => o.id === t.opp)!;
         const wait = openWait(plan, t.id)?.reason ?? null;
@@ -22,7 +21,7 @@ export function sheetRows(plan: Plan, day: number, area = ""): SheetRow[] {
           id: t.id, area: a.id, opp: t.opp, name: [t.name, t.lot, part].filter(Boolean).join(", "), wait,
           high: plan.orders.find((o) => o.id === opp.order)!.priority === "alta",
           qty: part ? `de ${total}` : String(total), people: t.people, minutes: wait ? null : duration(t),
-          time: wait ? "En espera" : t.people ? slotLabel(slots.get(t.id)!, day) : "Sin asignar",
+          time: wait ? "En espera" : t.people ? slotLabel(t.slot, day) : "Sin asignar",
         };
       }),
   );

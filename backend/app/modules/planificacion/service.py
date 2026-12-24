@@ -439,15 +439,21 @@ def _close(db: Session, wait: Wait, now: datetime) -> None:
 
 
 def record_progress(
-    db: Session, user: Account, now: datetime, block_id: int, *, pct: int, minutes: float | None, reason_id: int | None, detail: str = "",
+    db: Session, user: Account, now: datetime, block_id: int, *, pct: int | None, minutes: float | None, reason_id: int | None,
+    keep_wait: bool = False, detail: str = "",
 ) -> nucleo.Change:
-    """Avance, minutos reales y motivo de espera en un solo guardado (RF-08, RF-10, RF-19)."""
+    """Avance, minutos reales y motivo de espera en un solo guardado (RF-08, RF-10, RF-19). Sin `pct` se conserva el avance."""
     block, _, kind, line = _block(db, block_id)
+    if pct is None:
+        done = avance.progress(db).get(block_id)
+        pct = done.pct if done else 0
     change = nucleo.record(db, user, "avance", f"{line.code}, {kind.name}: avance {pct} %.")
     avance.save(db, block_id, pct, minutes)
     # Lo que ya está hecho no espera nada.
-    wanted = None if pct == 100 else reason_id
     current = _open_wait(db, block_id)
+    if keep_wait and current:
+        reason_id = current.reason_id
+    wanted = None if pct == 100 else reason_id
     if current and current.reason_id != wanted:
         _close(db, current, now)
     if wanted is not None and (current is None or current.reason_id != wanted):
