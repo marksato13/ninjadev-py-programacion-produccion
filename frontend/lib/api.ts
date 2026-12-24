@@ -1,0 +1,138 @@
+import type { components } from "./api-types.ts";
+import { makeDay, type Calendar, type Period } from "./calendar.ts";
+import { orderColor, type Reference } from "./reference.ts";
+import type { Plan, Task } from "./types.ts";
+
+type Schemas = components["schemas"];
+export type ApiPlan = Schemas["PlanOut"];
+export type ApiVersion = Schemas["VersionOut"];
+export type ApiChange = Schemas["ChangeOut"];
+export type ApiUser = Schemas["UserOut"];
+export type ApiSession = Schemas["SessionOut"];
+export type OrderInput = Schemas["OrderIn"];
+export type BreakdownInput = Schemas["BreakdownIn"];
+export type RescheduleInput = Schemas["RescheduleIn"];
+export type Mode = Schemas["ConfirmIn"]["mode"];
+
+/** Un plan del servidor con todo lo que hace falta para leerlo. */
+export type Snapshot = { version: number; demo: boolean; calendar: Calendar; reference: Reference; plan: Plan };
+
+const cells = (list: Schemas["CellOut"][], day: (iso: string) => number) =>
+  Object.fromEntries(list.map((c) => [`${c.area}-${day(c.day)}`, c.value]));
+
+/** De fecha a posición en el calendario. Un día que dejó de trabajarse cuenta como el siguiente. */
+function indexer(days: { iso: string }[]) {
+  const known = new Map(days.map((d, i) => [d.iso, i]));
+  return (iso: string) => {
+    const found = known.get(iso) ?? days.findIndex((d) => d.iso > iso);
+    return found < 0 ? days.length - 1 : found;
+  };
+}
+
+const toTasks = (blocks: Schemas["BlockOut"][], day: (iso: string) => number): Task[] =>
+  blocks.map(({ activity, line, per_batch, ...b }) => ({ ...b, root: activity, opp: line, perBatch: per_batch, day: day(b.day) }));
+
+export function toSnapshot(api: ApiPlan): Snapshot {
+  const days = api.days.map((d, i) => makeDay(i, d.week, d.day, d.periods as Period[]));
+  const day = indexer(days);
+  const reasons = api.reasons.map((r) => ({ id: r.id, name: r.name, needsDetail: r.needs_detail }));
+  return {
+    version: api.version,
+    demo: api.demo,
+    calendar: { days, now: { day: day(api.now.day), clock: api.now.clock } },
+    reference: {
+      areas: api.areas.map((a) => ({ id: a.code, name: a.name, people: a.people })),
+      families: Object.fromEntries(api.families.map((f) => [f.code, { name: f.name, route: f.route }])),
+      reasons,
+      settings: {
+        overtimePerPerson: api.settings.overtime_per_person, against: api.settings.compare_with, measure: api.settings.measure_with,
+        onTrack: api.settings.spi_on_track, atRisk: api.settings.spi_at_risk,
+      },
+    },
+    plan: {
+      orders: api.orders.map((o, i) => ({ id: o.number, priority: o.priority, color: orderColor(i), quote: o.quote, customer: o.customer })),
+      opps: api.lines.map((l) => ({
+        id: l.code, order: l.order, product: l.product, qty: l.quantity, family: l.family, state: l.status,
+        commercial: l.commercial, planned: l.planned, deliveries: l.deliveries.map((d) => ({ day: d.day, qty: d.quantity })),
+      })),
+      tasks: toTasks(api.blocks, day),
+      baseline: toTasks(api.baseline, day),
+      progress: Object.fromEntries(api.progress.map((p) => [p.block, { pct: p.pct, ...(p.minutes !== null && { minutes: p.minutes }) }])),
+      waits: api.waits.map((w) => ({
+        id: w.id, task: w.block, reason: reasons.find((r) => r.id === w.reason)!.name, detail: w.detail, until: w.expected, closed: w.closed, lost: w.lost_minutes,
+      })),
+      staff: cells(api.staff, day),
+      present: cells(api.present, day),
+      overtime: cells(api.overtime, day),
+      log: api.log.map((l) => ({ id: l.id, who: l.who, text: l.summary, reason: l.reason })),
+    },
+  };
+}
+
+/* ---------- Simulaciones ---------- */
+
+export type Change = { task: Task; from: number; to: { day: number; minutes: number }[]; overdue: boolean };
+export type Finish = { opp: string; before: number; after: number; late: boolean };
+export type Simulation = {
+  tasks: Task[];
+  overtime: Record<string, number>;
+  addedOvertime: number;
+  changes: Change[];
+  finishes: Finish[];
+  /** Minutos que no entran en las semanas programables. Con algo aquí no se puede confirmar. */
+  unplaced: number;
+  pending: number;
+  kept: number;
+};
+export type Simulations = { version: number; sims: Record<Mode, Simulation> };
+
+export function toSimulations(api: Schemas["SimulationsOut"], plan: Plan, days: { iso: string }[]): Simulations {
+  const day = indexer(days);
+  const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
+  const one = (sim: Schemas["SimulationOut"]): Simulation => ({
+    tasks: toTasks(sim.blocks, day), overtime: cells(sim.overtime, day), addedOvertime: sim.added_overtime,
+    changes: sim.moves.flatMap((m) => {
+      const task = tasks.get(m.block);
+      return task ? [{ task, from: task.day, to: m.pieces.map((p) => ({ day: day(p.day), minutes: p.minutes })), overdue: m.overdue }] : [];
+    }),
+    finishes: sim.finishes.map((f) => ({ opp: f.line, before: day(f.before), after: day(f.after), late: f.late })),
+    unplaced: sim.unplaced, pending: sim.pending, kept: sim.kept,
+  });
+  return { version: api.version, sims: { primero: one(api.primero), extra: one(api.extra), fecha: one(api.fecha) } };
+}
+
+export const toFit = (api: Schemas["FitOut"], days: { iso: string }[]) => ({ tasks: toTasks(api.blocks, indexer(days)), unplaced: api.unplaced });
+
+/* ---------- Peticiones ---------- */
+
+export class ApiError extends Error {
+  readonly status: number;
+  constructor(status: number, message: string) {
+    super(message);
+    this.status = status;
+  }
+}
+
+const OFFLINE = "No hay conexión con el servidor.";
+
+/** Lo que dice el servidor, si lo dice en una frase; si no, un texto propio. */
+export async function readError(response: Response): Promise<ApiError> {
+  const body = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+  const text = typeof body?.detail === "string" ? body.detail : response.status >= 500 ? "El servidor falló. No se guardó nada." : "El servidor no aceptó los datos. No se guardó nada.";
+  return new ApiError(response.status, text);
+}
+
+export async function request<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+  let response: Response;
+  try {
+    response = await fetch(`/api${path}`, {
+      method, signal, cache: "no-store",
+      ...(body !== undefined && { headers: { "content-type": "application/json" }, body: JSON.stringify(body) }),
+    });
+  } catch (error) {
+    if (signal?.aborted) throw error;
+    throw new ApiError(0, OFFLINE);
+  }
+  if (!response.ok) throw await readError(response);
+  return (await response.json()) as T;
+}

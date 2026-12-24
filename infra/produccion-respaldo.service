@@ -1,0 +1,8 @@
+[Unit]
+Description=Respaldo diario de Programacion de produccion, con restauracion probada
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+ExecStart=/opt/produccion/infra/respaldo.sh --probar

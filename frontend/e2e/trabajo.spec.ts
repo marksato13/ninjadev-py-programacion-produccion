@@ -64,7 +64,7 @@ test("si lo filtrado está en la otra semana, lo dice y lleva allí", async ({ p
   await enter(page, "/programa");
   await page.getByRole("button", { name: "Semana siguiente" }).click();
   await page.locator("#f-order").selectOption("PV-0412");
-  await page.getByRole("button", { name: "Ver la semana anterior" }).click();
+  await page.getByRole("button", { name: "Ver la semana del 30 nov" }).click();
   await expect(page.locator(".week .task").first()).toContainText("OPP-0208");
 });
 
@@ -138,6 +138,7 @@ test("rn09: las horas extra cubren lo que falta y un valor imposible no se guard
 
 test("la hoja se imprime en A4 sin menú", async ({ page }) => {
   await enter(page, "/hoja");
+  await expect(page.getByRole("heading", { name: "Hoja de trabajo" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sidebar")).toBeHidden();
   await expect(page.locator(".topbar")).toBeHidden();
@@ -156,13 +157,76 @@ test("rf16 y rf19: registrar avance, tiempo ilegible y cierre de la espera al 10
   await row.getByLabel(/^Minutos reales/).fill("1:30");
   await row.getByLabel(/^Avance/).selectOption("100");
   await expect(row.getByLabel(/^Motivo de espera/)).toBeDisabled();
+  /* Lo escrito mientras se guardaba lo anterior sigue ahí. */
+  await expect(toast(page)).toContainText("avance 50 % guardado");
+  await expect(row.getByLabel(/^Avance/)).toHaveValue("100");
   await row.getByRole("button", { name: /^Guardar/ }).click();
   await expect(page.getByRole("button", { name: "Atrasadas (4)" })).toBeVisible();
   await page.goto("/reprogramar?vista=esperas");
   await expect(page.getByRole("heading", { name: "En espera ahora (2)" })).toBeVisible();
 });
 
-test("lo guardado sobrevive a recargar y se restaura desde la cuenta", async ({ page }) => {
+test("rnf04: lo que guarda una persona lo ve la otra sin recargar", async ({ page, browser, baseURL }) => {
+  await enter(page, "/personas");
+  const other = await (await browser.newContext({ baseURL })).newPage();
+  await enter(other, "/hoja", "Planificación");
+  const line = other.getByRole("row", { name: /OPP-0207.*Vaciado, segundo lote/ });
+  await expect(line).toContainText("270");
+  await page.getByRole("group", { name: "Personas en Vaciado, segundo lote de OPP-0207" }).getByRole("button", { name: /^Añadir/ }).click();
+  await expect(line).toContainText("180", { timeout: 10_000 });
+  await other.context().close();
+});
+
+test("rn13: confirmar sobre un programa que otra persona cambió se rechaza y no guarda nada", async ({ page, api, expected }) => {
+  expected.errors.push(/409/);
+  await enter(page, "/reprogramar");
+  await page.getByLabel("Motivo").fill("Choque");
+  await expect(page.getByText(/actividades se mueven/)).toBeVisible();
+  /* La web no se entera hasta la siguiente consulta: se retiene para que confirme con lo que estaba mirando. */
+  await page.route("**/api/plan/version", () => {});
+  expect((await api("PUT", "/areas/con/days/2026-12-04/overtime", { minutes: 60 })).status).toBe(200);
+  await page.getByRole("button", { name: "Confirmar los cambios" }).click();
+  await page.getByRole("dialog").getByRole("button", { name: "Confirmar los cambios" }).click();
+  await expect(toast(page)).toContainText("El programa cambió mientras lo mirabas");
+  await expect(page.getByLabel("Motivo")).toHaveValue("Choque");
+  await expect(page.getByText("Motivo: Choque")).toHaveCount(0);
+});
+
+test("rf18: la plantilla cambia desde una fecha y solo la mueve supervisión", async ({ page, browser, baseURL }) => {
+  await enter(page, "/personas");
+  await page.getByRole("button", { name: "Cambiar la plantilla" }).click();
+  await expect(page.getByText("Escribe un número entero, de 0 a 500.")).toBeVisible();
+  await page.getByLabel("Área que cambia").selectOption({ label: "Pintura, hoy 2" });
+  await page.getByLabel("Personas en plantilla").fill("4");
+  await page.getByLabel("Desde el día").fill("2026-12-03");
+  await page.getByRole("button", { name: "Cambiar la plantilla" }).click();
+  await expect(toast(page)).toContainText("Pintura: 4 personas en plantilla desde el jue 3 dic.");
+  const present = page.getByRole("group", { name: "Presentes en Pintura" }).locator("output");
+  await expect(present).toHaveText("2");
+  await page.getByRole("button", { name: "jue 3 dic" }).click();
+  await expect(present).toHaveText("4");
+  await expect(page.getByText("Pintura: faltan")).toHaveCount(0);
+
+  const other = await (await browser.newContext({ baseURL })).newPage();
+  await enter(other, "/personas", "Planificación");
+  await expect(other.getByText("La plantilla de cada área la cambia supervisión.")).toBeVisible();
+  await expect(other.getByRole("button", { name: "Cambiar la plantilla" })).toHaveCount(0);
+  await other.context().close();
+});
+
+test("rn08 y rf14: entregar lo que falta deja la O.P.P. entregada", async ({ page }) => {
+  await enter(page, "/programa");
+  await page.getByRole("button", { name: "Por pedido" }).click();
+  await page.getByRole("button", { name: "OPP-0201" }).click();
+  const panel = page.getByRole("dialog", { name: "OPP-0201" });
+  await panel.getByLabel(/entrega parcial/).fill("20");
+  await panel.getByRole("button", { name: "Registrar" }).click();
+  await expect(panel.getByText("40 de 40")).toBeVisible();
+  await expect(panel.locator(".facts")).toContainText("Entregado");
+  await expect(panel.getByLabel(/entrega parcial/)).toHaveCount(0);
+});
+
+test("lo guardado sobrevive a recargar y el ejemplo se restaura con confirmación", async ({ page }) => {
   await enter(page, "/personas");
   const present = page.getByRole("group", { name: "Presentes en Concreto" });
   await present.getByRole("button", { name: /^Quitar/ }).click();
@@ -170,5 +234,7 @@ test("lo guardado sobrevive a recargar y se restaura desde la cuenta", async ({ 
   await expect(present.locator("output")).toHaveText("3");
   await page.getByRole("button", { name: "Supervisión" }).click();
   await page.getByRole("button", { name: "Restaurar los datos de ejemplo" }).click();
+  await page.getByRole("button", { name: "Borrar y restaurar el ejemplo" }).click();
+  await expect(toast(page)).toContainText("Se restauraron los datos de ejemplo.", { timeout: 15_000 });
   await expect(present.locator("output")).toHaveText("4");
 });

@@ -1,4 +1,4 @@
 import type { User } from "./session.ts";
 
-/** RN-11: la prioridad la fija supervisión. Cuando exista la API, esto se comprueba también allí. */
-export const setsPriority = (user: Pick<User, "role">) => user.role === "Supervisión";
+/** RN-11: la prioridad y la plantilla las fija supervisión. Aquí solo se avisa: quien lo impide es el servidor. */
+export const isSupervisor = (user: Pick<User, "role">) => user.role === "supervision";

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 
-import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
+import { DAYS, dayLabel, isoLabel, NOW, weekDays } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
-import { delivered, finishDay, isLate, loadOf, openWait, oppStatus, overloads, pctOf, routeStep, tasksIn } from "@/lib/plan";
-import { areaOf, AREAS, FAMILIES } from "@/lib/sample";
+import { delivered, finishDay, isLate, loadOf, openWait, oppStatus, overloads, pctOf, routeStep, staffIn, tasksIn } from "@/lib/plan";
+import { areaOf, AREAS, FAMILIES } from "@/lib/reference";
 import type { Task } from "@/lib/types";
 
 import { Icon } from "../icon";
@@ -40,16 +40,18 @@ export function Week({ initialOrder }: { initialOrder: string }) {
       (!risky || ["bad", "warn", "hold"].includes(status.get(id)!.tone));
   };
   const filtered = Boolean(area || order || family || risky);
-  const days = DAYS.filter((d) => d.week === week);
+  const days = weekDays(week);
+  const weeks = [...new Set(DAYS.map((d) => d.week))];
   const over = overloads(plan);
   const shown = plan.opps.filter((o) => matches(o.id) && (!area || plan.tasks.some((t) => t.opp === o.id && t.area === area)));
 
   const visible = (inWeek: number) => plan.tasks.some((t) => DAYS[t.day].week === inWeek && matches(t.opp) && (!area || t.area === area));
-  const elsewhere = view === "area" && filtered && !visible(week) && visible(1 - week);
+  const elsewhere = view === "area" && filtered && !visible(week)
+    ? weeks.filter(visible).toSorted((a, b) => Math.abs(a - week) - Math.abs(b - week))[0] : undefined;
 
   const goWeek = (next: number) => {
     setWeek(next);
-    setDay(next === 0 ? NOW.day : 6);
+    setDay(next === 0 ? NOW.day : weekDays(next)[0].id);
   };
   const toggle = (key: string) => {
     const next = new Set(open);
@@ -88,9 +90,9 @@ export function Week({ initialOrder }: { initialOrder: string }) {
         title="Programa de la semana"
         actions={
           <div className="week-nav">
-            <button type="button" className="icon-btn" aria-label="Semana anterior" disabled={week === 0} onClick={() => goWeek(0)}><Icon name="left" /></button>
-            <b aria-live="polite">{days[0].date} a {days[5].date}</b>
-            <button type="button" className="icon-btn" aria-label="Semana siguiente" disabled={week === 1} onClick={() => goWeek(1)}><Icon name="right" /></button>
+            <button type="button" className="icon-btn" aria-label="Semana anterior" disabled={!weeks.includes(week - 1)} onClick={() => goWeek(week - 1)}><Icon name="left" /></button>
+            <b aria-live="polite">{days[0].date} a {days.at(-1)!.date}</b>
+            <button type="button" className="icon-btn" aria-label="Semana siguiente" disabled={!weeks.includes(week + 1)} onClick={() => goWeek(week + 1)}><Icon name="right" /></button>
           </div>
         }
       >
@@ -118,9 +120,9 @@ export function Week({ initialOrder }: { initialOrder: string }) {
 
       {view === "area" ? (
         <div className="week-wrap">
-          {elsewhere ? (
-            <Notice tone="idle" actions={<button type="button" className="btn" onClick={() => goWeek(1 - week)}>Ver la semana {week ? "anterior" : "siguiente"}</button>}>
-              <p>Con estos filtros no hay nada esta semana: está en la {week ? "anterior" : "siguiente"}.</p>
+          {elsewhere !== undefined ? (
+            <Notice tone="idle" actions={<button type="button" className="btn" onClick={() => goWeek(elsewhere)}>Ver la semana del {weekDays(elsewhere)[0].date}</button>}>
+              <p>Con estos filtros no hay nada esta semana: está en la del {weekDays(elsewhere)[0].date}.</p>
             </Notice>
           ) : null}
           <div className="day-tabs" role="group" aria-label="Día">
@@ -145,7 +147,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
             <tbody>
               {AREAS.filter((a) => !area || a.id === area).map((a) => (
                 <tr key={a.id}>
-                  <th scope="row">{a.name}<small>{plural(a.people, "persona")}</small></th>
+                  <th scope="row">{a.name}<small>{plural(staffIn(plan, a.id, week === 0 ? NOW.day : days[0].id), "persona")}</small></th>
                   {days.map((d) => {
                     const every = tasksIn(plan.tasks, a.id, d.id);
                     const list = every.filter((t) => matches(t.opp));

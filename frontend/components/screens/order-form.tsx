@@ -3,18 +3,18 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { DAYS, dayLabel, isoLabel, NOW, TOMORROW } from "@/lib/calendar";
+import { toFit, type BreakdownInput } from "@/lib/api";
+import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
-import { checkRows, parseRows, totalMinutes, type CheckedRow, type Problem } from "@/lib/paste";
+import { checkRows, parseRows, type Problem } from "@/lib/paste";
 import { finishDay, type Status } from "@/lib/plan";
-import { areaOf, AREAS, FAMILIES, ORDER_COLORS } from "@/lib/sample";
-import { fitNew } from "@/lib/simulate";
-import { setsPriority } from "@/lib/roles";
-import type { FamilyId, Priority, Task } from "@/lib/types";
+import { areaOf, AREAS, FAMILIES } from "@/lib/reference";
+import { isSupervisor } from "@/lib/roles";
+import type { FamilyId, Priority } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
-import { commit, notify, usePlan } from "../store";
+import { commit, notify, usePlan, usePreview } from "../store";
 import { Bar, Empty, Notice, PageHead, Pill } from "../ui";
 
 type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId };
@@ -33,7 +33,7 @@ const SAMPLE_TEXT = [
   "OPP-0215\tPoste metálico 3 m\t10\tPINTURA\tBase y franjas\t40\tunidad",
 ].join("\n");
 
-type Draft = { head: typeof emptyHead; lines: LineForm[]; text: string };
+type Draft = { user: string; head: typeof emptyHead; lines: LineForm[]; text: string };
 /** Lo escrito sin guardar sobrevive a cambiar de pantalla; se pierde al recargar. */
 const draft: { current: Draft | null } = { current: null };
 /** El formulario que está en pantalla, si hay: «Deshacer» puede pulsarse desde otra. */
@@ -51,9 +51,11 @@ export function OrderForm() {
   const router = useRouter();
   const { user } = useShell();
   const form = useRef<HTMLFormElement>(null);
-  const [head, setHead] = useState(draft.current?.head ?? emptyHead);
-  const [lines, setLines] = useState(draft.current?.lines ?? [emptyLine(0)]);
-  const [text, setText] = useState(draft.current?.text ?? "");
+  /* Otra persona que entre en esta pestaña no hereda lo que se dejó a medias. */
+  const [saved] = useState(() => (draft.current?.user === user.user ? draft.current : null));
+  const [head, setHead] = useState(saved?.head ?? emptyHead);
+  const [lines, setLines] = useState(saved?.lines ?? [emptyLine(0)]);
+  const [text, setText] = useState(saved?.text ?? "");
   const [tried, setTried] = useState(false);
 
   const today = DAYS[NOW.day].iso;
@@ -80,15 +82,19 @@ export function OrderForm() {
   const bad = rows.filter((r) => r.problems.length);
   const missing = known.filter((l) => l.opp && !rows.some((r) => r.row.opp === l.opp));
 
-  const fit = useMemo(() => {
-    const good = rows.filter((r): r is CheckedRow & { area: NonNullable<CheckedRow["area"]> } => !r.problems.length && r.area !== undefined);
-    const tasks = good.map(({ row, area }, i): Task => ({
-      id: `${row.opp}-${i + 1}`, root: `${row.opp}-${i + 1}`, opp: row.opp, area, day: TOMORROW, name: row.name, people: 1, seq: i,
-      minutes: totalMinutes(row, known.find((l) => l.opp === row.opp)!.qty),
-      ...(/^lote$/i.test(row.kind) && { perBatch: true }),
+  /* El reparto lo calcula el servidor con las líneas completas y las filas correctas. */
+  const draftOrder = ((): BreakdownInput | null => {
+    const ready = lines.filter((l) => l.opp.trim() && l.product.trim() && !errors[`opp-${l.key}`] && !errors[`qty-${l.key}`]);
+    const activities = rows.filter((r) => !r.problems.length && ready.some((l) => l.opp.trim() === r.row.opp)).map(({ row, area }) => ({
+      row: row.line, line: row.opp, quantity: Number(row.qty), area: area!, name: row.name, minutes: Number(row.minutes),
+      kind: /^lote$/i.test(row.kind) ? "por_lote" as const : "por_unidad" as const,
     }));
-    return { ...fitNew(plan, tasks, { day: TOMORROW, clock: 480 }), total: tasks.reduce((n, t) => n + t.minutes, 0) };
-  }, [rows, known, plan]);
+    if (!activities.length) return null;
+    return { lines: ready.map((l) => ({ code: l.opp.trim(), product: l.product.trim(), quantity: Number(l.qty), family: l.family })), activities };
+  })();
+  const preview = usePreview("/orders/preview", draftOrder, (api) => toFit(api, DAYS));
+  const { tasks: placed, unplaced } = preview.data ?? { tasks: [], unplaced: 0 };
+  const fit = { tasks: placed, unplaced, total: placed.reduce((n, t) => n + t.minutes, 0) + unplaced };
   const areaLoads = AREAS.map((a) => ({ a, minutes: fit.tasks.filter((t) => t.area === a.id).reduce((n, t) => n + t.minutes, 0) }))
     .filter((x) => x.minutes).sort((a, b) => b.minutes - a.minutes);
 
@@ -101,21 +107,21 @@ export function OrderForm() {
   };
 
   const dirty = Boolean(text || Object.entries(head).some(([k, v]) => v !== emptyHead[k as keyof typeof emptyHead]) || lines.length > 1 || lines[0].opp || lines[0].product || lines[0].qty);
-  useEffect(() => { draft.current = dirty ? { head, lines, text } : null; }, [dirty, head, lines, text]);
+  useEffect(() => { draft.current = dirty ? { user: user.user, head, lines, text } : null; }, [dirty, head, lines, text, user.user]);
   const restore = (saved: Draft) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
   useEffect(() => {
     shown.current = (saved) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
     return () => { shown.current = null; };
   }, []);
   const clear = () => {
-    const saved = { head, lines, text };
-    restore({ head: emptyHead, lines: [emptyLine(0)], text: "" });
+    const before = { user: user.user, head, lines, text };
+    restore({ user: user.user, head: emptyHead, lines: [emptyLine(0)], text: "" });
     setTried(false);
-    notify("Formulario vacío.", () => undoTo(saved));
+    notify("Formulario vacío.", () => undoTo(before));
   };
 
   const fillSample = () => {
-    const saved = { head, lines, text };
+    const before = { user: user.user, head, lines, text };
     const opp = nextId(plan.opps.map((o) => o.id), "OPP");
     setHead({ id: nextId(plan.orders.map((o) => o.id), "PV")(1), quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: "2026-12-11", planned: "2026-12-09" });
     setLines([
@@ -124,11 +130,13 @@ export function OrderForm() {
     ]);
     setText(SAMPLE_TEXT.replace(/OPP-021[45]/g, (id) => opp(id === "OPP-0214" ? 1 : 2)));
     setTried(false);
-    if (dirty) notify("El ejemplo reemplazó lo que habías escrito.", () => undoTo(saved));
+    if (dirty) notify("El ejemplo reemplazó lo que habías escrito.", () => undoTo(before));
   };
 
   const blocked = Object.keys(errors).length > 0 || bad.length > 0 || !rows.length || missing.length > 0 || fit.unplaced > 0;
-  const submit = () => {
+  const [saving, setSaving] = useState(false);
+  const submit = async () => {
+    if (saving) return;
     if (blocked) {
       setTried(true);
       requestAnimationFrame(() => {
@@ -138,17 +146,13 @@ export function OrderForm() {
       return;
     }
     const id = head.id.trim();
-    commit((p) => ({
-      ...p,
-      orders: [...p.orders, { id, priority: head.priority, color: ORDER_COLORS[p.orders.length % ORDER_COLORS.length], quote: head.quote.trim(), customer: head.customer.trim() }],
-      opps: [...p.opps, ...lines.map((l) => ({
-        id: l.opp.trim(), order: id, product: l.product.trim(), qty: Number(l.qty), family: l.family,
-        commercial: head.commercial, planned: head.planned || head.commercial, deliveries: [],
-      }))],
-      tasks: [...p.tasks, ...fit.tasks],
-      baseline: [...p.baseline, ...fit.tasks],
-      log: [{ id: `r${p.log.length + 1}`, who: user.name, text: `${id} registrado con ${plural(lines.length, "línea")}.` }, ...p.log],
-    }), `${id} guardado y programado.`);
+    setSaving(true);
+    const done = await commit({
+      path: "/orders", message: `${id} guardado y programado.`,
+      body: { ...draftOrder, number: id, quote: head.quote.trim(), customer: head.customer.trim(), priority: head.priority, commercial: head.commercial, planned: head.planned || null },
+    });
+    setSaving(false);
+    if (!done) return;
     draft.current = null;
     router.push(`/programa?pedido=${encodeURIComponent(id)}`);
   };
@@ -161,11 +165,11 @@ export function OrderForm() {
   const error = (name: string) => (tried && errors[name] ? <p className="error" id={`${name}-error`}>{errors[name]}</p> : null);
 
   return (
-    <form ref={form} className="stack wide-gap" noValidate onSubmit={(e) => { e.preventDefault(); submit(); }}>
+    <form ref={form} className="stack wide-gap" noValidate onSubmit={(e) => { e.preventDefault(); void submit(); }}>
       <PageHead icon="order" title="Registro de pedido" actions={<>
         {dirty ? <button type="button" className="btn quiet" onClick={clear}>Vaciar</button> : null}
         <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
-        <button className="btn primary">Guardar y programar</button>
+        <button className="btn primary" disabled={saving}>{saving ? "Guardando" : "Guardar y programar"}</button>
       </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>
 
       {tried && blocked ? (
@@ -174,7 +178,7 @@ export function OrderForm() {
             {Object.keys(errors).length ? <li>{plural(Object.keys(errors).length, "dato")} del pedido o de sus líneas.</li> : null}
             {bad.length ? <li>{plural(bad.length, "fila")} del desglose con error.</li> : null}
             {!rows.length ? <li>Falta pegar el desglose de actividades.</li> : missing.map((l) => <li key={l.opp}>{l.opp} no tiene actividades en el desglose.</li>)}
-            {fit.unplaced > 0 ? <li>{hours(fit.unplaced)} no entran en las dos semanas programadas.</li> : null}
+            {fit.unplaced > 0 ? <li>{hours(fit.unplaced)} no entran en las semanas programables.</li> : null}
           </ul>
         </Notice>
       ) : null}
@@ -185,7 +189,7 @@ export function OrderForm() {
           <div className="field"><label htmlFor="id">Pedido de venta</label><input {...field("id")} value={head.id} onChange={(e) => set({ id: e.target.value })} placeholder="PV-0415" autoComplete="off" />{error("id")}</div>
           <div className="field"><label htmlFor="commercial">Fecha comercial</label><input type="date" min={today} {...field("commercial")} value={head.commercial} onChange={(e) => set({ commercial: e.target.value })} />{error("commercial")}</div>
           <div className="field"><label htmlFor="planned">Fecha planeada (opcional)</label><input type="date" min={today} {...field("planned")} value={head.planned} onChange={(e) => set({ planned: e.target.value })} />{error("planned")}</div>
-          <div className="field"><label htmlFor="priority">Prioridad</label><select id="priority" disabled={!setsPriority(user)} aria-describedby={setsPriority(user) ? undefined : "priority-hint"} value={head.priority} onChange={(e) => set({ priority: e.target.value as Priority })}><option value="normal">Normal</option><option value="alta">Alta</option></select>{setsPriority(user) ? null : <p className="hint" id="priority-hint">La fija supervisión.</p>}</div>
+          <div className="field"><label htmlFor="priority">Prioridad</label><select id="priority" disabled={!isSupervisor(user)} aria-describedby={isSupervisor(user) ? undefined : "priority-hint"} value={head.priority} onChange={(e) => set({ priority: e.target.value as Priority })}><option value="normal">Normal</option><option value="alta">Alta</option></select>{isSupervisor(user) ? null : <p className="hint" id="priority-hint">La fija supervisión.</p>}</div>
           <div className="field"><label htmlFor="quote">Cotización (opcional)</label><input id="quote" value={head.quote} onChange={(e) => set({ quote: e.target.value })} autoComplete="off" /></div>
           <div className="field"><label htmlFor="customer">Cliente (opcional)</label><input id="customer" value={head.customer} onChange={(e) => set({ customer: e.target.value })} autoComplete="off" /></div>
         </div>
@@ -256,12 +260,13 @@ export function OrderForm() {
 
         <section className="card">
           <h2>Cómo quedaría</h2>
+          {preview.error ? <Notice tone="bad" live><p>{preview.error}</p></Notice> : null}
           {fit.tasks.length ? (
-            <div className="stack">
+            <div className="stack result" aria-busy={preview.pending}>
               <ul className="area-bars">
                 {areaLoads.map(({ a, minutes }) => <li key={a.id}><span>{a.name}</span><Bar value={minutes / areaLoads[0].minutes} /><span className="num">{hours(minutes)}</span></li>)}
               </ul>
-              <p>Suma <b>{hours(fit.total)}</b> de trabajo. Usa los huecos libres desde mañana y no mueve ningún otro pedido.</p>
+              <p>Suma <b>{hours(fit.total)}</b> de trabajo. Usa los huecos libres desde el próximo día de trabajo y no mueve ningún otro pedido.</p>
               <ul className="due">
                 {known.filter((l) => fit.tasks.some((t) => t.opp === l.opp)).map((l) => {
                   const finish = finishDay(fit.tasks, l.opp)!;

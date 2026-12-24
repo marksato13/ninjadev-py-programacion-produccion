@@ -198,7 +198,7 @@ La entrada que usa la API está en `motor/plan.py` y `motor/reprogramar.py`. Los
 
 ## De cada requisito a su prueba
 
-Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor y con prueba automática. No quiere decir que la persona cliente lo haya aceptado.
+Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor y en su pantalla, con prueba automática. Las pruebas de `frontend/e2e` recorren cada caso de uso en el navegador contra una base real. No quiere decir que la persona cliente lo haya aceptado.
 
 | Requisito | Caso | Datos | API | Prueba | Estado |
 |---|---|---|---|---|---|
@@ -219,9 +219,9 @@ Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor 
 | RF-21 Capacidad libre | CU-03 | `area_staffing`, `blocks` | `GET /plan` da los datos | `frontend/lib` | Se calcula en la pantalla |
 | RF-11, RF-12, RF-13 | | | | | Para después, según los requisitos |
 | RNF-01 Sin IA | | | | | El sistema no llama a ninguna |
-| RNF-02 Respaldo | | | | | **Falta** |
+| RNF-02 Respaldo | | Toda la base | | El CI copia, restaura y compara | Hecho; falta activarlo en el servidor |
 | RNF-03 Permisos y registro | CU-01, CU-11 | `users`, `sessions`, `changes`, `change_rows` | Todas | `test_cuentas`, `test_base` | Hecho |
-| RNF-04 Al momento | | `changes` | `GET /plan/version` | `test_programa` | Hecho en el servidor |
+| RNF-04 Al momento | | `changes` | `GET /plan/version` | `test_programa`, `frontend/e2e` | Hecho: hasta unos 5 s |
 
 | Regla | Dónde se cumple |
 |---|---|

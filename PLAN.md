@@ -2,16 +2,13 @@
 
 Actualizado el 24 de diciembre de 2026.
 
-**Estado:** hay motor de cálculo con pruebas y un sistema web navegable con acceso, menú y siete pantallas. El servidor ya tiene base de datos, API, cuentas y registro de cambios, con pruebas. Las pantallas todavía usan datos del navegador: falta conectarlas. Los requisitos siguen sin validar.
+**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y siete pantallas conectadas. Falta conectar la base en el servidor de pruebas. Los requisitos siguen sin validar.
 
 ## Ahora
 
 | ID | Tarea | Responsable | Estado | Hecho cuando |
 |---|---|---|---|---|
 | [#55](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/55) | Validar los requisitos con la persona cliente | Mark | PENDIENTE | Hay una versión aprobada en la plataforma |
-
-| [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) | Conectar las pantallas a la API | Claude | EN CURSO | Ningún dato vive solo en el navegador, con pruebas de extremo a extremo contra la base |
-| RNF-02 | Respaldo diario y restauración | Claude | PENDIENTE | Una restauración probada |
 
 Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin esperar a [#55](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/55). Lo que la persona cliente no ha respondido quedó como dato que se cambia: la lista está en [docs/04-analisis-y-diseno.md](docs/04-analisis-y-diseno.md#lo-que-falta-confirmar). Si una respuesta cambia una regla, ese trabajo se rehace.
 
@@ -23,15 +20,16 @@ Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin espe
 ## Decisiones pendientes
 
 - Persona cliente: aprobador, presupuesto y fecha ([#57](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/57)).
-- Mark: conectar la base de datos en el servidor de pruebas y pasar de PostgreSQL 16 a 18. El código está probado en las dos.
+- Mark: conectar la base de datos en el servidor de pruebas, pasar de PostgreSQL 16 a 18, poner dominio con HTTPS y activar el respaldo. El código está probado en las dos versiones.
 - Persona cliente: autorización escrita para usar sus archivos ([#56](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/56)).
 
 ## Hecho
 
 - Motor de calendario, carga, programación y reparto, con pruebas en `backend/tests/motor/`.
 - [#10](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/10) · Vista de la semana con datos inventados, en `frontend/` ([#93](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/93)).
-
 - [#5](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/5) y [#71](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/71) a [#75](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/75) · Modelo de datos, migraciones y API, en `backend/`, con pruebas contra PostgreSQL 16 y 18.
+- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Pantallas conectadas a la API, con pruebas de extremo a extremo contra la base, en `frontend/`.
+- RNF-02 · Respaldo y restauración, en `infra/`, comprobados por el CI.
 
 ## Dónde está el detalle
 

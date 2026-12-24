@@ -1,6 +1,6 @@
 # Frontend
 
-Sistema web de programación de producción: acceso, menú y siete pantallas. Los datos son inventados. Todavía no usa la API: lo que se cambia se guarda en ese navegador (`localStorage`), las demás personas no lo ven (RNF-04 pendiente), y se restablece desde el menú de la cuenta. Ctrl+K busca una O.P.P. desde cualquier pantalla.
+Sistema web de programación de producción: acceso, menú y siete pantallas. Todo sale de la API y se guarda en ella: el navegador no calcula el programa ni lo conserva. Los cambios de otra persona aparecen en unos cinco segundos (RNF-04). Ctrl+K busca una O.P.P. desde cualquier pantalla.
 
 ```bash
 cd frontend
@@ -8,7 +8,7 @@ npm ci
 npm run dev
 ```
 
-En desarrollo se entra con `supervision` o `planificacion` y la contraseña `demo`.
+Necesita la API en marcha en `http://127.0.0.1:8030`, o donde diga `API_URL`, con la base creada y el ejemplo cargado: mira [backend/README.md](../backend/README.md). Se entra con `supervision` o `planificacion` y la contraseña `demo`.
 
 | Ruta | Pantalla | Requisitos |
 |---|---|---|
@@ -32,17 +32,24 @@ npm run build
 npm run e2e
 ```
 
-`npm run e2e` abre la web construida en Google Chrome y la usa como una persona: acceso, los flujos de las siete pantallas, guardado, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita Chrome instalado y un `npm run build` previo. Las pruebas están en `e2e/`.
+`npm run e2e` abre la web construida en Google Chrome y la usa como una persona, contra una API y una base de verdad: acceso, los flujos de las siete pantallas, dos personas a la vez, caída del servidor, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita:
 
-## Usuarios en un servidor
+- Google Chrome y un `npm run build` previo.
+- Las dependencias del servidor, en `backend/.venv` o en el Python que diga `PYTHON`.
+- `TEST_DATABASE_URL`, como en [backend/README.md](../backend/README.md). Crea y borra las bases `pruebas_e2e_0`, `1` y `2`.
 
-Sin estas variables nadie puede entrar en producción:
+Las pruebas de `lib/` usan `lib/plan.fixture.json`, que escribe el servidor. Si cambia la respuesta de la API, `tests/api/test_foto.py` falla y dice cómo regenerarla.
 
-- `SESSION_SECRET`: 32 caracteres o más, para firmar la sesión.
-- `APP_USERS`: lista JSON de cuentas. `npm run usuario` crea cada una con su contraseña cifrada.
-- `DEMO_ACCESS=1`: abre las cuentas de demostración si no hay `APP_USERS`. Solo para una muestra con datos inventados.
+Los tipos de la API están en `lib/api-types.ts` y salen de `backend/openapi.json` con `npm run types`.
 
-El freno de intentos vive en la memoria del proceso: con varios procesos hay que llevarlo a la base de datos.
+## En un servidor
+
+| Variable | Para qué |
+|---|---|
+| `API_URL` | Dirección interna de la API. El navegador nunca la ve: pide a `/api` |
+| `DEMO_ACCESS=1` | Enseña las entradas de demostración. Solo con datos inventados |
+
+Las cuentas se crean en el servidor de la API, con `python -m app.cli usuario`. La sesión va en una cookie `Secure`: fuera de `localhost` hace falta HTTPS para entrar.
 
 ## Logotipo de la empresa
 
@@ -56,8 +63,9 @@ Git ignora esa carpeta. No la fuerces con `git add -f`.
 
 ## Dónde está cada cosa
 
-- `lib/`: cálculo del plan, sin React, con pruebas en `lib/*.test.ts`. Es provisional: cuando exista la API, el cálculo lo hace `backend/app/motor/`.
+- `lib/api.ts`: peticiones y paso de la respuesta de la API a lo que usan las pantallas.
+- `lib/plan.ts`, `sheet.ts`: carga, cumplimiento, estados y hoja, sin React. Solo presentan; programar lo hace `backend/app/motor/`.
 - `components/screens/`: una pantalla por archivo.
-- `components/store.ts`: lectura y cambios del plan, con «Deshacer».
+- `components/store.ts`: el programa a la vista, los cambios en cola, «Deshacer» y el aviso si el servidor no responde.
 
 La dirección visual y sus motivos están en [DESIGN.md](DESIGN.md).

@@ -46,6 +46,27 @@ Mientras tanto la portada lleva `noindex` y **los prototipos no se publican**:
 incluyen el logotipo del cliente y la máquina responde en una IP abierta. Esperan
 a la autorización escrita del uso de los archivos de la empresa.
 
+## Respaldo y restauración (RNF-02)
+
+`respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. El CI hace las dos cosas en cada PR.
+
+En la máquina **todavía no está activado**, porque la base de producción no está conectada. Cuando lo esté:
+
+```bash
+sudo cp /opt/produccion/infra/produccion-respaldo.{service,timer} /etc/systemd/system/
+sudo systemctl daemon-reload
+sudo systemctl enable --now produccion-respaldo.timer
+sudo /opt/produccion/infra/respaldo.sh --probar
+```
+
+Copia cada noche a las 02:30 y guarda 30 días en `/opt/produccion-respaldos`. Para volver a una copia:
+
+```bash
+sudo /opt/produccion/infra/restaurar.sh /opt/produccion-respaldos/produccion-AAAAMMDD-HHMMSS.dump
+```
+
+Las copias quedan en la misma máquina: sirven contra un error, no contra perder el servidor. Falta decidir a dónde se llevan.
+
 ## Si algo va mal
 
 ```bash

@@ -20,7 +20,7 @@ flowchart LR
 
 | Pieza | Se usa | Por qué esta |
 |---|---|---|
-| Pantallas | Next.js 16 con TypeScript, TanStack Query | El calendario, el tablero y la programación del día piden mucha interacción; los tipos salen del contrato OpenAPI del servidor, así un cambio de datos rompe la compilación y no la planta |
+| Pantallas | Next.js 16 con TypeScript | El calendario, el tablero y la programación del día piden mucha interacción; los tipos salen del contrato OpenAPI del servidor, así un cambio de datos rompe la compilación y no la planta |
 | Servidor | FastAPI, Pydantic, SQLAlchemy 2, Alembic | El corazón del sistema es el motor de programación. El optimizador que se usará si el reparto se vuelve difícil (CP-SAT de OR-Tools) y la lectura de Excel son de primera en Python: motor y servidor quedan en un solo proceso, sin red entre el pedido y su programación |
 | Base de datos | PostgreSQL 18 | Reprogramar cambia muchas filas a la vez y debe guardarse todo o nada. Con soporte hasta noviembre de 2030 |
 | Motor | Funciones puras en `backend/app/motor/` | Se prueba sin base ni pantallas |
@@ -47,9 +47,11 @@ El criterio no es lo que el equipo ya sabe, sino lo que este sistema necesita. L
 
 | Existe, con pruebas | Falta |
 |---|---|
-| Motor con una sola entrada (`plan.py` y `reprogramar.py`), modelo de datos, cuentas, API y contrato OpenAPI | Pantallas conectadas a la API |
-| Prueba que impide a un módulo importar los modelos de otro | Respaldo y restauración (RNF-02) |
-| Pruebas en PostgreSQL 16 y 18 | PostgreSQL 18 y la base conectada en el servidor |
+| Motor con una sola entrada (`plan.py` y `reprogramar.py`), modelo de datos, cuentas, API y contrato OpenAPI | La base conectada en el servidor, y PostgreSQL 18 en él |
+| Pantallas conectadas a la API, con pruebas de extremo a extremo | HTTPS en el servidor: sin él la cookie de sesión no viaja |
+| Respaldo y restauración probados en el CI | Activarlos en el servidor y llevar las copias a otro sitio |
+| Prueba que impide a un módulo importar los modelos de otro | |
+| Pruebas en PostgreSQL 16 y 18 | |
 
 La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llama; conservan sus pruebas y se retiran o se aprovechan en los issues #61 a #63. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
 
@@ -75,7 +77,8 @@ Cada módulo tiene su carpeta en `backend/app/modules/<nombre>/`, sus tablas, su
 - Si dos módulos deben cambiar juntos, uno llama al servicio del otro **en la misma transacción**. Caso que lo prueba: una O.P.P. culminada de 10 con parciales de 6 y 4; al guardar la última, queda «entregada» o no se guarda ninguna de las dos cosas
 - Los avisos que pueden esperar (informes, notificaciones) van como evento en una tabla, escrito en la misma transacción.
 - `backend/tests/test_modulos.py` impide que un módulo importe los modelos de otro.
-- Las escrituras hacen cola con un cerrojo de PostgreSQL. Con dos cuentas y decenas de O.P.P. es lo más simple que evita que dos personas se pisen.
+- Las escrituras hacen cola con un cerrojo de PostgreSQL. Con dos cuentas y decenas de O.P.P. es lo más simple que evita que dos personas se pisen. Las lecturas del programa comparten ese cerrojo, así nadie ve un cambio a medias.
+- Las pantallas no usan TanStack Query, que estaba previsto: hay una sola lectura (`GET /plan`) y cada escritura devuelve el programa nuevo. Basta un archivo, `frontend/components/store.ts`. Se reconsidera si aparecen varias lecturas independientes.
 
 Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
 
@@ -129,5 +132,5 @@ Trabajar siempre sin internet, que el ERP ya programe, o tener que cumplir una n
 
 - Mark acepta este documento.
 - `docker-compose.yml` pasa de PostgreSQL 16 a 18 al crear el modelo de datos. Antes se mira cada volumen existente: si tiene datos, se migra; no se borra.
-- Respaldo diario y restauración probada (RNF-02) antes de la primera prueba con el cliente.
+- Activar el respaldo diario en el servidor antes de la primera prueba con el cliente. Los pasos están en `infra/README.md`.
 - Dónde se despliega y quién lo paga: sin decidir.

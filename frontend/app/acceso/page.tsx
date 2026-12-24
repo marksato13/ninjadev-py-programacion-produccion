@@ -1,5 +1,4 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 
 import { type IconName } from "@/components/icon";
@@ -7,8 +6,9 @@ import { Logo } from "@/components/logo";
 import { Scene } from "@/components/scene";
 import { Sign } from "@/components/ui";
 import { getBrand } from "@/lib/brand";
+import { currentUser } from "@/lib/current-user";
 import { GREETING, plantClock, safeReturn, skyAt } from "@/lib/portal";
-import { COOKIE, isDemo, readToken } from "@/lib/session";
+import { isDemo } from "@/lib/session";
 
 import { SignInForm } from "./sign-in-form";
 
@@ -22,7 +22,8 @@ const STEPS: { icon: IconName; title: string; text: string }[] = [
 
 export default async function SignInPage({ searchParams }: { searchParams: Promise<{ volver?: string }> }) {
   const back = safeReturn((await searchParams).volver);
-  if (readToken(process.env, (await cookies()).get(COOKIE)?.value)) redirect(back);
+  /* Si la API no responde, el formulario se enseña igual y es él quien lo dice. */
+  if (await currentUser().catch(() => null)) redirect(back);
   const brand = getBrand();
   const sky = skyAt(plantClock());
   return (

@@ -3,10 +3,10 @@
 import Link from "next/link";
 import { useState } from "react";
 
-import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
+import { dayLabel, isoLabel } from "@/lib/calendar";
 import { hours, lowerFirst, plural } from "@/lib/format";
-import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, timetable } from "@/lib/plan";
-import { areaOf, FAMILIES } from "@/lib/sample";
+import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, STATES } from "@/lib/plan";
+import { areaOf, FAMILIES } from "@/lib/reference";
 
 import { commit, usePlan } from "./store";
 import { Modal, Pill, Route, Swatch } from "./ui";
@@ -19,22 +19,21 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   if (!opp) return null;
   const order = plan.orders.find((o) => o.id === opp.order)!;
   const tasks = plan.tasks.filter((t) => t.opp === id).sort((a, b) => a.day - b.day || a.seq - b.seq);
-  const slots = timetable(plan);
   const finish = finishDay(plan.tasks, id);
   const missing = opp.qty - delivered(opp);
 
-  const register = () => {
+  const register = async () => {
     const value = Number(qty);
     if (!Number.isInteger(value) || value < 1 || value > missing) {
       setError(`Escribe un número entero entre 1 y ${missing}.`);
       return;
     }
-    commit((p) => ({
-      ...p,
-      opps: p.opps.map((o) => (o.id === id ? { ...o, deliveries: [...o.deliveries, { day: NOW.day, qty: value }] } : o)),
-    }), `Entrega de ${plural(value, "unidad", "unidades")} de ${id} registrada.`);
-    setQty("");
     setError("");
+    const saved = await commit({
+      path: `/lines/${encodeURIComponent(id)}/deliveries`, body: { quantity: value },
+      message: `Entrega de ${plural(value, "unidad", "unidades")} de ${id} registrada.`,
+    });
+    if (saved) setQty((now) => (now === qty ? "" : now));
   };
 
   return (
@@ -51,13 +50,14 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
             <Route opp={opp} step={routeStep(plan, opp)} />
           </section>
           <dl className="facts">
+            <div><dt>Estado</dt><dd>{STATES[opp.state]}</dd></div>
             <div><dt>Fecha comercial</dt><dd>{isoLabel(opp.commercial)}</dd></div>
             <div><dt>Fecha planeada</dt><dd>{isoLabel(opp.planned)}</dd></div>
             <div><dt>Termina según el programa</dt><dd className={isLate(opp, finish) ? "bad-text" : undefined}>{finish === null ? "Sin actividades" : dayLabel(finish)}</dd></div>
             <div><dt>Entregado a almacén</dt><dd>{delivered(opp)} de {opp.qty}</dd></div>
           </dl>
           {missing > 0 ? (
-            <form className="stack tight" onSubmit={(e) => { e.preventDefault(); register(); }} noValidate>
+            <form className="stack tight" onSubmit={(e) => { e.preventDefault(); void register(); }} noValidate>
               <div className="field">
                 <label htmlFor="delivery">Registrar una entrega parcial de hoy</label>
                 <div className="row nowrap">
@@ -76,7 +76,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
                 return (
                   <li key={t.id}>
                     <b>{t.name}</b>
-                    <span>{areaOf(t.area).name}, {DAYS[t.day].short.toLowerCase()} {DAYS[t.day].date}, {slotLabel(slots.get(t.id)!, t.day)}</span>
+                    <span>{areaOf(t.area).name}, {dayLabel(t.day)}, {slotLabel(t.slot, t.day)}</span>
                     <span>{hours(t.minutes)}, {plural(t.people, "persona")}, avance {pctOf(plan, t.id)} %</span>
                     {wait ? <span className="tag hold">En espera: {lowerFirst(wait.reason)}</span> : null}
                   </li>
@@ -84,9 +84,9 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
               })}
             </ul>
           </section>
-          {tasks.some((t) => pctOf(plan, t.id) < 100)
+          {opp.state !== "entregado" && tasks.some((t) => pctOf(plan, t.id) < 100)
             ? <Link className="btn primary" href={`/reprogramar?opp=${id}`} onClick={close}>Reprogramar {id}</Link>
-            : <p className="muted">Todas sus actividades están hechas: no queda nada que reprogramar.</p>}
+            : <p className="muted">No queda nada que reprogramar en esta O.P.P.</p>}
         </div>
       )}
     </Modal>

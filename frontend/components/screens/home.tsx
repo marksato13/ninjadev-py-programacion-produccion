@@ -3,18 +3,16 @@
 import Link from "next/link";
 import type { CSSProperties } from "react";
 
-import { clockAt, DAYS, dayLabel, hhmm, NOW, TOMORROW, workedUntil } from "@/lib/calendar";
-import { hours, index, percent, plural } from "@/lib/format";
-import { finishDay, loadOf, openWait, oppStatus, overdue, overloads, pctOf, score, spiStatus, tasksIn, timetable, type Score } from "@/lib/plan";
+import { clockAt, DAYS, dayLabel, hhmm, inThisWeek, NEXT, nextName, NOW, weekDays, workedUntil } from "@/lib/calendar";
+import { hours, index, lowerFirst, percent, plural } from "@/lib/format";
+import { finishDay, loadOf, openWait, oppStatus, overdue, overloads, pctOf, spiStatus, tasksIn, weekScore, type Score } from "@/lib/plan";
 import { GREETING, skyAt } from "@/lib/portal";
-import { AREAS } from "@/lib/sample";
+import { AREAS } from "@/lib/reference";
 
 import type { IconName } from "../icon";
 import { useAlerts, useShell } from "../shell";
 import { usePlan } from "../store";
 import { Bar, Empty, loadText, loadTone, Pill, Sign, Swatch } from "../ui";
-
-const sky = skyAt(NOW.clock);
 
 /** La semana como carretera: el camión es lo hecho y el poste, lo que tocaba a esta hora. */
 function Journey({ week }: { week: Score }) {
@@ -42,14 +40,16 @@ export function Home() {
   const plan = usePlan();
   const alerts = useAlerts();
   const { openOpp, user } = useShell();
-  const week = score(plan, (t) => t.day < 6);
-  const slots = timetable(plan);
+  const sky = skyAt(NOW.clock);
+  const week = weekScore(plan);
+  const days = weekDays(0);
+  const next = nextName();
   const worked = workedUntil(NOW.day, NOW.clock);
   const working = AREAS.map((area) => {
     const today = tasksIn(plan.tasks, area.id, NOW.day);
     return {
       area, total: today.length, done: today.filter((t) => pctOf(plan, t.id) === 100).length,
-      now: today.filter((t) => pctOf(plan, t.id) < 100 && slots.get(t.id)!.start <= worked && slots.get(t.id)!.end > worked),
+      now: today.filter((t) => pctOf(plan, t.id) < 100 && t.slot.start <= worked && t.slot.end > worked),
     };
   });
   const total = working.reduce((n, w) => n + w.total, 0);
@@ -60,16 +60,16 @@ export function Home() {
     .sort((a, b) => a.opp.commercial.localeCompare(b.opp.commercial))
     .slice(0, 6);
 
-  const tomorrow = plan.tasks.filter((t) => t.day === TOMORROW);
+  const tomorrow = plan.tasks.filter((t) => t.day === NEXT);
   const empty = tomorrow.filter((t) => !t.people).length;
   const late = overdue(plan).length;
   const over = new Set(overloads(plan).map((o) => o.day)).size;
   const doors: { href: string; icon: IconName; title: string; text: string; bad?: boolean }[] = [
     { href: "/pedidos", icon: "order", title: "Registrar un pedido", text: `${plural(plan.orders.length, "pedido")} en el sistema` },
-    { href: "/programa", icon: "week", title: "Ver la semana", text: plural(plan.tasks.filter((t) => t.day < 6).length, "actividad", "actividades") },
+    { href: "/programa", icon: "week", title: "Ver la semana", text: plural(plan.tasks.filter(inThisWeek).length, "actividad", "actividades") },
     { href: "/reprogramar", icon: "shift", title: "Reprogramar", text: over ? `${plural(over, "día")} sin capacidad` : "Todo cabe", bad: over > 0 },
-    { href: "/personas", icon: "people", title: "Asignar personas", text: empty ? `${plural(empty, "actividad", "actividades")} sin gente mañana` : "Mañana está cubierto", bad: empty > 0 },
-    { href: "/hoja", icon: "sheet", title: "Hoja de mañana", text: `${plural(tomorrow.length, "actividad", "actividades")} por repartir` },
+    { href: "/personas", icon: "people", title: "Asignar personas", text: empty ? `${plural(empty, "actividad", "actividades")} sin gente` : `${next} está cubierto`, bad: empty > 0 },
+    { href: "/hoja", icon: "sheet", title: "Hoja del día", text: `${plural(tomorrow.length, "actividad", "actividades")}, ${lowerFirst(next)}` },
     { href: "/avance", icon: "progress", title: "Registrar avance", text: late ? plural(late, "atrasada") : "Todo al día", bad: late > 0 },
   ];
 
@@ -79,7 +79,7 @@ export function Home() {
         <div className="hero-top">
           <div>
             <h1>{GREETING[sky]}, {user.name}</h1>
-            <p>{DAYS[NOW.day].name} {DAYS[NOW.day].date}, semana del {DAYS[0].date} al {DAYS[5].date}. {total && done === total ? `Las ${total} actividades de hoy están terminadas.` : `Hoy van ${done} de ${total} actividades terminadas.`}</p>
+            <p>{DAYS[NOW.day].name} {DAYS[NOW.day].date}, semana del {days[0].date} al {days.at(-1)!.date}. {total && done === total ? `Las ${total} actividades de hoy están terminadas.` : `Hoy van ${done} de ${total} actividades terminadas.`}</p>
           </div>
           <dl><dt>Cumplimiento</dt><dd>{week.spi === null ? "Sin datos" : index(week.spi)}</dd><dd><Pill {...spiStatus(week.spi)} /></dd></dl>
         </div>
@@ -107,10 +107,10 @@ export function Home() {
         </section>
 
         <section className="card">
-          <h2>Mañana, {dayLabel(TOMORROW)}</h2>
+          <h2>{next}, {dayLabel(NEXT)}</h2>
           <ul className="area-bars">
             {AREAS.map((area) => {
-              const load = loadOf(plan, area.id, TOMORROW);
+              const load = loadOf(plan, area.id, NEXT);
               return <li key={area.id}><span>{area.name}</span><Bar value={load.ratio} tone={loadTone(load)} /><span className="num">{loadText(load)}</span></li>;
             })}
           </ul>
@@ -126,7 +126,7 @@ export function Home() {
                   <button type="button" className={`task${openWait(plan, t.id) ? " hold" : ""}`} key={t.id} onClick={() => openOpp(t.opp)}>
                     <span className="task-top"><Swatch color={plan.orders.find((o) => o.id === plan.opps.find((x) => x.id === t.opp)!.order)!.color} /><b>{t.opp}</b><span>{pctOf(plan, t.id)}&nbsp;%</span></span>
                     <span className="task-name">{t.name}</span>
-                    <small>{openWait(plan, t.id) ? "En espera" : !t.people ? "Sin asignar" : slots.get(t.id)!.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(slots.get(t.id)!.end)}`}</small>
+                    <small>{openWait(plan, t.id) ? "En espera" : !t.people ? "Sin asignar" : t.slot.end > DAYS[NOW.day].minutes ? "No termina hoy" : `Hasta las ${clockAt(t.slot.end, NOW.day)}`}</small>
                   </button>
                 )) : <p className="muted">{!w.total ? "Libre" : w.done === w.total ? "Terminó lo de hoy" : "Nada programado a esta hora"}</p>}
               </li>
