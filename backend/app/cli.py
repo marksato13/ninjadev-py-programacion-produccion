@@ -27,13 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     orders.add_parser("ejemplo", help="llena una base vacía con datos inventados y dos cuentas con contraseña «demo»")
     args = parser.parse_args(argv)
 
+    # La contraseña se pide antes de abrir la base: mientras alguien la escribe, nadie espera.
+    password = ""
+    if args.order == "usuario":
+        password = getpass.getpass(f"Contraseña ({MIN_PASSWORD} caracteres o más): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+        if len(password) < MIN_PASSWORD:
+            print("La contraseña es corta. No se guardó nada.", file=sys.stderr)
+            return 1
+
     with Session(engine()) as db, db.begin():
         nucleo.lock(db)
         if args.order == "usuario":
-            password = getpass.getpass(f"Contraseña ({MIN_PASSWORD} caracteres o más): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
-            if len(password) < MIN_PASSWORD:
-                print("La contraseña es corta. No se guardó nada.", file=sys.stderr)
-                return 1
             cuentas.save_user(db, args.usuario, args.nombre, args.cargo, password)
             print(f"Cuenta «{args.usuario}» guardada.")
         elif args.order == "baja":
@@ -42,6 +46,9 @@ def main(argv: list[str] | None = None) -> int:
                 return 1
             print(f"Cuenta «{args.usuario}» desactivada.")
         else:
+            if cuentas.count_users(db) and not demo.enabled(db):
+                print("La base ya tiene cuentas propias. No se tocó nada.", file=sys.stderr)
+                return 1
             try:
                 demo.seed(db, clock.now())
             except RuleError as error:
