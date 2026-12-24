@@ -1,8 +1,8 @@
 # Estructura de `develop`
 
-Generado por el CI en el commit `7ca91d5`. No se edita a mano: cambia solo con cada push.
+Generado por el CI en el commit `d66b8d7`. No se edita a mano: cambia solo con cada push.
 
-117 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
+126 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
 
 ```text
 .github/ (5)
@@ -17,13 +17,14 @@ docs/ (11)
   acuerdos/ (2)
   adr/ (2)
   reuniones/ (1)
-frontend/ (53)
+frontend/ (62)
   app/ (17)
     (sistema)/ (10)
-    acceso/ (4)
-  components/ (13)
+    acceso/ (3)
+  components/ (14)
     screens/ (7)
-  lib/ (14)
+  e2e/ (4)
+  lib/ (16)
   scripts/ (1)
 infra/ (9)
   portada/ (2)
