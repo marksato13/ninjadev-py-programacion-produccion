@@ -2,14 +2,13 @@
 
 Actualizado el 24 de diciembre de 2026.
 
-**Estado:** hay motor de cálculo con pruebas. Faltan la base de datos, la API y las pantallas, y validar los requisitos.
+**Estado:** hay motor de cálculo con pruebas y una primera pantalla con datos inventados. Faltan la base de datos, la API y las demás pantallas, y validar los requisitos.
 
 ## Ahora
 
 | ID | Tarea | Responsable | Estado | Hecho cuando |
 |---|---|---|---|---|
 | [#55](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/55) | Validar los requisitos con la persona cliente | Mark | PENDIENTE | Hay una versión aprobada en la plataforma |
-| [#10](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/10) | Vista de la semana con datos inventados | Claude | PENDIENTE | Se ve en escritorio y tablet y pasa el CI |
 
 ## Después
 
@@ -29,6 +28,7 @@ Bloqueado hasta aprobar los requisitos:
 ## Hecho
 
 - Motor de calendario, carga, programación y reparto, con pruebas en `backend/tests/motor/`.
+- [#10](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/10) · Vista de la semana con datos inventados, en `frontend/` ([#93](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/93)).
 
 ## Dónde está el detalle
 
