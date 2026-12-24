@@ -1,8 +1,8 @@
 # Estructura de `develop`
 
-Generado por el CI en el commit `bdbc566`. No se edita a mano: cambia solo con cada push.
+Generado por el CI en el commit `00afd18`. No se edita a mano: cambia solo con cada push.
 
-62 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
+64 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
 
 ```text
 .github/ (5)
@@ -23,7 +23,9 @@ plantillas-repo/ (4)
 .env.example
 .gitignore
 AGENTS.md
+CLAUDE.md
 CONTRIBUTING.md
+PLAN.md
 README.md
 docker-compose.yml
 ninjatech.json
