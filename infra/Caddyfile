@@ -6,6 +6,9 @@
 # bloque no puede tener HTTPS: es HTTP y se avisa de ello en la portada.
 
 nt-produccion.duckdns.org {
+	# Configuración privada del recorrido, conservada en el volumen de Caddy.
+	import /config/recorridos.d/*.caddy
+
 	encode gzip
 
 	handle /api/* {
