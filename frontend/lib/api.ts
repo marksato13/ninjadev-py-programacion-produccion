@@ -17,8 +17,11 @@ export type Mode = Schemas["ConfirmIn"]["mode"];
 /** Un plan del servidor con todo lo que hace falta para leerlo. */
 export type Snapshot = { version: number; demo: boolean; calendar: Calendar; reference: Reference; plan: Plan };
 
-const cells = (list: Schemas["CellOut"][], day: (iso: string) => number) =>
-  Object.fromEntries(list.map((c) => [`${c.area}-${day(c.day)}`, c.value]));
+/** Lo anotado para un día que dejó de trabajarse no pasa a otro: se descarta. */
+function cells(list: Schemas["CellOut"][], days: { iso: string }[]): Record<string, number> {
+  const known = new Map(days.map((d, i) => [d.iso, i]));
+  return Object.fromEntries(list.filter((c) => known.has(c.day)).map((c) => [`${c.area}-${known.get(c.day)}`, c.value]));
+}
 
 /** De fecha a posición en el calendario. Un día que dejó de trabajarse cuenta como el siguiente. */
 function indexer(days: { iso: string }[]) {
@@ -61,9 +64,9 @@ export function toSnapshot(api: ApiPlan): Snapshot {
       waits: api.waits.map((w) => ({
         id: w.id, task: w.block, reason: reasons.find((r) => r.id === w.reason)!.name, detail: w.detail, until: w.expected, closed: w.closed, lost: w.lost_minutes,
       })),
-      staff: cells(api.staff, day),
-      present: cells(api.present, day),
-      overtime: cells(api.overtime, day),
+      staff: cells(api.staff, days),
+      present: cells(api.present, days),
+      overtime: cells(api.overtime, days),
       log: api.log.map((l) => ({ id: l.id, who: l.who, text: l.summary, reason: l.reason })),
     },
   };
@@ -90,7 +93,7 @@ export function toSimulations(api: Schemas["SimulationsOut"], plan: Plan, days: 
   const day = indexer(days);
   const tasks = new Map(plan.tasks.map((t) => [t.id, t]));
   const one = (sim: Schemas["SimulationOut"]): Simulation => ({
-    tasks: toTasks(sim.blocks, day), overtime: cells(sim.overtime, day), addedOvertime: sim.added_overtime,
+    tasks: toTasks(sim.blocks, day), overtime: cells(sim.overtime, days), addedOvertime: sim.added_overtime,
     changes: sim.moves.flatMap((m) => {
       const task = tasks.get(m.block);
       return task ? [{ task, from: task.day, to: m.pieces.map((p) => ({ day: day(p.day), minutes: p.minutes })), overdue: m.overdue }] : [];

@@ -5,7 +5,7 @@ from decimal import Decimal
 from fractions import Fraction
 from typing import Any
 
-from sqlalchemy import text
+from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
 from app.errors import RuleError
@@ -169,10 +169,12 @@ def enabled(db: Session) -> bool:
 def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     """Deja la base con el ejemplo, colocado en la semana de `now`.
 
-    Se niega si hay pedidos que no son de ejemplo. `discard` los descarta, y solo en una base que nació del ejemplo.
+    Se niega si hay pedidos que no son de ejemplo, o plantilla o cambios en una base que no nació del ejemplo. `discard` los descarta, y solo en una base que nació del ejemplo.
     """
     if {o.number for o in pedidos.orders(db)} - set(ORDERS) and not (discard and enabled(db)):
         raise RuleError(409, "La base tiene pedidos que no son de ejemplo. No se tocó nada.")
+    if not enabled(db) and (nucleo.version(db) or db.scalar(select(AreaStaffing.id).limit(1))):
+        raise RuleError(409, "La base ya tiene datos propios. El ejemplo solo entra en una base vacía. No se tocó nada.")
     last = nucleo.version(db)
     db.execute(text(f"TRUNCATE {CLEARED} RESTART IDENTITY"))
     # La versión sigue creciendo: quien tenga la pantalla abierta se entera del cambio.

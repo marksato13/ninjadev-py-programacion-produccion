@@ -40,7 +40,7 @@ export function Board() {
 
   return (
     <>
-      <PageHead icon="progress" title="Tablero de avance">Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
+      <PageHead icon="progress" title="Tablero de avance" actions={<a className="btn primary" href="#registro">Registrar avance</a>}>Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
       <div className="toolbar card">
         <div className="field"><label htmlFor="b-against">Comparar con</label><select id="b-against" value={against} onChange={(e) => setAgainst(e.target.value as Against)}><option value="original">El plan original</option><option value="vigente">El plan vigente</option></select></div>
         <div className="field"><label htmlFor="b-measure">Medir con</label><select id="b-measure" value={measure} onChange={(e) => setMeasure(e.target.value as Measure)}><option value="avance">El avance anotado</option><option value="minutos">Los minutos reales</option></select></div>
@@ -51,7 +51,7 @@ export function Board() {
         <div className="main"><dt>Cumplimiento del plan</dt><dd>{week.spi === null ? "Sin datos" : index(week.spi)}</dd><dd className="note"><Pill {...spiStatus(week.spi)} /></dd></div>
         <div><dt>Trabajo hecho</dt><dd>{percent(week.done)}</dd><dd className="note">Tocaba el {percent(week.due)} de {hours(week.total)}</dd></div>
         <div><dt>Diferencia con el plan</dt><dd>{week.earned >= week.planned ? "+" : "−"}{hours(Math.abs(week.earned - week.planned))}</dd><dd className="note">{hours(week.earned)} hechas de {hours(week.planned)}</dd></div>
-        <div><dt>Actividades atrasadas</dt><dd>{late.length}</dd><dd className="note">{late.length ? <a href="#registro">Registrar su avance</a> : "Todo al día"}</dd></div>
+        <div><dt>Actividades atrasadas</dt><dd>{late.length}</dd><dd className="note">{late.length ? "Debían haber terminado" : "Todo al día"}</dd></div>
       </dl>
 
       <section className="card">
@@ -175,8 +175,8 @@ function RegisterRow({ task, end }: { task: Task; end?: number }) {
       <td data-label="Minutos reales"><div className="field"><label className="sr" htmlFor={`m-${task.id}`}>Minutos reales de {task.name}</label>
         <input id={`m-${task.id}`} className="short" value={text} placeholder={saved?.minutes === undefined ? "45 o 1:30" : String(saved.minutes)} onChange={(e) => setText(e.target.value)} aria-invalid={unreadable ? true : undefined} aria-describedby={unreadable ? `m-${task.id}-e` : undefined} />
         {unreadable ? <p className="error" id={`m-${task.id}-e`} role="alert">No se entiende «{unreadable}». {keep}</p> : null}</div></td>
-      <td data-label="Motivo de espera"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} disabled={done} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r.id}>{r.name}</option>)}</select></td>
-      <td><button type="button" className="btn" disabled={saving} onClick={save}>Guardar<span className="sr"> {task.name}</span></button></td>
+      <td data-label="Motivo de espera" className="wide"><label className="sr" htmlFor={`w-${task.id}`}>Motivo de espera de {task.name}</label><select id={`w-${task.id}`} disabled={done} value={reason} onChange={(e) => setDraft({ ...draft, reason: e.target.value })}><option value="">Sin espera</option>{WAIT_REASONS.map((r) => <option key={r.id}>{r.name}</option>)}</select></td>
+      <td><button type="button" className={`btn${text.trim() || Object.keys(draft).length ? " primary" : ""}`} disabled={saving} onClick={save}>Guardar<span className="sr"> {task.name}</span></button></td>
     </tr>
   );
 }

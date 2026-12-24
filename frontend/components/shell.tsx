@@ -20,43 +20,57 @@ import { OppPanel } from "./opp-panel";
 import { dismiss, refresh, resetPlan, useLivePlan, usePlan, useShown, useToast, useTrouble } from "./store";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
-const GROUPS: { title: string; links: { href: string; label: string; icon: IconName }[] }[] = [
+const GROUPS: { title: string; links: { href: string; label: string; short: string; icon: IconName }[] }[] = [
   { title: "Planificar", links: [
-    { href: "/pedidos", label: "Registro de pedido", icon: "order" },
-    { href: "/programa", label: "Programa de la semana", icon: "week" },
-    { href: "/reprogramar", label: "Reprogramar", icon: "shift" },
+    { href: "/pedidos", label: "Registro de pedido", short: "Pedidos", icon: "order" },
+    { href: "/programa", label: "Programa de la semana", short: "Programa", icon: "week" },
+    { href: "/reprogramar", label: "Reprogramar", short: "Reprogramar", icon: "shift" },
   ] },
   { title: "Preparar el día", links: [
-    { href: "/personas", label: "Asignación de personas", icon: "people" },
-    { href: "/hoja", label: "Hoja del día", icon: "sheet" },
+    { href: "/personas", label: "Asignación de personas", short: "Personas", icon: "people" },
+    { href: "/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet" },
   ] },
-  { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", icon: "progress" }] },
+  { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", short: "Avance", icon: "progress" }] },
 ];
+
+/** Lo que se consulta en planta con el teléfono en la mano; el resto queda en el menú. */
+const THUMB = [{ href: "/", short: "Inicio", icon: "home" as IconName }, ...GROUPS.flatMap((g) => g.links).filter((l) => ["/programa", "/personas", "/hoja", "/avance"].includes(l.href))];
 
 const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
-  const item = (href: string, label: string, icon: IconName) => (
+  const item = (href: string, label: string, short: string, icon: IconName) => (
     <li key={href}>
-      <Link href={href} aria-current={path === href ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span>{label}</span></Link>
+      <Link href={href} aria-current={path === href ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span className="long">{label}</span><span className="short">{short}</span></Link>
     </li>
   );
   return (
     <nav className="menu" aria-label="Principal">
-      <ul>{item("/", "Inicio", "home")}</ul>
+      <ul>{item("/", "Inicio", "Inicio", "home")}</ul>
       {GROUPS.map((group) => (
         <div key={group.title}>
           <p>{group.title}</p>
-          <ul>{group.links.map((l) => item(l.href, l.label, l.icon))}</ul>
+          <ul>{group.links.map((l) => item(l.href, l.label, l.short, l.icon))}</ul>
         </div>
       ))}
     </nav>
   );
 }
 
-export type Alert = { id: string; tone: "bad" | "warn"; title: string; text: string; href: string };
+function ThumbNav() {
+  const path = usePathname();
+  return (
+    <nav className="thumb-nav" aria-label="Pantallas de uso diario">
+      <ul>
+        {THUMB.map((l) => <li key={l.href}><Link href={l.href} aria-current={path === l.href ? "page" : undefined}><Icon name={l.icon} />{l.short}</Link></li>)}
+      </ul>
+    </nav>
+  );
+}
+
+export type Alert = { id: string; tone: "bad" | "warn"; title: string; text: string; action: string; href: string };
 
 export function useAlerts(): Alert[] {
   const plan = usePlan();
@@ -67,10 +81,10 @@ export function useAlerts(): Alert[] {
       id: `${area}-${day}`, tone: "bad",
       title: `${areaOf(area).name} no alcanza el ${dayLabel(day)}`,
       text: `Tiene ${hours(load.load)} de trabajo y ${hours(load.capacity)} de capacidad${Number.isFinite(load.ratio) ? ` (${percent(load.ratio)})` : ""}.`,
-      href: "/reprogramar",
+      action: "Reprogramar", href: "/reprogramar",
     })),
-    ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", href: "/avance#registro" }] : []),
-    ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", href: "/reprogramar?vista=esperas" }] : []),
+    ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", action: "Registrar avance", href: "/avance#registro" }] : []),
+    ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", action: "Ver las esperas", href: "/reprogramar?vista=esperas" }] : []),
   ];
 }
 
@@ -210,6 +224,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
           </main>
         </div>
       </div>
+      <ThumbNav />
       {menu ? <Modal title="Menú" kind="drawer" onClose={() => setMenu(false)}>{(close) => <Nav onNavigate={close} />}</Modal> : null}
       {shown && search ? <SearchDialog onClose={() => setSearch(false)} onPick={openOpp} /> : null}
       {resetting ? (

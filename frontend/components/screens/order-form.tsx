@@ -137,6 +137,13 @@ export function OrderForm() {
   };
 
   const blocked = Object.keys(errors).length > 0 || bad.length > 0 || !rows.length || missing.length > 0 || fit.unplaced > 0;
+  const left = Object.keys(errors).length;
+  const pendingText = !dirty ? "Completa los datos, las líneas y el desglose."
+    : !blocked ? (preview.pending ? "Calculando si entra en el programa." : preview.error ? "No se pudo comprobar si entra en el programa." : "Todo listo para programar.")
+    : left || bad.length ? `Falta: ${[left ? `${plural(left, "dato")} por corregir` : "", bad.length ? `${plural(bad.length, "fila")} con error` : ""].filter(Boolean).join(" y ")}.`
+    : !rows.length ? "Falta pegar el desglose de actividades."
+    : missing.length ? `Falta el desglose de ${missing.map((l) => l.opp).join(", ")}.`
+    : "No todo entra en las semanas programables.";
   const [saving, setSaving] = useState(false);
   const submit = async () => {
     if (saving) return;
@@ -172,7 +179,6 @@ export function OrderForm() {
       <PageHead icon="order" title="Registro de pedido" actions={<>
         {dirty ? <button type="button" className="btn quiet" onClick={clear}>Vaciar</button> : null}
         <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
-        <button className="btn primary" disabled={saving}>{saving ? "Guardando" : "Guardar y programar"}</button>
       </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>
 
       {tried && blocked ? (
@@ -188,7 +194,7 @@ export function OrderForm() {
 
       <section className="card">
         <h2>Datos del pedido</h2>
-        <div className="form-grid">
+        <div className="form-grid six">
           <div className="field"><label htmlFor="id">Pedido de venta</label><input {...field("id")} value={head.id} onChange={(e) => set({ id: e.target.value })} placeholder="PV-0415" autoComplete="off" />{error("id")}</div>
           <div className="field"><label htmlFor="commercial">Fecha comercial</label><input type="date" min={today} {...field("commercial")} value={head.commercial} onChange={(e) => set({ commercial: e.target.value })} />{error("commercial")}</div>
           <div className="field"><label htmlFor="planned">Fecha planeada (opcional)</label><input type="date" min={today} {...field("planned")} value={head.planned} onChange={(e) => set({ planned: e.target.value })} />{error("planned")}</div>
@@ -281,6 +287,11 @@ export function OrderForm() {
             </div>
           ) : <Empty>Con el desglose pegado verás qué áreas ocupa y qué día termina cada O.P.P.</Empty>}
         </section>
+      </div>
+
+      <div className="confirm-bar">
+        <p>{saving ? "Guardando el pedido." : pendingText}</p>
+        <button className="btn primary" disabled={saving}>{saving ? "Guardando" : "Guardar y programar"}</button>
       </div>
     </form>
   );

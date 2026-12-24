@@ -32,6 +32,12 @@ test("rf04: el ejemplo tiene una sola sobrecarga, Pintura el jueves", () => {
   assert.deepEqual(found.map((o) => [o.area, o.day, o.load.load, o.load.capacity]), [["pin", 3, 29 * 60, 18 * 60]]);
 });
 
+test("rf18: lo anotado para un día que ya no se trabaja no pasa al siguiente", () => {
+  const closed = { area: "pin" as const, day: "2026-12-13", value: 0 }; // domingo
+  const plan = samplePlan((api) => { api.present = [closed]; api.overtime = [{ ...closed, value: 60 }]; });
+  assert.deepEqual([plan.present, plan.overtime], [{}, {}]);
+});
+
 test("rf18: menos presentes un día no cambian los demás", () => {
   const plan = { ...samplePlan(), present: { "pin-2": 1 } };
   assert.equal(capacity(plan, "pin", 2), 540);
