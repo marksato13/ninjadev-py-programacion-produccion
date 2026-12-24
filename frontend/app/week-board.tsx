@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 
-import { duration, type Cell, type Week } from "../lib/week.ts";
+import { duration, type Cell, type Issue, type Week } from "../lib/week.ts";
 
 const plural = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
 
@@ -18,8 +18,9 @@ export function WeekBoard({ week }: { week: Week }) {
   );
   const total = new Set(week.rows.flatMap((row) => row.cells.flatMap(visible)).map((task) => task.id)).size;
 
-  function showOrder(code: string) {
-    setOrder(code);
+  function showIssue(issue: Issue) {
+    setOrder(issue.order);
+    setDay(issue.dayIndex);
     board.current?.scrollIntoView({ block: "start" });
   }
 
@@ -31,6 +32,12 @@ export function WeekBoard({ week }: { week: Week }) {
 
   return (
     <>
+      {week.blocked ? (
+        <p className="blocked">
+          <strong>No se pudo programar la semana.</strong> Hay actividades que dependen unas de otras en
+          círculo. Revisa sus dependencias y vuelve a programar.
+        </p>
+      ) : null}
       {week.issues.length ? (
         <section className="issues" aria-labelledby="issues-title">
           <h2 id="issues-title">
@@ -42,7 +49,7 @@ export function WeekBoard({ week }: { week: Week }) {
                 <p>
                   <strong>{issue.order} {issue.product}.</strong> {issue.text}
                 </p>
-                <button type="button" onClick={() => showOrder(issue.order)}>
+                <button type="button" onClick={() => showIssue(issue)}>
                   Ver {issue.order}
                 </button>
               </li>

@@ -66,6 +66,8 @@ main {
 }
 main > * { min-width: 0; }
 
+.blocked { padding: 0.75rem; background: var(--late); }
+
 .issues { display: grid; gap: 0.5rem; }
 .issues li {
   display: flex;

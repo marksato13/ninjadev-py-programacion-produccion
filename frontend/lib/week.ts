@@ -23,7 +23,7 @@ export type Task = {
 
 export type Cell = { capacity: number; tasks: Task[] };
 export type Day = { date: string; short: string; long: string; isToday: boolean; minutesPerPerson: number };
-export type Issue = { order: string; product: string; text: string };
+export type Issue = { order: string; product: string; text: string; dayIndex: number };
 
 export type Week = {
   title: string;
@@ -32,6 +32,7 @@ export type Week = {
   orders: { code: string; product: string }[];
   rows: { area: string; people: number; cells: Cell[] }[];
   issues: Issue[];
+  blocked: boolean;
 };
 
 const format = (date: string, options: Intl.DateTimeFormatOptions) =>
@@ -39,6 +40,15 @@ const format = (date: string, options: Intl.DateTimeFormatOptions) =>
 
 const longDay = (date: string) =>
   `${format(date, { weekday: "long" })} ${format(date, { day: "numeric" })}`;
+
+const fullDay = (date: string) => `${longDay(date)} de ${format(date, { month: "long" }).toLowerCase()}`;
+
+function weekTitle(first: string, last: string): string {
+  const start: Intl.DateTimeFormatOptions = { day: "numeric" };
+  if (first.slice(0, 7) !== last.slice(0, 7)) start.month = "long";
+  if (first.slice(0, 4) !== last.slice(0, 4)) start.year = "numeric";
+  return `Semana del ${format(first, start)} al ${format(last, { day: "numeric", month: "long", year: "numeric" })}`;
+}
 
 function shortDay(date: string): string {
   const name = format(date, { weekday: "short" }).replace(".", "");
@@ -88,7 +98,7 @@ export function buildWeek(data: WeekData): Week {
   const first = data.days[0].date;
   const last = data.days[data.days.length - 1].date;
   return {
-    title: `Semana del ${format(first, { day: "numeric" })} al ${format(last, { day: "numeric", month: "long", year: "numeric" })}`,
+    title: weekTitle(first, last),
     todayIndex: Math.max(0, data.days.findIndex((day) => day.date === data.today)),
     days: data.days.map(({ date, minutesPerPerson }) => ({
       date,
@@ -107,20 +117,27 @@ export function buildWeek(data: WeekData): Week {
       })),
     })),
     issues: data.orders.flatMap((order) => orderIssue(order, data)),
+    // Con dependencias en círculo el motor no reparte nada y avisa sin actividad.
+    blocked: data.warnings.some((warning) => warning.code === "dependency_cycle"),
   };
 }
 
 function orderIssue(order: WeekData["orders"][number], data: WeekData): Issue[] {
   const activities = data.activities.filter((activity) => activity.order === order.code);
   const ids = new Set(activities.map((activity) => activity.id));
-  const due = `Se entrega el ${longDay(order.due)}`;
-  const issue = (text: string) => [{ order: order.code, product: order.product, text }];
+  const dates = data.assignments.filter(({ activity }) => ids.has(activity)).map(({ date }) => date).sort();
+  const end = dates.at(-1);
+  const shown = dates.find((date) => date > order.due) ?? end ?? data.today;
+  const dayIndex = Math.max(0, data.days.findIndex(({ date }) => date === shown));
+  const due = `Se entrega el ${fullDay(order.due)}`;
+  const issue = (text: string) => [{ order: order.code, product: order.product, text, dayIndex }];
 
   const pending = data.warnings.filter(
     (warning) => warning.activity !== null && ids.has(warning.activity)
       && (warning.code === "insufficient_capacity" || warning.code === "dependency_incomplete"),
   );
-  if (pending.length) {
+  // Si la entrega es posterior a la semana, lo pendiente todavía puede llegar a tiempo.
+  if (pending.length && order.due <= data.days[data.days.length - 1].date) {
     const names = pending.map(({ activity, minutes }) => {
       const name = activities.find(({ id }) => id === activity)!.name;
       return minutes ? `${name} (${duration(minutes)})` : name;
@@ -128,6 +145,5 @@ function orderIssue(order: WeekData["orders"][number], data: WeekData): Issue[] 
     return issue(`${due} y no termina esta semana. Queda sin programar: ${names.join(", ")}.`);
   }
 
-  const end = data.assignments.filter(({ activity }) => ids.has(activity)).map(({ date }) => date).sort().at(-1);
-  return end && end > order.due ? issue(`${due} y termina el ${longDay(end)}.`) : [];
+  return end && end > order.due ? issue(`${due} y termina el ${fullDay(end)}.`) : [];
 }

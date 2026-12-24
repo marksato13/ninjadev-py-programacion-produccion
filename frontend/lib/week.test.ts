@@ -56,7 +56,7 @@ test("test_rn05 lo urgente va primero en la celda", () => {
 test("test_rn07 avisa del pedido que termina después de su entrega", () => {
   const week = buildWeek(small);
   assert.deepEqual(week.issues.map((issue) => issue.order), ["OPP-1"]);
-  assert.equal(week.issues[0].text, "Se entrega el lunes 4 y termina el martes 5.");
+  assert.equal(week.issues[0].text, "Se entrega el lunes 4 de enero y termina el martes 5 de enero.");
   assert.equal(week.rows[0].cells[0].tasks[0].late, false);
 });
 
@@ -64,6 +64,30 @@ test("test_rn07 avisa de lo que no cabe en la semana", () => {
   const warnings = [{ code: "insufficient_capacity", activity: "OPP-2-1", minutes: 75 }];
   const issue = buildWeek({ ...small, warnings }).issues.find(({ order }) => order === "OPP-2")!;
   assert.match(issue.text, /no termina esta semana.*Acabado \(1 h 15 min\)/);
+});
+
+test("test_rn07 no da por tarde lo que se entrega después de esta semana", () => {
+  const orders = small.orders.map((order) => ({ ...order, due: "2027-01-20" }));
+  const warnings = [{ code: "insufficient_capacity", activity: "OPP-2-1", minutes: 75 }];
+  assert.deepEqual(buildWeek({ ...small, orders, warnings }).issues, []);
+});
+
+test("test_rn07 el aviso lleva al día en que el pedido llega tarde", () => {
+  assert.equal(buildWeek(small).issues[0].dayIndex, 1);
+});
+
+test("test_rf04 una dependencia circular no pasa por una semana libre", () => {
+  const warnings = [{ code: "dependency_cycle", activity: null, minutes: null }];
+  assert.equal(buildWeek({ ...small, assignments: [], warnings }).blocked, true);
+  assert.equal(buildWeek(small).blocked, false);
+});
+
+test("el título nombra los dos meses, y los dos años, si la semana los cruza", () => {
+  const title = (...dates: string[]) =>
+    buildWeek({ ...small, assignments: [], days: dates.map((date) => ({ date, minutesPerPerson: 1 })) }).title;
+  assert.equal(title("2027-01-04", "2027-01-09"), "Semana del 4 al 9 de enero de 2027");
+  assert.equal(title("2027-02-22", "2027-03-01"), "Semana del 22 de febrero al 1 de marzo de 2027");
+  assert.equal(title("2026-12-28", "2027-01-02"), "Semana del 28 de diciembre de 2026 al 2 de enero de 2027");
 });
 
 test("test_rf01 los datos de ejemplo no superan la capacidad de ningún día", () => {
