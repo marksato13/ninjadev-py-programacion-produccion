@@ -2,7 +2,7 @@
 
 Actualizado el 24 de diciembre de 2026.
 
-**Estado:** hay motor de cálculo con pruebas y una primera pantalla con datos inventados. Faltan la base de datos, la API y las demás pantallas, y validar los requisitos.
+**Estado:** hay motor de cálculo con pruebas y un sistema web navegable con acceso, menú y siete pantallas. Los datos son inventados y los cambios se guardan solo en el navegador. Faltan la base de datos, la API y validar los requisitos.
 
 ## Ahora
 
@@ -17,7 +17,7 @@ Bloqueado hasta aprobar los requisitos:
 - [#5](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/5) · Modelo de datos y migraciones.
 - [#71](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/71) a [#75](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/75) · API sobre el motor.
 - [#61](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/61) a [#63](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/63) · Resto del motor.
-- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Pantallas.
+- [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Conectar las pantallas a la API. Ya funcionan con datos inventados, en `frontend/`.
 - [#58](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/58) · Prueba de aceptación.
 
 ## Decisiones pendientes

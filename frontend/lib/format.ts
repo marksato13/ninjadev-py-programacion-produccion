@@ -1,0 +1,21 @@
+const number = (digits: number) =>
+  new Intl.NumberFormat("es-ES", { minimumFractionDigits: 0, maximumFractionDigits: digits, useGrouping: "always" });
+const one = number(1);
+const ratio = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+export const hours = (minutes: number) => `${one.format(minutes / 60)}\u00a0h`;
+export const percent = (value: number) => `${Math.round(value * 100)}\u00a0%`;
+export const index = (value: number) => ratio.format(value);
+export const plural = (n: number, singular: string, many = `${singular}s`) => `${n} ${n === 1 ? singular : many}`;
+
+/**
+ * Minutos reales como los escribe la planta: 45, 12,5, 12.5 o 1:30 (RF-19).
+ * Devuelve null si no se entiende; quien llama conserva el valor anterior.
+ */
+export function parseMinutes(text: string): number | null {
+  const value = text.trim();
+  const clock = /^(\d{1,3}):([0-5]\d)$/.exec(value);
+  if (clock) return Number(clock[1]) * 60 + Number(clock[2]);
+  if (!/^\d{1,5}([.,]\d{1,2})?$/.test(value)) return null;
+  return Number(value.replace(",", "."));
+}
