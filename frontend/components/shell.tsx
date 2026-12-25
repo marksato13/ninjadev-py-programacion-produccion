@@ -14,6 +14,7 @@ import { areaOf } from "@/lib/reference";
 import { isSupervisor } from "@/lib/roles";
 import { ROLE_NAMES, type User } from "@/lib/session";
 
+import { Assistant, setAssistantOn, useAssistantOn } from "./assistant";
 import { Icon, type IconName } from "./icon";
 import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
@@ -183,6 +184,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const [resetting, setResetting] = useState(false);
   const shown = useShown();
   const trouble = useTrouble();
+  const assistant = useAssistantOn();
   useLivePlan();
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -217,6 +219,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
           <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
             <p><b>{user.name}</b><br />{ROLE_NAMES[user.role]}</p>
             {shown ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
+            {shown ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setAssistantOn(!assistant); }}>{assistant ? "Desactivar el asistente" : "Activar el asistente"}</button> : null}
             {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
           </div>
@@ -247,6 +250,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
       {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
       {shown && order ? <OrderEditor key={order} id={order} onClose={() => editOrder(null)} /> : null}
       {shown && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
+      {shown && assistant ? <Assistant /> : null}
       <Toast />
     </Shell>
   );
