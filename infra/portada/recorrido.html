@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>Recorrido de un pedido · Programación de producción</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f4f0;color:#192d2a;font:1rem/1.55 system-ui,sans-serif}main{max-width:58rem;margin:auto;padding:clamp(1rem,5vw,4rem)}header{border-bottom:2px solid #36584d;padding-bottom:1rem}h1{font:600 clamp(2rem,6vw,4rem)/1.06 Georgia,serif;margin:.6rem 0}nav{display:flex;flex-wrap:wrap;gap:.4rem;margin:1.5rem 0}button,input{font:inherit}button{cursor:pointer;border:1px solid #abc0b7;background:#fff;color:inherit;padding:.55rem .85rem;border-radius:.35rem}button[aria-current],#next{background:#184c3d;color:white}article{background:white;border:1px solid #d6dfd8;border-radius:.6rem;padding:clamp(1rem,4vw,2.5rem)}h2{margin:0}label{display:grid;gap:.25rem;margin:1rem 0}input{max-width:100%;padding:.55rem;border:1px solid #80998e;border-radius:.3rem}dl{display:grid;grid-template-columns:minmax(6rem,1fr) 2fr;gap:.4rem}dd{margin:0;font-weight:600;overflow-wrap:anywhere}footer{display:flex;align-items:center;justify-content:space-between;margin-top:1.5rem}button:focus-visible,input:focus-visible{outline:3px solid #ad5b15;outline-offset:2px}
+</style><main><header><h1>Del pedido a la entrega</h1><p>Recorrido de demostración con un lote ficticio. Puedes cambiar los valores durante la visita. Al recargar, el ejemplo vuelve al inicio.</p></header><nav aria-label="Etapas"></nav><article><h2 tabindex="-1"></h2><p id="description"></p><div id="fields"></div><dl id="summary"></dl><footer><span id="step"></span><button id="next"></button></footer></article></main>
+<script>
+const stages=[
+ ['Registro','Registra un pedido de muestra para el taller.','Referencia del pedido','order'],
+ ['Programa semanal','Consulta la semana elegida y la cantidad prevista.','Semana prevista','week'],
+ ['Reprogramación','Prueba otra fecha para el lote.','Fecha propuesta','date'],
+ ['Asignación','Elige el equipo que se encargará del lote.','Equipo asignado','team'],
+ ['Hoja del día','Revisa la actividad que recibirá el equipo.','Actividad del día','activity'],
+ ['Avance','Anota cuántas unidades del lote se completaron.','Unidades completadas','done']
+];
+const sample={order:'DEMO-001',week:'2026-W50',date:'2026-12-10',team:'Equipo A',activity:'Preparar el lote de muestra',done:0};
+let current=0;const nav=document.querySelector('nav'),heading=document.querySelector('h2');
+function render(focus){
+ const [name,description,label,key]=stages[current]; heading.textContent=name;
+ document.querySelector('#description').textContent=description;
+ [...nav.children].forEach((b,i)=>{if(i===current)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ const wrapper=document.createElement('label'),input=document.createElement('input');
+ wrapper.textContent=label;input.type=({week:'week',date:'date',done:'number'})[key]||'text';input.maxLength=80;
+ if(key==='done'){input.min='0';input.max='20';input.step='1'}
+ input.value=sample[key];wrapper.append(input);document.querySelector('#fields').replaceChildren(wrapper);
+ function summarize(){
+ const list=document.querySelector('#summary');list.replaceChildren();
+ const rows=[['Pedido',sample.order],['Lote','20 unidades de muestra']];
+ if(current>=1)rows.push(['Semana',sample.week]);if(current>=2)rows.push(['Fecha propuesta',sample.date]);if(current>=3)rows.push(['Equipo',sample.team]);if(current>=4)rows.push(['Actividad',sample.activity]);if(current===5)rows.push(['Completado',sample.done+' de 20']);
+ for(const [k,v] of rows){const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;list.append(dt,dd)}
+ }
+ input.oninput=()=>{if(!input.validity.valid)return;sample[key]=input.value;summarize()};summarize();
+ document.querySelector('#step').textContent='Etapa '+(current+1)+' de 6';
+ document.querySelector('#next').textContent=current===5?'Volver al registro':'Continuar';
+ if(focus)heading.focus();
+}
+function go(i){current=i;render(true)}
+stages.forEach(([name],i)=>{const b=document.createElement('button');b.textContent=name;b.onclick=()=>go(i);nav.append(b)});
+document.querySelector('#next').onclick=()=>{const input=document.querySelector('#fields input');if(input.reportValidity())go((current+1)%6)};
+render(false);
+</script></html>

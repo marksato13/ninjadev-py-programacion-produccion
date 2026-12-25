@@ -53,9 +53,9 @@ ACTUAL=$(git rev-parse HEAD)
 NUEVO=$(git rev-parse "origin/$RAMA")
 
 if [ "$ACTUAL" = "$NUEVO" ]; then
-    # Aunque no haya novedad: el marcador falta la primera vez, y tambien
-    # la vez que este guion llega por su propio despliegue.
-    [ -f "$DESTINO/infra/portada/version.json" ] || anotar_version "$ACTUAL"
+    # Aunque no haya novedad: el marcador falta la primera vez, y queda viejo
+    # si alguien avanzo la maquina a mano.
+    grep -qs "\"${ACTUAL:0:7}\"" "$DESTINO/infra/portada/version.json" || anotar_version "$ACTUAL"
     exit 0
 fi
 
@@ -64,19 +64,28 @@ git --no-pager log --oneline "$ACTUAL..$NUEVO" | sed 's/^/    /'
 
 # --------------------------------------------------- red de seguridad
 
-# No basta con que Caddy responda: sirve la portada estatica aunque el
-# backend este muerto. Se mira el estado de salud del contenedor del
-# backend, que ejecuta su propia comprobacion, y ademas se pide /api/health
-# a traves de Caddy para probar el camino completo.
+# No basta con que Caddy responda. Se mira la salud de la API y de la web,
+# si esta version la trae, y ademas se pide /api/health a traves de Caddy
+# para probar el camino completo.
 salud() {
-    [ "$(docker inspect -f '{{.State.Health.Status}}' produccion-backend 2>/dev/null)" = "healthy" ] || return 1
+    local servicio
+    for servicio in $($COMPOSE config --services | grep -xE 'backend|frontend'); do
+        [ "$(docker inspect -f '{{.State.Health.Status}}' "produccion-$servicio" 2>/dev/null)" = "healthy" ] || return 1
+    done
     curl -fsS -o /dev/null --max-time 5 http://localhost/api/health 2>/dev/null
+}
+
+# El Caddyfile se monta como archivo suelto: al cambiarlo Git, el contenedor
+# sigue viendo el anterior hasta que se recrea.
+levantar() {
+    $COMPOSE up -d --build || return 1
+    git diff --quiet "$ACTUAL" "$NUEVO" -- infra/Caddyfile || $COMPOSE up -d --no-deps --force-recreate caddy
 }
 
 volver_atras() {
     registro "REVIRTIENDO a ${ACTUAL:0:7}"
     git reset --hard --quiet "$ACTUAL"
-    $COMPOSE up -d --build 2>&1 | sed 's/^/    /'
+    levantar 2>&1 | sed 's/^/    /'
     for _ in $(seq 1 24); do
         salud && { registro "revertido y de vuelta en linea"; return 0; }
         sleep 5
@@ -95,7 +104,7 @@ git merge --ff-only --quiet "origin/$RAMA" || {
     exit 1
 }
 
-if ! $COMPOSE up -d --build 2>&1 | sed 's/^/    /'; then
+if ! levantar 2>&1 | sed 's/^/    /'; then
     registro "la construccion fallo"
     volver_atras
     exit 1

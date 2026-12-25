@@ -2,13 +2,15 @@
 
 Sistema para programar la producción semanal, repartir el trabajo del día siguiente y seguir el avance.
 
-**Estado:** levantamiento, borrador 1, sin validar. El código es solo el arranque técnico.
+**Estado:** sistema funcional con base de datos, API y siete pantallas, sobre datos inventados. La persona cliente todavía no ha aprobado los requisitos.
 
 | Para | Lee |
 |---|---|
 | Qué se va a construir | [Requisitos](docs/01-requisitos.md) |
 | Qué falta preguntar | [Preguntas abiertas](docs/02-preguntas.md) |
+| Cómo funciona por dentro | [Análisis y diseño](docs/04-analisis-y-diseno.md) y [modelo de datos](docs/05-modelo-de-datos.md) |
 | Con qué y por qué | [ADR 0001: stack](docs/adr/0001-stack.md) |
+| En qué va y qué sigue | [Plan del proyecto](PLAN.md) |
 | En qué orden | [Plan por bloques](docs/03-plan.md) |
 | Cómo se verán las pantallas | [Wireframes](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/README.md) · repositorio privado ([por qué](docs/prototipos.md)) |
 | Cómo trabajamos | [Ramas, issues y CI](CONTRIBUTING.md) |
@@ -25,13 +27,15 @@ Requiere Docker. Copia `.env.example` a `.env` y pon una contraseña propia.
 docker compose up --build
 ```
 
-La API responde en `http://127.0.0.1:8030/health`.
-
-Pruebas, con las dependencias de `backend/requirements-dev.txt` instaladas:
+En otra terminal, la primera vez, llena la base con el ejemplo inventado:
 
 ```bash
-cd backend && python -m pytest -q
+docker compose exec backend python -m app.cli ejemplo
 ```
+
+Abre `http://localhost:3030` y entra con `supervision` o `planificacion`, contraseña `demo`. Los puertos se cambian con `WEB_PORT` y `API_PORT`.
+
+Para programar y probar cada parte: [servidor](backend/README.md) y [pantallas](frontend/README.md).
 
 ## Datos que no entran en este repositorio
 

@@ -9,10 +9,6 @@
   },
   "omitted": [
     {
-      "path": "frontend/",
-      "reason": "La crea la incidencia 10; entonces se quita esta excepción."
-    },
-    {
       "path": "docs/prototipos/",
       "reason": "El material del cliente vive en el repositorio privado ninjasec-programacion-prototipos: lleva su logotipo y su nombre, y la autorizacion escrita (#56) sigue pendiente."
     }
