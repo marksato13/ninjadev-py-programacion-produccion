@@ -1,8 +1,8 @@
 # Estructura de `main`
 
-Generado por el CI en el commit `5c2ac5b`. No se edita a mano: cambia solo con cada push.
+Generado por el CI en el commit `f803104`. No se edita a mano: cambia solo con cada push.
 
-199 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
+202 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
 
 ```text
 .github/ (5)
@@ -22,14 +22,14 @@ docs/ (13)
   acuerdos/ (2)
   adr/ (2)
   reuniones/ (1)
-frontend/ (72)
+frontend/ (75)
   app/ (19)
     (sistema)/ (11)
     acceso/ (3)
-  components/ (17)
+  components/ (18)
     screens/ (8)
-  e2e/ (6)
-  lib/ (18)
+  e2e/ (7)
+  lib/ (19)
 infra/ (13)
   portada/ (2)
 plantillas-repo/ (4)
