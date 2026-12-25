@@ -1,6 +1,5 @@
-import { readFile } from "node:fs/promises";
-
 import { enter, expect, test, toast, undo } from "./base";
+import { excelRows } from "./excel";
 
 test("rn07: corregir un pedido desde su ficha queda guardado y se puede deshacer", async ({ page }) => {
   await enter(page, "/programa?pedido=PV-0409");
@@ -152,10 +151,10 @@ test("rnf03: el registro se filtra, recibe lo de otra persona y carga lo antiguo
 
 test("rf20: la semana se descarga con lo planificado y lo real", async ({ page }) => {
   await enter(page, "/programa");
-  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar para Excel" }).click()]);
-  expect(file.suggestedFilename()).toBe("programa-2026-11-30.csv");
-  const lines = (await readFile((await file.path())!, "utf8")).split("\r\n");
-  expect(lines[0]).toContain('"Minutos previstos";"Avance %";"Minutos reales"');
-  expect(lines).toHaveLength(1 + (await page.locator(".page-head p").innerText()).match(/^(\d+)/)!.map(Number)[0]);
-  expect(lines.find((l) => l.includes("OPP-0208") && l.includes("Corte y soldadura de base"))).toContain('"75"');
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar Excel" }).click()]);
+  expect(file.suggestedFilename()).toBe("programa-2026-11-30.xlsx");
+  const rows = excelRows((await file.path())!);
+  expect(rows[3].slice(9, 12)).toEqual(["Minutos previstos", "Avance", "Minutos reales"]);
+  expect(rows).toHaveLength(4 + (await page.locator(".page-head p").innerText()).match(/^(\d+)/)!.map(Number)[0]);
+  expect(rows.find((r) => r[3] === "OPP-0208" && r[5] === "Corte y soldadura de base")![10]).toBe("0.75");
 });

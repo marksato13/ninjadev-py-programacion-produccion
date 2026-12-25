@@ -1,16 +1,16 @@
 # Guía de validación con la persona cliente
 
-> Las pantallas enlazadas viven en el repositorio **privado**
-> `ninjasec-programacion-prototipos`: llevan el logotipo del cliente y este
-> repositorio es público. Ver [por qué](../prototipos.md).
+> Se recorre el sistema del servidor de pruebas, con sesión de supervisión y datos inventados.
+> Los prototipos siguen en su repositorio privado ([por qué](../prototipos.md)).
+> Al terminar, supervisión puede dejar todo como estaba desde su nombre, con «Restaurar los datos de ejemplo».
 
-Abre cada pantalla y pide a la persona cliente que explique un caso reciente antes de mostrar la solución propuesta. Las cantidades del prototipo son ilustrativas. Anota la respuesta junto a la pregunta y deja pendiente cualquier decisión que requiera consultar a otra persona.
+Abre cada pantalla y pide a la persona cliente que explique un caso reciente antes de mostrar la solución propuesta. Las cantidades son inventadas. Anota la respuesta junto a la pregunta y deja pendiente cualquier decisión que requiera consultar a otra persona.
 
-Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02-preguntas.md). Los números junto al lugar que mirar remiten a ese cuestionario. Algunas preguntas se retoman en dos pasos porque decidir qué programar y registrar qué ocurrió son decisiones distintas.
+Las preguntas reúnen las pantallas y el [cuestionario de requisitos](../02-preguntas.md). Los números junto al lugar que mirar remiten a ese cuestionario. Algunas preguntas se retoman en dos pasos porque decidir qué programar y registrar qué ocurrió son decisiones distintas.
 
 ## 1. Registro del pedido
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/01-registro-pedido.html)
+Menú: **Registro de pedido**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -19,10 +19,11 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 | Código de cada línea · 7 | ¿Quién genera la orden de producción: Planificación a mano o el ERP? ¿Qué código recibe un trabajo interno sin venta? | Determina el origen del identificador y cómo registrar trabajos internos. |
 | Importación · 8 | ¿El ERP exporta pedidos u órdenes en Excel o CSV? | Permite decidir qué columnas reutilizar y si conviene ofrecer una importación. |
 | Catálogo y segunda carga | Si volvemos a pegar una orden ya iniciada, ¿qué datos se pueden reemplazar y cuáles deben conservarse? | Define el tratamiento de duplicados y la protección del avance real. |
+| Corregir un pedido · 24 | Si cambia la cantidad de un pedido ya empezado, ¿qué se hace con lo ya trabajado? ¿Se recalcula lo que falta o se registra un pedido nuevo? | Permite corregir cantidad y desglose, que hoy no se pueden cambiar. |
 
 ## 2. Programa semanal
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/02-programa-semana.html)
+Menú: **Programa de la semana**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -36,7 +37,7 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 
 ## 3. Reprogramación
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/03-reprogramar.html)
+Menú: **Reprogramar**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -47,7 +48,7 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 
 ## 4. Asignación de personas
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/04-asignacion-personas.html)
+Menú: **Asignación de personas**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -60,7 +61,7 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 
 ## 5. Hoja del día
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/05-hoja-dia.html)
+Menú: **Hoja del día**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -72,7 +73,7 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 
 ## 6. Tablero de avance
 
-[Abrir la pantalla](https://github.com/marksato13/ninjasec-programacion-prototipos/blob/main/docs/prototipos/alta-fidelidad/06-tablero-avance.html)
+Menú: **Tablero de avance**.
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
@@ -83,7 +84,17 @@ Las preguntas reúnen las seis pantallas y el [cuestionario de requisitos](../02
 | Actividad imprevista · 20 | Si alguien registra horas en una actividad ausente del desglose, ¿corrigen el desglose o registran una actividad nueva? | Define cómo reconocer el trabajo real y mantener su relación con el plan. |
 | Usuario que registra · 23 | ¿Solo Supervisión carga el avance o también lo hacen los líderes de área? | Define los permisos y el origen de cada actualización. |
 
-## 7. Cierre de la reunión
+## 7. Ajustes y registro
+
+Menú: **Ajustes y registro**.
+
+| Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
+|---|---|---|
+| Feriados · 5 | ¿Qué feriados se trabajan? ¿Quién los decide y con cuánta anticipación? | Define el calendario y quién puede cambiarlo. |
+| Catálogo | ¿La empresa ya tiene un código para cada actividad? ¿Quién lo mantiene? | Decide si el código sale de una lista existente o se crea aquí. |
+| Cuentas · 23 | ¿Quiénes entrarán y con qué cargo? | Fija las cuentas y los permisos de la primera prueba. |
+
+## 8. Cierre de la reunión
 
 | Qué parte mirar | Qué preguntarle a la persona cliente | Qué requisito aclara su respuesta |
 |---|---|---|
