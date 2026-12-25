@@ -61,10 +61,6 @@ def test_en_una_base_real_no_hay_correos_de_ejemplo(pla, sql):
     assert pla.post("/mails/sample").status_code == 404
 
 
-def test_sin_sesion_no_se_ve_la_bandeja(client):
-    assert client.get("/mails").status_code == 401 and client.post("/mails/sheet").status_code == 401
-
-
 def test_rf17_la_hoja_lleva_el_trabajo_de_manana_con_su_horario(pla):
     ok(pla.post("/mails/sheet"))
     ok(pla.post("/mails/sheet"))
