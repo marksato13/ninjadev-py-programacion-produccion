@@ -5,6 +5,8 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 
+from app.modules.correo.service import MAX_DAYS, MIN_DAYS
+
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
@@ -102,6 +104,14 @@ class OrderIn(BreakdownIn):
     planned: date | None = None
     mail: Annotated[int, Field(ge=1, lt=2**31)] | None = None
     """Correo del que salió el borrador, si vino de uno."""
+
+
+class SenderIn(Input):
+    address: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+
+
+class KeepIn(Input):
+    days: Annotated[int, Field(ge=MIN_DAYS, le=MAX_DAYS)]
 
 
 class MailIn(Input):

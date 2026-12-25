@@ -72,7 +72,7 @@ def _plain(value: Any) -> str:
     return re.sub(r"[^a-z0-9]", "", text)
 
 
-def _text(value: Any) -> str:
+def clean(value: Any) -> str:
     if value is None:
         return ""
     if isinstance(value, float) and value.is_integer():
@@ -88,7 +88,7 @@ def _date(value: Any) -> date | None:
         return value
     for pattern in ("%Y-%m-%d", "%d/%m/%Y"):
         try:
-            return datetime.strptime(_text(value), pattern).date()
+            return datetime.strptime(clean(value), pattern).date()
         except ValueError:
             continue
     return None
@@ -149,7 +149,7 @@ def read(raw: bytes) -> Mail:
     message = message_from_bytes(raw, _class=EmailMessage, policy=policy.default)
     tables, problems = [], []
     for part in message.iter_attachments():
-        name = _text(part.get_filename() or "")
+        name = clean(part.get_filename() or "")
         if not name.lower().endswith(".xlsx"):
             if name:
                 problems.append(f"No se leyó «{name}»: solo se leen archivos .xlsx.")
@@ -160,7 +160,7 @@ def read(raw: bytes) -> Mail:
             problems.append(f"No se pudo abrir «{name}».")
     return Mail(
         message_id=hashlib.sha256(str(message["message-id"] or "").strip().encode() or raw).hexdigest(),
-        sender=_text(message["from"]), subject=_text(message["subject"]), body=_body(message), tables=tables, problems=problems,
+        sender=clean(message["from"]), subject=clean(message["subject"]), body=_body(message), tables=tables, problems=problems,
     )
 
 
@@ -172,7 +172,7 @@ def _head(pairs: Iterable[tuple[Any, Any]]) -> dict[str, Any]:
     for label, value in pairs:
         key = FIELDS.get(_plain(label))
         if key and key not in found:
-            found[key] = _date(value) if key in ("commercial", "planned") else _text(value)[:200 if key in ("quote", "customer") else 40]
+            found[key] = _date(value) if key in ("commercial", "planned") else clean(value)[:200 if key in ("quote", "customer") else 40]
     return {k: v for k, v in found.items() if v}
 
 
@@ -186,7 +186,7 @@ def from_table(rows: Sequence[Row]) -> Draft | None:
         return None
     body = []
     for row in rows[at + 1:]:
-        cells = [_text(row[where[name]]) if where[name] < len(row) else "" for name in COLUMNS]
+        cells = [clean(row[where[name]]) if where[name] < len(row) else "" for name in COLUMNS]
         if not any(cells):
             break
         body.append(cells)
@@ -210,7 +210,7 @@ def _pairs(body: str) -> list[tuple[str, str]]:
 def simulated(text: str) -> Draft | None:
     """Hace de IA en las pruebas: entiende «30 señales…» en líneas sueltas. No usa la red ni cuesta nada."""
     lines = [
-        DraftLine(product=_text(m[2]), quantity=m[1])
+        DraftLine(product=clean(m[2]), quantity=m[1])
         for m in re.finditer(r"^[-*•\s]*([1-9]\d{0,5})\s+([^\W\d].{2,})$", text, re.MULTILINE)
     ][:MAX_LINES]
     return Draft(**_head(_pairs(text)), lines=lines) if lines else None

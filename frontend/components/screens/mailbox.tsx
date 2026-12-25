@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import type { ApiMail, ApiMails, ApiPrepared } from "@/lib/api";
+import type { ApiMail, ApiMailbox, ApiMails, ApiPrepared } from "@/lib/api";
 import { hhmm } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 
@@ -94,6 +94,18 @@ function Prepared({ kind, title, when: note, mails, busy, run }: { kind: ApiPrep
   );
 }
 
+/** Si entran correos de verdad, y si algo lo impide. */
+function Connection() {
+  const { data, error } = useRemote<ApiMailbox>("/mailbox");
+  const last = data?.read ? `Última lectura: ${when.format(new Date(data.read))}.` : "Todavía no se ha leído.";
+  if (error) return <Notice tone="bad" live title={error}><p>No se sabe si el buzón está conectado.</p></Notice>;
+  if (!data) return null;
+  if (data.state === "conectado") return <Notice tone="idle" title="Buzón conectado, solo para leer"><p>{last} El sistema no envía, mueve ni borra nada en Outlook.</p></Notice>;
+  if (data.state === "falla") return <Notice tone="bad" live title="No se pudo leer el buzón"><p>{data.problem} {last}</p></Notice>;
+  if (data.state === "incompleto") return <Notice tone="warn" title="El buzón espera tus ajustes"><p>No se lee nada hasta elegir los remitentes y el plazo de borrado. <Link href="/ajustes?vista=correo">Completar los ajustes del correo</Link></p></Notice>;
+  return <Notice tone="idle" title="Modo de prueba"><p>No hay un buzón conectado: no entra ni sale ningún correo real.</p></Notice>;
+}
+
 export function Mailbox() {
   const { data, error } = useRemote<ApiMails>("/mails");
   const { demo } = useShown()!;
@@ -107,7 +119,7 @@ export function Mailbox() {
       <PageHead icon="mail" title="Correo" actions={demo ? (
         <button type="button" className="btn" disabled={busy} onClick={() => run(() => commit({ path: "/mails/sample", message: "Llegaron los correos de ejemplo.", undoable: false }))}>Traer correos de ejemplo</button>
       ) : null}>Los pedidos que llegan por correo y lo que el sistema prepara para enviar</PageHead>
-      <Notice tone="idle" title="Modo de prueba"><p>No hay un buzón conectado: no entra ni sale ningún correo real.</p></Notice>
+      <Connection />
       {error ? <Notice tone="bad" live title={error}><p>La bandeja no se pudo cargar.</p></Notice> : null}
       {!data ? (error ? null : <div className="ghost" role="status"><span className="sr">Cargando el correo</span></div>) : (
         <div className="split-2">

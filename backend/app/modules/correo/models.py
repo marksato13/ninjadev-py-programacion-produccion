@@ -39,3 +39,23 @@ class OutboundMail(Base):
     prepared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     subject: Mapped[str]
     body: Mapped[str]
+
+
+class MailSender(Base):
+    """De quién se aceptan correos: una dirección (`ana@empresa.pe`) o un dominio entero (`@empresa.pe`)."""
+
+    __tablename__ = "mail_senders"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    address: Mapped[str] = mapped_column(unique=True)
+
+
+class MailboxCheck(Base):
+    """Cómo fue la última consulta al buzón. Una sola fila, y ninguna si no hay buzón conectado."""
+
+    __tablename__ = "mailbox_checks"
+    __table_args__ = (CheckConstraint("id = 1", name="single"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    checked_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    read_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    """La última vez que se pudo leer."""
+    problem: Mapped[str]

@@ -42,6 +42,11 @@ services:
     command: ["python", "-m", "app.tareas"]
     environment:
       DATABASE_URL: postgresql://produccion:${POSTGRES_PASSWORD}@postgres:5432/produccion
+      # Buzon de Outlook, solo lectura. Vacias = apagado. Los pasos estan en docs/05-correo.md.
+      OUTLOOK_TENANT: ${OUTLOOK_TENANT:-}
+      OUTLOOK_CLIENT_ID: ${OUTLOOK_CLIENT_ID:-}
+      OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
+      OUTLOOK_MAILBOX: ${OUTLOOK_MAILBOX:-}
     # La API aplica las migraciones al arrancar: se espera a que este lista.
     depends_on:
       backend:

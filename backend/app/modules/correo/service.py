@@ -1,8 +1,9 @@
+import re
 from dataclasses import dataclass
-from datetime import date, datetime
+from datetime import date, datetime, timedelta
 from typing import Literal
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.orm import Session
 
 from app.errors import RuleError, not_found
@@ -11,8 +12,8 @@ from app.modules.nucleo import service as nucleo
 from app.modules.nucleo.service import Change
 from app.modules.pedidos import service as pedidos
 
-from . import lector
-from .models import InboundMail, OutboundMail
+from . import lector, outlook
+from .models import InboundMail, MailboxCheck, MailSender, OutboundMail
 
 SHOWN = 100
 
@@ -23,9 +24,8 @@ class Received:
     status: str
 
 
-def receive(db: Session, raw: bytes, now: datetime, interpret: lector.Interpreter | None = None) -> InboundMail | None:
+def receive(db: Session, mail: lector.Mail, now: datetime, interpret: lector.Interpreter | None = None) -> InboundMail | None:
     """Guarda el correo con su borrador. El mismo mensaje dos veces cuenta una."""
-    mail = lector.read(raw)
     if db.scalar(select(InboundMail.id).where(InboundMail.message_id == mail.message_id)):
         return None
     draft, how = lector.propose(mail, interpret)
@@ -73,6 +73,104 @@ def link(db: Session, mail_id: int, number: str) -> None:
     """Anota qué pedido salió del correo. Se llama antes de registrarlo, en la misma transacción."""
     mail = _pending(db, mail_id)
     mail.order_number, mail.discarded = number, False
+
+
+# ---------- El buzón de Outlook ----------
+
+WINDOW = 7
+"""Días hacia atrás que se miran en el buzón, por si el servidor estuvo parado."""
+MIN_DAYS, MAX_DAYS = WINDOW, 365
+"""Con un plazo menor que `WINDOW`, un correo ya borrado volvería a entrar."""
+ADDRESS = re.compile(r"([a-z0-9._%+'-]+)?@([a-z0-9]([a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,}")
+PUBLIC = {"@gmail.com", "@googlemail.com", "@hotmail.com", "@hotmail.es", "@outlook.com", "@outlook.es", "@live.com", "@msn.com", "@yahoo.com", "@yahoo.es", "@icloud.com"}
+
+
+def senders(db: Session) -> list[MailSender]:
+    return list(db.scalars(select(MailSender).order_by(MailSender.address)))
+
+
+def add_sender(db: Session, user: Account, address: str) -> Change:
+    address = address.lower()
+    if not ADDRESS.fullmatch(address):
+        raise RuleError(422, "Escribe una dirección completa, o @ y el dominio de la empresa.")
+    if address in PUBLIC:
+        raise RuleError(422, f"En {address} puede abrir una cuenta cualquiera. Escribe la dirección completa.")
+    if db.scalar(select(MailSender.id).where(MailSender.address == address)):
+        raise RuleError(409, f"{address} ya está en la lista.")
+    change = nucleo.record(db, user, "correo", f"Se aceptan correos de {address}.")
+    db.add(MailSender(address=address))
+    return change
+
+
+def remove_sender(db: Session, user: Account, sender_id: int) -> Change:
+    row = db.get(MailSender, sender_id)
+    if row is None:
+        raise not_found("ese remitente")
+    change = nucleo.record(db, user, "correo", f"Ya no se aceptan correos de {row.address}.")
+    db.delete(row)
+    return change
+
+
+def keep_days(db: Session) -> int:
+    """Días que se guarda un correo recibido. 0 es sin decidir (pregunta 25)."""
+    return nucleo.settings(db)["mail_days"]
+
+
+def set_keep_days(db: Session, user: Account, days: int) -> Change:
+    change = nucleo.record(db, user, "correo", f"Los correos recibidos se borran a los {days} días.")
+    nucleo.set_value(db, "mail_days", days)
+    return change
+
+
+def purge(db: Session, now: datetime) -> int:
+    """Borra los correos recibidos que pasaron su plazo. Los pedidos que salieron de ellos se quedan."""
+    days = keep_days(db)
+    if not days:
+        return 0
+    gone = len(db.scalars(delete(InboundMail).where(InboundMail.received_at < now - timedelta(days=days)).returning(InboundMail.id)).all())
+    if gone:
+        nucleo.record(db, None, "correo", "Se borró 1 correo por su plazo." if gone == 1 else f"Se borraron {gone} correos por su plazo.")
+    return gone
+
+
+def check(db: Session) -> MailboxCheck | None:
+    return db.get(MailboxCheck, 1)
+
+
+def forget_check(db: Session) -> None:
+    db.execute(delete(MailboxCheck))
+
+
+@dataclass(frozen=True)
+class Search:
+    since: datetime
+    senders: set[str]
+    known: set[str]
+
+
+def search(db: Session, now: datetime) -> Search | None:
+    """Qué buscar en el buzón. Nada mientras falten los remitentes o el plazo."""
+    accepted = {s.address for s in senders(db)}
+    if not accepted or not keep_days(db):
+        return None
+    return Search(now - timedelta(days=WINDOW), accepted, set(db.scalars(select(InboundMail.message_id))))
+
+
+def checked(db: Session, now: datetime, result: outlook.Arrived | None) -> int:
+    """Guarda lo que trajo la consulta y cómo fue; `None` si no se hizo. La lista pudo cambiar mientras se leía: se vuelve a mirar."""
+    mails, problem = (result.mails, result.problem) if result else ([], "")
+    accepted = {s.address for s in senders(db)}
+    new = [m for address, mail in mails if outlook.allowed(address, accepted) and (m := receive(db, mail, now))]
+    if new:
+        note(db, None, len(new))
+    row = check(db)
+    if row is None:
+        row = MailboxCheck(id=1, checked_at=now, problem=problem)
+        db.add(row)
+    row.checked_at, row.problem = now, problem
+    if result and not problem:
+        row.read_at = now
+    return len(new)
 
 
 # ---------- Lo que se prepara solo ----------
