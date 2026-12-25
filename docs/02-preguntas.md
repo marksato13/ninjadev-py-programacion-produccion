@@ -41,3 +41,4 @@ Borrador 2. Las once preguntas del borrador 1 se revisaron con los archivos de t
 21. ¿Basta con decir cuántas personas hacen cada actividad, o hay que decir quiénes? El programa del día por persona y la capacidad libre por persona necesitan los nombres. (RF-06, RF-17, RF-21)
 22. ¿El cumplimiento se mide con el porcentaje de avance que se anota o con las horas reales trabajadas? Entendemos que con el porcentaje de avance, y que las horas reales sirven solo para la eficiencia. (RF-16, RF-12, RF-13)
 23. ¿Quién anota el avance en el sistema: solo supervisión, al pasar el registro de horas, o también los líderes de cada área? (RF-08, RNF-04)
+24. Si cambia la cantidad o el desglose de un pedido ya empezado, ¿qué se hace con lo ya trabajado: se conserva y se recalcula lo que falta, o se registra un pedido nuevo? (RN-07)

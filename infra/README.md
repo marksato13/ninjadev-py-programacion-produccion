@@ -71,7 +71,7 @@ Copia cada día a las 02:30 UTC (21:30 en Lima) y guarda 30 días en `/opt/produ
 sudo /opt/produccion/infra/restaurar.sh /opt/produccion-respaldos/produccion-AAAAMMDD-HHMMSS.dump
 ```
 
-Las copias quedan en la misma máquina: sirven contra un error, no contra perder el servidor. Falta decidir a dónde se llevan.
+Las copias quedan en la misma máquina: sirven contra un error, no contra perder el servidor. El 2026-12-25 se trajo una a la computadora de Mark y se restauró bien. Con datos reales hay que decidir un sitio propio de la empresa.
 
 ## Si algo va mal
 
