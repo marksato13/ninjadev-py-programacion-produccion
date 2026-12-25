@@ -449,7 +449,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/mails/sheet": {
+    "/mails/prepare": {
         parameters: {
             query?: never;
             header?: never;
@@ -459,10 +459,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * Prepare Sheet
-         * @description Prepara ya la hoja del día siguiente, o la rehace si el programa cambió.
+         * Prepare Mail
+         * @description Prepara ya la hoja, el aviso o el resumen, o lo rehace con el programa actual. No envía nada.
          */
-        post: operations["prepare_sheet_mails_sheet_post"];
+        post: operations["prepare_mail_mails_prepare_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -969,6 +969,10 @@ export interface components {
             outbound: components["schemas"]["OutboundOut"][];
             /** Sheet At */
             sheet_at: number;
+            /** Risks At */
+            risks_at: number;
+            /** Week At */
+            week_at: number;
         };
         /** MinutesIn */
         MinutesIn: {
@@ -1064,6 +1068,11 @@ export interface components {
             /** Id */
             id: number;
             /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hoja" | "riesgos" | "semana";
+            /**
              * Day
              * Format: date
              */
@@ -1136,6 +1145,14 @@ export interface components {
             overtime: components["schemas"]["CellOut"][];
             /** Log */
             log: components["schemas"]["LogOut"][];
+        };
+        /** PrepareIn */
+        PrepareIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "hoja" | "riesgos" | "semana";
         };
         /**
          * ProgressIn
@@ -2294,14 +2311,18 @@ export interface operations {
             };
         };
     };
-    prepare_sheet_mails_sheet_post: {
+    prepare_mail_mails_prepare_post: {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PrepareIn"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -2310,6 +2331,15 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

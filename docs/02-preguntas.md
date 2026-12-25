@@ -42,4 +42,4 @@ Borrador 2. Las once preguntas del borrador 1 se revisaron con los archivos de t
 22. ¿El cumplimiento se mide con el porcentaje de avance que se anota o con las horas reales trabajadas? Entendemos que con el porcentaje de avance, y que las horas reales sirven solo para la eficiencia. (RF-16, RF-12, RF-13)
 23. ¿Quién anota el avance en el sistema: solo supervisión, al pasar el registro de horas, o también los líderes de cada área? (RF-08, RNF-04)
 24. Si cambia la cantidad o el desglose de un pedido ya empezado, ¿qué se hace con lo ya trabajado: se conserva y se recalcula lo que falta, o se registra un pedido nuevo? (RN-07)
-25. ¿Los pedidos llegan por correo, con qué archivo y a qué buzón? ¿Quién debe recibir la hoja del día y a qué hora? ¿La empresa acepta que una IA externa lea esos correos? (propuesta de correo, RNF-01)
+25. ¿Los pedidos llegan por correo, con qué archivo y a qué buzón? ¿Quién debe recibir la hoja del día, el aviso de O.P.P. en riesgo y el resumen de la semana, y a qué hora? ¿La empresa acepta que una IA externa lea esos correos? (propuesta de correo, RNF-01)

@@ -1,5 +1,6 @@
 from dataclasses import dataclass
 from datetime import date, datetime
+from typing import Literal
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -74,26 +75,47 @@ def link(db: Session, mail_id: int, number: str) -> None:
     mail.order_number, mail.discarded = number, False
 
 
-# ---------- Hoja del día ----------
+# ---------- Lo que se prepara solo ----------
+
+Kind = Literal["hoja", "riesgos", "semana"]
+TIMES: dict[Kind, str] = {"hoja": "sheet_mail_at", "riesgos": "risk_mail_at", "semana": "week_mail_at"}
+"""Ajuste con la hora de cada uno. Provisional: pregunta 25."""
+KEPT = 10
+"""Cuántos de cada clase se enseñan."""
 
 
-def sheets(db: Session) -> list[OutboundMail]:
-    return list(db.scalars(select(OutboundMail).order_by(OutboundMail.day.desc()).limit(SHOWN)))
+def outbox(db: Session) -> list[OutboundMail]:
+    return [
+        m for kind in TIMES
+        for m in db.scalars(select(OutboundMail).where(OutboundMail.kind == kind).order_by(OutboundMail.day.desc()).limit(KEPT))
+    ]
 
 
-def sheet_due(db: Session, now: datetime, day: date) -> bool:
-    """Toca preparar la hoja: ya pasó la hora, hoy se trabaja y todavía no está."""
+def target(db: Session, kind: Kind, today: date) -> date | None:
+    """De qué día es lo que se prepararía hoy."""
+    if kind == "hoja":
+        return nucleo.next_work_day(db, today)
+    return today if kind == "riesgos" else nucleo.monday(today)
+
+
+def due(db: Session, now: datetime, kind: Kind) -> date | None:
+    """El día que toca preparar: ya pasó su hora, hoy se trabaja y todavía no está. El resumen, el último día de trabajo de la semana."""
     at = nucleo.moment(now)
-    if at.clock < nucleo.settings(db)["sheet_mail_at"] or not nucleo.calendar(db, at.day, at.day)[0].minutes:
-        return False
-    return db.scalar(select(OutboundMail.id).where(OutboundMail.day == day)) is None
+    if at.clock < nucleo.settings(db)[TIMES[kind]] or not nucleo.calendar(db, at.day, at.day)[0].minutes:
+        return None
+    if kind == "semana" and (following := nucleo.next_work_day(db, at.day)) and nucleo.monday(following) == nucleo.monday(at.day):
+        return None
+    day = target(db, kind, at.day)
+    if day is None or db.scalar(select(OutboundMail.id).where(OutboundMail.kind == kind, OutboundMail.day == day)):
+        return None
+    return day
 
 
-def save_sheet(db: Session, user: Account | None, now: datetime, day: date, subject: str, body: str) -> Change:
-    change = nucleo.record(db, user, "correo", f"Hoja del {day:%d/%m/%Y} preparada para enviar.")
-    row = db.scalar(select(OutboundMail).where(OutboundMail.day == day))
+def save(db: Session, user: Account | None, now: datetime, kind: Kind, day: date, subject: str, body: str) -> Change:
+    change = nucleo.record(db, user, "correo", f"Preparado sin enviar: {subject}.")
+    row = db.scalar(select(OutboundMail).where(OutboundMail.kind == kind, OutboundMail.day == day))
     if row is None:
-        db.add(OutboundMail(day=day, prepared_at=now, subject=subject, body=body))
+        db.add(OutboundMail(kind=kind, day=day, prepared_at=now, subject=subject, body=body))
     else:
         row.prepared_at, row.subject, row.body = now, subject, body
     return change
