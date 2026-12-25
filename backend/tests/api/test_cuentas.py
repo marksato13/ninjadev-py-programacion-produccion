@@ -7,6 +7,9 @@ ROUTES = [
     ("POST", "/lines/OPP-0201/deliveries"), ("POST", "/reschedule/preview"), ("POST", "/reschedule"), ("PUT", "/blocks/1/people"),
     ("PUT", "/areas/con/days/2026-12-02/present"), ("PUT", "/areas/con/days/2026-12-02/overtime"), ("POST", "/areas/con/staff"),
     ("PUT", "/blocks/1/progress"), ("POST", "/waits"), ("POST", "/waits/1/close"), ("POST", "/changes/1/undo"), ("POST", "/demo/reset"),
+    ("PUT", "/orders/PV-0409"), ("GET", "/holidays"), ("POST", "/holidays"), ("DELETE", "/holidays/1"), ("GET", "/catalog"),
+    ("POST", "/catalog"), ("PUT", "/catalog/1"), ("GET", "/users"), ("POST", "/users"), ("PUT", "/users/1"),
+    ("PUT", "/session/password"), ("GET", "/changes"),
 ]
 
 

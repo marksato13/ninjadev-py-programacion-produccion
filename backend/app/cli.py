@@ -12,8 +12,6 @@ from app.errors import RuleError
 from app.modules.cuentas import service as cuentas
 from app.modules.nucleo import service as nucleo
 
-MIN_PASSWORD = 12
-
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(prog="python -m app.cli")
@@ -30,8 +28,8 @@ def main(argv: list[str] | None = None) -> int:
     # La contraseña se pide antes de abrir la base: mientras alguien la escribe, nadie espera.
     password = ""
     if args.order == "usuario":
-        password = getpass.getpass(f"Contraseña ({MIN_PASSWORD} caracteres o más): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
-        if len(password) < MIN_PASSWORD:
+        password = getpass.getpass(f"Contraseña ({cuentas.MIN_PASSWORD} caracteres o más): ") if sys.stdin.isatty() else sys.stdin.readline().rstrip("\n")
+        if len(password) < cuentas.MIN_PASSWORD:
             print("La contraseña es corta. No se guardó nada.", file=sys.stderr)
             return 1
 

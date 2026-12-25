@@ -1,0 +1,342 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useState, type FormEvent } from "react";
+
+import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiType } from "@/lib/api";
+import { DAYS, isoLabel, NEXT, NOW } from "@/lib/calendar";
+import { plural } from "@/lib/format";
+import { fold } from "@/lib/portal";
+import { areaOf, AREAS } from "@/lib/reference";
+import { isSupervisor } from "@/lib/roles";
+import { MIN_PASSWORD, ROLE_NAMES, type User } from "@/lib/session";
+
+import { useShell } from "../shell";
+import { commit, notify, useRemote, useShown } from "../store";
+import { Empty, Modal, Notice, PageHead, Pill, Segmented } from "../ui";
+
+export type View = "registro" | "feriados" | "catalogo" | "cuentas";
+
+export function Settings({ initial }: { initial: View }) {
+  const { user } = useShell();
+  const [chosen, setView] = useState<View>(initial);
+  const boss = isSupervisor(user);
+  const view = chosen === "cuentas" && !boss ? "registro" : chosen;
+  const change = (next: View) => {
+    setView(next);
+    /* La vista queda en la dirección: se puede recargar o guardar como favorita. */
+    history.replaceState(null, "", `/ajustes?vista=${next}`);
+  };
+  const options: { value: View; label: string }[] = [
+    { value: "registro", label: "Registro de cambios" }, { value: "feriados", label: "Feriados" }, { value: "catalogo", label: "Catálogo" },
+    ...(boss ? [{ value: "cuentas" as const, label: "Cuentas" }] : []),
+  ];
+  return (
+    <>
+      <PageHead icon="settings" title="Ajustes y registro">Quién cambió qué, qué días no se trabaja y cómo se llama cada actividad.</PageHead>
+      <Segmented label="Qué quieres ver" value={view} onChange={change} options={options} />
+      {view === "registro" ? <History /> : view === "feriados" ? <Holidays boss={boss} /> : view === "catalogo" ? <Catalog /> : <Accounts />}
+    </>
+  );
+}
+
+const Failed = ({ text }: { text: string }) => <Notice tone="bad" live title={text}><p>La lista no se pudo cargar.</p></Notice>;
+const Loading = () => <div className="ghost" role="status"><span className="sr">Cargando la lista</span></div>;
+
+/* ---------- Registro de cambios (RNF-03) ---------- */
+
+const KINDS: Record<string, string> = {
+  pedido: "Pedido nuevo", edicion: "Pedido corregido", reprogramacion: "Reprogramación", avance: "Avance", espera: "Espera", entrega: "Entrega",
+  personas: "Personas", presentes: "Presentes", horas_extra: "Horas extra", plantilla: "Plantilla", feriado: "Feriado", catalogo: "Catálogo",
+  cuenta: "Cuenta", deshacer: "Deshecho", ejemplo: "Ejemplo",
+};
+const when = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+
+function History() {
+  const [kind, setKind] = useState("");
+  return (
+    <section className="stack">
+      <div className="toolbar card"><div className="field"><label htmlFor="h-kind">Tipo de cambio</label>
+        <select id="h-kind" value={kind} onChange={(e) => setKind(e.target.value)}><option value="">Todos</option>{Object.entries(KINDS).map(([id, name]) => <option key={id} value={id}>{name}</option>)}</select></div></div>
+      <Changes key={kind} kind={kind} />
+    </section>
+  );
+}
+
+function Changes({ kind }: { kind: string }) {
+  const query = `/changes?limit=50${kind ? `&kind=${kind}` : ""}`;
+  const version = useShown()!.version;
+  const [list, setList] = useState<ApiHistory | null>(null);
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  useEffect(() => {
+    const control = new AbortController();
+    request<ApiHistory>("GET", query, undefined, control.signal).then((page) => {
+      setError("");
+      /* Lo nuevo entra arriba y lo que ya se había cargado se queda, salvo que quede un hueco en medio. */
+      setList((old) => {
+        const top = old?.changes[0]?.id;
+        if (!old || top === undefined || !page.changes.some((c) => c.id <= top)) return page;
+        return { changes: [...page.changes.filter((c) => c.id > top), ...old.changes], more: old.more };
+      });
+    }).catch((e: unknown) => { if (!control.signal.aborted) setError(e instanceof Error ? e.message : "Algo falló."); });
+    return () => control.abort();
+  }, [query, version]);
+
+  const older = async () => {
+    setBusy(true);
+    try {
+      const page = await request<ApiHistory>("GET", `${query}&before=${list!.changes.at(-1)!.id}`);
+      setList((old) => ({ changes: [...old!.changes, ...page.changes], more: page.more }));
+    } catch (e) {
+      notify(e instanceof Error ? e.message : "Algo falló.");
+    }
+    setBusy(false);
+  };
+
+  if (!list) return error ? <Failed text={error} /> : <Loading />;
+  if (!list.changes.length) return <Empty>No hay cambios de este tipo.</Empty>;
+  return (
+    <div className="card table-card">
+      <div className="table-wrap">
+        <table className="table">
+          <caption className="sr">Cambios guardados, del más nuevo al más antiguo</caption>
+          <thead><tr><th scope="col">Cuándo</th><th scope="col">Quién</th><th scope="col">Tipo</th><th scope="col">Qué cambió</th></tr></thead>
+          <tbody>
+            {list.changes.map((c) => (
+              <tr key={c.id}>
+                <td data-label="Cuándo" className="nowrap">{when.format(new Date(c.at))}</td>
+                <td data-label="Quién">{c.who}</td>
+                <td data-label="Tipo">{KINDS[c.kind] ?? c.kind}</td>
+                <td data-label="Qué cambió" className="wide">{c.summary}{c.reason ? <small>Motivo: {c.reason}</small> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {list.more ? <p className="table-more"><button type="button" className="btn" disabled={busy} onClick={older}>Ver cambios más antiguos</button></p> : null}
+    </div>
+  );
+}
+
+/* ---------- Feriados (RN-09) ---------- */
+
+function Holidays({ boss }: { boss: boolean }) {
+  const { data, error } = useRemote<ApiHoliday[]>("/holidays");
+  const today = DAYS[NOW.day].iso;
+  const [day, setDay] = useState("");
+  const [name, setName] = useState("");
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const wrong = { day: day > today ? "" : "Elige un día desde mañana.", name: name.trim() ? "" : "Escribe qué feriado es." };
+
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (wrong.day || wrong.name) return document.getElementById(wrong.day ? "ho-day" : "ho-name")?.focus();
+    setSaving(true);
+    const saved = await commit({ path: "/holidays", body: { day, name: name.trim() }, message: `El ${isoLabel(day)} no se trabaja.` });
+    setSaving(false);
+    if (!saved) return;
+    setDay("");
+    setName("");
+    setTried(false);
+  };
+
+  return (
+    <section className="stack">
+      {boss ? (
+        <form className="card toolbar" noValidate onSubmit={save}>
+          <div className="field"><label htmlFor="ho-day">Día sin trabajo</label>
+            <input id="ho-day" type="date" min={DAYS[NEXT].iso} value={day} onChange={(e) => setDay(e.target.value)} aria-invalid={tried && wrong.day ? true : undefined} aria-describedby={tried && wrong.day ? "ho-day-error" : undefined} />
+            {tried && wrong.day ? <p className="error" id="ho-day-error" role="alert">{wrong.day}</p> : null}</div>
+          <div className="field grow"><label htmlFor="ho-name">Nombre del feriado</label>
+            <input id="ho-name" maxLength={80} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={tried && wrong.name ? true : undefined} aria-describedby={tried && wrong.name ? "ho-name-error" : undefined} />
+            {tried && wrong.name ? <p className="error" id="ho-name-error" role="alert">{wrong.name}</p> : null}</div>
+          <button className="btn primary" disabled={saving}>Añadir feriado</button>
+        </form>
+      ) : <p className="muted">Los feriados los pone supervisión.</p>}
+      {error ? <Failed text={error} /> : null}
+      {!data ? (error ? null : <Loading />) : data.length ? (
+        <div className="card table-card"><div className="table-wrap"><table className="table">
+          <caption className="sr">Feriados</caption>
+          <thead><tr><th scope="col">Día</th><th scope="col">Feriado</th><th scope="col">Trabajo programado</th><th scope="col"><span className="sr">Acciones</span></th></tr></thead>
+          <tbody>
+            {data.map((h) => (
+              <tr key={h.id}>
+                <th scope="row">{isoLabel(h.day)} {h.day.slice(0, 4)}</th>
+                <td data-label="Feriado">{h.name}</td>
+                <td data-label="Trabajo programado">{h.activities && h.day > today ? <Link href="/reprogramar">Reprogramar {plural(h.activities, "actividad", "actividades")}</Link> : "Nada"}</td>
+                <td>{boss && h.day > today ? <button type="button" className="btn small" onClick={() => void commit({ method: "DELETE", path: `/holidays/${h.id}`, message: `El ${isoLabel(h.day)} vuelve a trabajarse.` })}>Quitar<span className="sr"> el {isoLabel(h.day)}</span></button> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div></div>
+      ) : <Empty>No hay feriados. Todos los días del horario se programan.</Empty>}
+      <p className="muted">En un feriado no se programa trabajo nuevo. Lo que ya estaba puesto ese día no se mueve solo: aparece como aviso hasta que reprogrames.</p>
+    </section>
+  );
+}
+
+/* ---------- Catálogo (RF-15) ---------- */
+
+function Catalog() {
+  const { data, error } = useRemote<ApiType[]>("/catalog");
+  const [text, setText] = useState("");
+  const [area, setArea] = useState("");
+  const [editing, setEditing] = useState<ApiType | "new" | null>(null);
+  const words = fold(text).trim().split(/\s+/);
+  const found = data?.filter((t) => (!area || t.area === area) && words.every((w) => fold(`${t.code} ${t.name}`).includes(w)));
+  const missing = data?.filter((t) => !t.code).length ?? 0;
+  return (
+    <section className="stack">
+      <div className="card toolbar">
+        <div className="field grow"><label htmlFor="ca-text">Buscar por nombre o código</label><input id="ca-text" type="search" autoComplete="off" value={text} onChange={(e) => setText(e.target.value)} /></div>
+        <div className="field"><label htmlFor="ca-area">Área</label><select id="ca-area" value={area} onChange={(e) => setArea(e.target.value)}><option value="">Todas</option>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+        <button type="button" className="btn primary" onClick={() => setEditing("new")}>Añadir actividad</button>
+      </div>
+      {error ? <Failed text={error} /> : null}
+      {data && found ? <p className="muted" role="status">{plural(found.length, "actividad", "actividades")}{missing ? `. ${missing} sin código.` : "."} Al pegar un desglose vale el nombre o el código.</p> : null}
+      {!found ? (error ? null : <Loading />) : found.length ? (
+        <div className="card table-card"><div className="table-wrap"><table className="table">
+          <caption className="sr">Catálogo de actividades</caption>
+          <thead><tr><th scope="col">Actividad</th><th scope="col">Código</th><th scope="col">Área</th><th scope="col" className="num">Usos</th><th scope="col"><span className="sr">Acciones</span></th></tr></thead>
+          <tbody>
+            {found.map((t) => (
+              <tr key={t.id}>
+                <th scope="row">{t.name}</th>
+                <td data-label="Código">{t.code || <span className="muted">Sin código</span>}</td>
+                <td data-label="Área">{areaOf(t.area).name}</td>
+                <td data-label="Usos" className="num">{t.uses}</td>
+                <td><button type="button" className="btn small" onClick={() => setEditing(t)}>Corregir<span className="sr"> {t.name}, {areaOf(t.area).name}</span></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div></div>
+      ) : <Empty>Ninguna actividad coincide. Las nuevas se añaden solas al registrar un pedido.</Empty>}
+      {editing ? <TypeDialog item={editing === "new" ? null : editing} area={area || AREAS[0].id} onClose={() => setEditing(null)} /> : null}
+    </section>
+  );
+}
+
+function TypeDialog({ item, area: first, onClose }: { item: ApiType | null; area: string; onClose: () => void }) {
+  const [area, setArea] = useState(item?.area ?? first);
+  const [name, setName] = useState(item?.name ?? "");
+  const [code, setCode] = useState(item?.code ?? "");
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  return (
+    <Modal title={item ? "Corregir actividad" : "Añadir actividad"} onClose={onClose}>
+      {(close) => {
+        const save = async (event: FormEvent) => {
+          event.preventDefault();
+          setTried(true);
+          if (!name.trim()) return document.getElementById("ty-name")?.focus();
+          setSaving(true);
+          const data = { name: name.trim(), code: code.trim() };
+          const saved = await commit(item
+            ? { method: "PUT", path: `/catalog/${item.id}`, body: data, message: `${data.name}: catálogo corregido.` }
+            : { path: "/catalog", body: { ...data, area }, message: `${data.name} añadida al catálogo.` });
+          setSaving(false);
+          if (saved) close();
+        };
+        return (
+          <form className="stack" noValidate onSubmit={save}>
+            {item ? <p>{areaOf(item.area).name}, {plural(item.uses, "uso")}</p> : (
+              <div className="field"><label htmlFor="ty-area">Área de la actividad</label><select id="ty-area" value={area} onChange={(e) => setArea(e.target.value)}>{AREAS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}</select></div>
+            )}
+            <div className="field"><label htmlFor="ty-name">Nombre</label>
+              <input id="ty-name" data-focus maxLength={200} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} aria-invalid={tried && !name.trim() ? true : undefined} aria-describedby={tried && !name.trim() ? "ty-name-error" : undefined} />
+              {tried && !name.trim() ? <p className="error" id="ty-name-error" role="alert">Escribe el nombre de la actividad.</p> : null}</div>
+            <div className="field"><label htmlFor="ty-code">Código (opcional)</label><input id="ty-code" maxLength={40} autoComplete="off" value={code} onChange={(e) => setCode(e.target.value)} /></div>
+            {item?.uses ? <p className="muted">El nombre nuevo se verá en todos los pedidos que usan esta actividad.</p> : null}
+            <div className="row end"><button type="button" className="btn" onClick={close}>Cancelar</button><button className="btn primary" disabled={saving}>{item ? "Guardar cambios" : "Añadir al catálogo"}</button></div>
+          </form>
+        );
+      }}
+    </Modal>
+  );
+}
+
+/* ---------- Cuentas (RNF-03) ---------- */
+
+function Accounts() {
+  const { data, error } = useRemote<ApiAccount[]>("/users");
+  const { user } = useShell();
+  const [editing, setEditing] = useState<ApiAccount | "new" | null>(null);
+  return (
+    <section className="stack">
+      <div className="row"><button type="button" className="btn primary" onClick={() => setEditing("new")}>Crear cuenta</button></div>
+      {error ? <Failed text={error} /> : null}
+      {!data ? (error ? null : <Loading />) : (
+        <div className="card table-card"><div className="table-wrap"><table className="table">
+          <caption className="sr">Cuentas</caption>
+          <thead><tr><th scope="col">Usuario</th><th scope="col">Nombre</th><th scope="col">Cargo</th><th scope="col">Estado</th><th scope="col"><span className="sr">Acciones</span></th></tr></thead>
+          <tbody>
+            {data.map((a) => (
+              <tr key={a.id}>
+                <th scope="row">{a.user}{a.user === user.user ? <small>Tu cuenta</small> : null}</th>
+                <td data-label="Nombre">{a.name}</td>
+                <td data-label="Cargo">{ROLE_NAMES[a.role]}</td>
+                <td data-label="Estado"><Pill tone={a.active ? "ok" : "idle"} text={a.active ? "Activa" : "De baja"} /></td>
+                <td><button type="button" className="btn small" onClick={() => setEditing(a)}>Editar<span className="sr"> {a.user}</span></button></td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div></div>
+      )}
+      <p className="muted">Dar de baja una cuenta cierra sus sesiones al momento. Lo que hizo sigue en el registro con su nombre.</p>
+      {editing ? <AccountDialog item={editing === "new" ? null : editing} own={editing !== "new" && editing.user === user.user} onClose={() => setEditing(null)} /> : null}
+    </section>
+  );
+}
+
+function AccountDialog({ item, own, onClose }: { item: ApiAccount | null; own: boolean; onClose: () => void }) {
+  const [username, setUsername] = useState("");
+  const [name, setName] = useState(item?.name ?? "");
+  const [role, setRole] = useState<User["role"]>(item?.role ?? "planificacion");
+  const [active, setActive] = useState(item?.active ?? true);
+  const [password, setPassword] = useState("");
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const wrong: Record<string, string> = {
+    "ac-user": item || /^[a-z0-9._-]{2,40}$/.test(username.trim().toLowerCase()) ? "" : "De 2 a 40 letras sin tilde, números, puntos o guiones, sin espacios.",
+    "ac-name": name.trim() ? "" : "Escribe el nombre que se verá en el registro.",
+    "ac-password": (item && !password) || password.length >= MIN_PASSWORD ? "" : `Usa ${MIN_PASSWORD} caracteres o más.`,
+  };
+  const invalid = (id: string) => (tried && wrong[id] ? { "aria-invalid": true, "aria-describedby": `${id}-error` } : {});
+  const problem = (id: string) => (tried && wrong[id] ? <p className="error" id={`${id}-error`} role="alert">{wrong[id]}</p> : null);
+  return (
+    <Modal title={item ? `Cuenta ${item.user}` : "Crear cuenta"} onClose={onClose}>
+      {(close) => {
+        const save = async (event: FormEvent) => {
+          event.preventDefault();
+          setTried(true);
+          const first = Object.keys(wrong).find((id) => wrong[id]);
+          if (first) return document.getElementById(first)?.focus();
+          setSaving(true);
+          const user = username.trim().toLowerCase();
+          const saved = await commit(item
+            ? { method: "PUT", path: `/users/${item.id}`, body: { name: name.trim(), role, active, password: password || null }, message: `Cuenta ${item.user} guardada.`, undoable: false }
+            : { path: "/users", body: { user, name: name.trim(), role, password }, message: `Cuenta ${user} creada.`, undoable: false });
+          setSaving(false);
+          if (saved) close();
+        };
+        return (
+          <form className="stack" noValidate autoComplete="off" onSubmit={save}>
+            {item ? null : <div className="field"><label htmlFor="ac-user">Usuario</label><input id="ac-user" data-focus maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} {...invalid("ac-user")} />{problem("ac-user")}</div>}
+            <div className="field"><label htmlFor="ac-name">Nombre</label><input id="ac-name" data-focus={item ? true : undefined} maxLength={80} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} {...invalid("ac-name")} />{problem("ac-name")}</div>
+            {own ? <p className="muted">Tu cargo y tu baja los decide otra cuenta de supervisión. Tu contraseña se cambia desde tu nombre, arriba a la derecha.</p> : (
+              <>
+                <div className="field"><label htmlFor="ac-role">Cargo</label><select id="ac-role" value={role} onChange={(e) => setRole(e.target.value as User["role"])}>{Object.entries(ROLE_NAMES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
+                <div className="field"><label htmlFor="ac-password">{item ? "Contraseña nueva (vacía deja la que tiene)" : "Contraseña"}</label><input id="ac-password" type="password" maxLength={200} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} {...invalid("ac-password")} />{problem("ac-password")}</div>
+                {item ? <label className="check"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />Puede entrar al sistema</label> : null}
+              </>
+            )}
+            <div className="row end"><button type="button" className="btn" onClick={close}>Cancelar</button><button className="btn primary" disabled={saving}>{item ? "Guardar cuenta" : "Crear la cuenta"}</button></div>
+          </form>
+        );
+      }}
+    </Modal>
+  );
+}

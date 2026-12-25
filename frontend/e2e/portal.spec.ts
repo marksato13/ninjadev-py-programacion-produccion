@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { enter, expect, test, toast } from "./base";
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const SCREENS = ["/", "/pedidos", "/programa", "/reprogramar", "/reprogramar?vista=esperas", "/personas", "/hoja", "/avance"];
+const SCREENS = ["/", "/pedidos", "/programa", "/reprogramar", "/reprogramar?vista=esperas", "/personas", "/hoja", "/avance", "/ajustes", "/ajustes?vista=feriados", "/ajustes?vista=catalogo", "/ajustes?vista=cuentas"];
 
 test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
   await enter(page);

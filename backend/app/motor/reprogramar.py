@@ -152,10 +152,13 @@ def reschedule(plan: Plan, request: Request, now: Moment) -> Simulation:
     fixed: list[Block] = []
     items: list[_Item] = []
     held = {b.line for b in plan.blocks if b.id in plan.waiting}
+    # Un feriado puesto después deja trabajo en un día sin turno: siempre se puede mover.
+    closed = {d.day for d in plan.days if not d.minutes and d.day > now.day}
     for block in plan.blocks:
         past = block.day < request.start.day
+        movable = block.id in late or block.day in closed
         pct = plan.progress.get(block.id, 0)
-        if pct == 100 or block.id in plan.waiting or plan.lines[block.line].delivered or (past and block.id not in late):
+        if pct == 100 or block.id in plan.waiting or plan.lines[block.line].delivered or (past and not movable):
             fixed.append(lived(block))
             continue
         done = block.minutes * pct // 100
@@ -164,7 +167,7 @@ def reschedule(plan: Plan, request: Request, now: Moment) -> Simulation:
         if done:
             fixed.append(lived(replace(block, minutes=done)))
         if done < block.minutes:
-            items.append(_Item(block, block.minutes - done, max(position.get(block.day, first), first), past))
+            items.append(_Item(block, block.minutes - done, max(position.get(block.day, first), first), past and block.id in late))
 
     board = _Board(plan, request.start, fixed, {b.area for b in plan.blocks})
     overtime = dict(plan.overtime)

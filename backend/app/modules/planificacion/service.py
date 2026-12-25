@@ -186,9 +186,11 @@ def fit(db: Session, now: datetime, new_lines: Sequence[pedidos.NewLine], activi
 
 
 def _activity_type(db: Session, area_id: int, name: str) -> int:
-    """La actividad del catálogo con ese nombre en esa área; si es nueva, se añade (RF-15)."""
-    query = select(ActivityType.id).where(ActivityType.area_id == area_id, func.lower(ActivityType.name) == name.lower())
-    found = db.scalar(query)
+    """La actividad del catálogo con ese nombre o código en esa área; si es nueva, se añade (RF-15)."""
+    query = select(ActivityType.id).where(ActivityType.area_id == area_id)
+    found = db.scalar(query.where(func.lower(ActivityType.name) == name.lower())) or db.scalar(
+        query.where(func.lower(ActivityType.code) == name.lower())
+    )
     if found is None:
         row = ActivityType(area_id=area_id, name=name)
         db.add(row)
@@ -257,6 +259,82 @@ def save_baseline(db: Session, blocks: Iterable[motor.Block], slots: Mapping[str
         )
         for b in blocks
     )
+
+
+def edit_order(
+    db: Session, user: Account, now: datetime, number: str, *, quote: str | None, customer: str | None, priority: str | None,
+    line_edits: Sequence[pedidos.LineEdit],
+) -> nucleo.Change:
+    """Corrige los datos de un pedido. No mueve el programa: si una fecha deja de cumplirse, se avisa (RN-07)."""
+    order = next((o for o in pedidos.orders(db) if o.number == number), None)
+    if order is None:
+        raise not_found(f"el pedido «{number}»")
+    if priority is not None and priority != order.priority and user.role != "supervision":
+        raise RuleError(403, "La prioridad la fija supervisión.")
+    lines = {l.code: l for l in pedidos.lines(db)}
+    changed = [name for name, new, old in (
+        ("cotización", quote, order.quote), ("cliente", customer, order.customer), ("prioridad", priority, order.priority),
+    ) if new is not None and new != old]
+    for e in line_edits:
+        old = lines.get(e.code)
+        if old is None or old.order != number:
+            raise not_found(f"la O.P.P. «{e.code}» en {number}")
+        if e.product not in (None, old.product):
+            changed.append(f"producto de {e.code}")
+        for name, new, before in (("fecha comercial", e.commercial, old.commercial), ("fecha planeada", e.planned, old.planned)):
+            if new is None or new == before:
+                continue
+            if new < now.date():
+                raise RuleError(422, f"La {name} de {e.code} ya pasó.")
+            changed.append(f"{name} de {e.code} al {new:%d/%m/%Y}")
+    if not changed:
+        raise RuleError(422, "No hay nada que guardar: los datos son los mismos.")
+    change = nucleo.record(db, user, "edicion", f"{number} corregido: {', '.join(changed)}.")
+    pedidos.edit(db, number, quote=quote, customer=customer, priority=priority, line_edits=line_edits)
+    nucleo.check_rules(db)
+    return change
+
+
+# ---------- Catálogo (RF-15) ----------
+
+
+@dataclass(frozen=True)
+class CatalogItem:
+    id: int
+    code: str
+    area: str
+    name: str
+    uses: int
+    """En cuántas actividades del desglose aparece."""
+
+
+def catalog(db: Session) -> list[CatalogItem]:
+    areas = {a.id: (a.position, a.code) for a in nucleo.areas(db)}
+    uses = dict(db.execute(select(Activity.type_id, func.count()).group_by(Activity.type_id)).all())
+    rows = sorted(db.scalars(select(ActivityType)), key=lambda t: (areas[t.area_id][0], t.name.lower()))
+    return [CatalogItem(t.id, t.code or "", areas[t.area_id][1], t.name, uses.get(t.id, 0)) for t in rows]
+
+
+def save_type(db: Session, user: Account, *, type_id: int | None, area: str | None, name: str, code: str) -> nucleo.Change:
+    """Añade una actividad al catálogo o corrige la que hay. El nombre nuevo se ve en todos los pedidos que la usan."""
+    row = db.get(ActivityType, type_id) if type_id is not None else ActivityType(area_id=nucleo.area(db, area or "").id)
+    if row is None:
+        raise not_found("esa actividad en el catálogo")
+    others = db.scalars(select(ActivityType).where(ActivityType.id != (type_id or 0))).all()
+    if any(o.area_id == row.area_id and o.name.lower() == name.lower() for o in others):
+        raise RuleError(409, f"«{name}» ya está en el catálogo de esa área.")
+    if code and (taken := next((o for o in others if (o.code or "").lower() == code.lower()), None)):
+        raise RuleError(409, f"El código {code} ya es de «{taken.name}».")
+    verb = "añadida al" if type_id is None else "corregida en el"
+    change = nucleo.record(db, user, "catalogo", f"{name}{f' ({code})' if code else ''}: {verb} catálogo.")
+    row.name, row.code = name, code or None
+    db.add(row)
+    return change
+
+
+def work_on(db: Session, day: date) -> int:
+    """Actividades programadas ese día."""
+    return db.scalar(select(func.count()).select_from(Block).where(Block.day == day)) or 0
 
 
 # ---------- Reprogramar ----------

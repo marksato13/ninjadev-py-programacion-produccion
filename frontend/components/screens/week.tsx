@@ -7,12 +7,13 @@ import { DAYS, dayLabel, isoLabel, NOW, weekDays } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, loadOf, openWait, oppStatus, overloads, pctOf, routeStep, staffIn, tasksIn } from "@/lib/plan";
 import { areaOf, AREAS, FAMILIES } from "@/lib/reference";
+import { programCsv } from "@/lib/sheet";
 import type { Task } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
 import { usePlan } from "../store";
-import { Bar, Empty, loadText, loadTone, Notice, PageHead, Pill, Route, Segmented, Swatch } from "../ui";
+import { Bar, download, Empty, loadText, loadTone, Notice, PageHead, Pill, Route, Segmented, Swatch } from "../ui";
 
 const VISIBLE = 2;
 
@@ -90,6 +91,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
         icon="week"
         title="Programa de la semana"
         actions={<>
+          <button type="button" className="btn" onClick={() => download(`programa-${days[0].iso}.csv`, programCsv(plan, days.map((d) => d.id)))}>Descargar para Excel</button>
           <Segmented label="Ver el programa" value={view} onChange={setView} options={[{ value: "area", label: "Por área" }, { value: "pedido", label: "Por pedido" }]} />
           <div className="week-nav">
             <button type="button" className="icon-btn" aria-label="Semana anterior" disabled={!weeks.includes(week - 1)} onClick={() => goWeek(week - 1)}><Icon name="left" /></button>
@@ -141,7 +143,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
                 <th scope="col">Área</th>
                 {days.map((d) => (
                   <th scope="col" key={d.id} className={`${d.id === NOW.day ? "today" : ""}${d.id === day ? " sel" : ""}`}>
-                    {d.short} {d.date}<small>{d.id === NOW.day ? "Hoy, " : ""}{hours(d.minutes)} por persona</small>
+                    {d.short} {d.date}<small>{d.id === NOW.day ? "Hoy, " : ""}{d.minutes ? `${hours(d.minutes)} por persona` : "Sin turno"}</small>
                   </th>
                 ))}
               </tr>

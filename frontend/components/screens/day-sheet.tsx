@@ -11,7 +11,7 @@ import { sheetCsv, sheetRows, sheetText } from "@/lib/sheet";
 import { Logo } from "../logo";
 import { useShell } from "../shell";
 import { notify, usePlan } from "../store";
-import { Empty, PageHead } from "../ui";
+import { download, Empty, PageHead } from "../ui";
 
 export function DaySheet() {
   const plan = usePlan();
@@ -30,14 +30,6 @@ export function DaySheet() {
       notify("El navegador no dejó copiar. Descarga el Excel o imprime la hoja.");
     }
   };
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([sheetCsv(rows)], { type: "text/csv;charset=utf-8" }));
-    const link = document.createElement("a");
-    link.href = url;
-    link.download = `hoja-${DAYS[day].iso}.csv`;
-    link.click();
-    URL.revokeObjectURL(url);
-  };
 
   return (
     <>
@@ -46,7 +38,7 @@ export function DaySheet() {
         title="Hoja del día"
         actions={<>
           <button type="button" className="btn" disabled={!rows.length} onClick={copy}>Copiar como texto</button>
-          <button type="button" className="btn" disabled={!rows.length} onClick={download}>Descargar para Excel</button>
+          <button type="button" className="btn" disabled={!rows.length} onClick={() => download(`hoja-${DAYS[day].iso}.csv`, sheetCsv(rows))}>Descargar para Excel</button>
           <button type="button" className="btn primary" disabled={!rows.length} onClick={() => window.print()}>Imprimir en A4</button>
         </>}
       >
