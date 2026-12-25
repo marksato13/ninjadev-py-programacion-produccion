@@ -1,24 +1,26 @@
-# Dos bloques a proposito:
-#  - el dominio, con certificado de Let's Encrypt automatico;
-#  - la IP pelada, en HTTP, para no romper los enlaces ya repartidos y para
-#    que el sitio siga en pie mientras el DNS propaga o si el dominio cae.
-# Let's Encrypt no emite certificados para direcciones IP, asi que el segundo
-# bloque no puede tener HTTPS: es HTTP y se avisa de ello en la portada.
+# El dominio, con certificado de Let's Encrypt automatico, sirve la web y la API.
+# La IP pelada no puede tener HTTPS y la sesion solo viaja cifrada: por HTTP se
+# envia al dominio. Queda /api/health, que es lo que mira actualizar.sh.
 
 nt-produccion.duckdns.org {
-	# Configuración privada del recorrido, conservada en el volumen de Caddy.
+	# Configuracion privada de la maquina, conservada en el volumen de Caddy.
 	import /config/recorridos.d/*.caddy
 
 	encode gzip
+	header X-Robots-Tag "noindex, nofollow"
+	header Strict-Transport-Security "max-age=31536000"
 
-	handle /api/* {
-		uri strip_prefix /api
+	handle /version.json {
+		root * /srv
+		file_server
+	}
+
+	handle_path /api/* {
 		reverse_proxy backend:8030
 	}
 
 	handle {
-		root * /srv
-		file_server
+		reverse_proxy frontend:3000
 	}
 
 	log {
@@ -28,20 +30,12 @@ nt-produccion.duckdns.org {
 }
 
 :80 {
-	encode gzip
-
-	handle /api/* {
+	handle /api/health {
 		uri strip_prefix /api
 		reverse_proxy backend:8030
 	}
 
 	handle {
-		root * /srv
-		file_server
-	}
-
-	log {
-		output stdout
-		format console
+		redir https://nt-produccion.duckdns.org{uri} 302
 	}
 }
