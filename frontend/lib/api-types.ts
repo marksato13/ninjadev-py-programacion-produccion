@@ -469,6 +469,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mailbox": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mailbox */
+        get: operations["mailbox_mailbox_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mailbox/senders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Add Sender */
+        post: operations["add_sender_mailbox_senders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mailbox/senders/{sender}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Remove Sender */
+        delete: operations["remove_sender_mailbox_senders__sender__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mailbox/days": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Keep Mails */
+        put: operations["keep_mails_mailbox_days_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/mails/{mail}": {
         parameters: {
             query?: never;
@@ -885,6 +953,11 @@ export interface components {
             order: string | null;
             draft: components["schemas"]["Draft"] | null;
         };
+        /** KeepIn */
+        KeepIn: {
+            /** Days */
+            days: number;
+        };
         /**
          * LineEditIn
          * @description Lo que no se manda se queda como está.
@@ -960,6 +1033,22 @@ export interface components {
         MailIn: {
             /** Discarded */
             discarded: boolean;
+        };
+        /** MailboxOut */
+        MailboxOut: {
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "apagado" | "incompleto" | "conectado" | "falla";
+            /** Read */
+            read: string | null;
+            /** Problem */
+            problem: string;
+            /** Days */
+            days: number;
+            /** Senders */
+            senders: components["schemas"]["SenderOut"][];
         };
         /** MailsOut */
         MailsOut: {
@@ -1197,6 +1286,18 @@ export interface components {
             clock: number;
             /** Overtime Per Person */
             overtime_per_person: number;
+        };
+        /** SenderIn */
+        SenderIn: {
+            /** Address */
+            address: string;
+        };
+        /** SenderOut */
+        SenderOut: {
+            /** Id */
+            id: number;
+            /** Address */
+            address: string;
         };
         /** SessionOut */
         SessionOut: {
@@ -2321,6 +2422,123 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PrepareIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mailbox_mailbox_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailboxOut"];
+                };
+            };
+        };
+    };
+    add_sender_mailbox_senders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SenderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    remove_sender_mailbox_senders__sender__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                sender: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    keep_mails_mailbox_days_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["KeepIn"];
             };
         };
         responses: {

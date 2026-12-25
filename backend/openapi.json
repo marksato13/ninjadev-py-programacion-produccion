@@ -1230,6 +1230,153 @@
     }
    }
   },
+  "/mailbox": {
+   "get": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Mailbox",
+    "operationId": "mailbox_mailbox_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MailboxOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mailbox/senders": {
+   "post": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Add Sender",
+    "operationId": "add_sender_mailbox_senders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SenderIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mailbox/senders/{sender}": {
+   "delete": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Remove Sender",
+    "operationId": "remove_sender_mailbox_senders__sender__delete",
+    "parameters": [
+     {
+      "name": "sender",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Sender"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mailbox/days": {
+   "put": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Keep Mails",
+    "operationId": "keep_mails_mailbox_days_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/KeepIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/mails/{mail}": {
    "put": {
     "tags": [
@@ -2230,6 +2377,22 @@
     ],
     "title": "InboundOut"
    },
+   "KeepIn": {
+    "properties": {
+     "days": {
+      "type": "integer",
+      "maximum": 365.0,
+      "minimum": 7.0,
+      "title": "Days"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "days"
+    ],
+    "title": "KeepIn"
+   },
    "LineEditIn": {
     "properties": {
      "code": {
@@ -2432,6 +2595,56 @@
      "discarded"
     ],
     "title": "MailIn"
+   },
+   "MailboxOut": {
+    "properties": {
+     "state": {
+      "type": "string",
+      "enum": [
+       "apagado",
+       "incompleto",
+       "conectado",
+       "falla"
+      ],
+      "title": "State"
+     },
+     "read": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Read"
+     },
+     "problem": {
+      "type": "string",
+      "title": "Problem"
+     },
+     "days": {
+      "type": "integer",
+      "title": "Days"
+     },
+     "senders": {
+      "items": {
+       "$ref": "#/components/schemas/SenderOut"
+      },
+      "type": "array",
+      "title": "Senders"
+     }
+    },
+    "type": "object",
+    "required": [
+     "state",
+     "read",
+     "problem",
+     "days",
+     "senders"
+    ],
+    "title": "MailboxOut"
    },
    "MailsOut": {
     "properties": {
@@ -3099,6 +3312,40 @@
      "overtime_per_person"
     ],
     "title": "RescheduleIn"
+   },
+   "SenderIn": {
+    "properties": {
+     "address": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Address"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "address"
+    ],
+    "title": "SenderIn"
+   },
+   "SenderOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "address": {
+      "type": "string",
+      "title": "Address"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "address"
+    ],
+    "title": "SenderOut"
    },
    "SessionOut": {
     "properties": {

@@ -256,6 +256,21 @@ class OutboundOut(BaseModel):
     body: str
 
 
+class SenderOut(BaseModel):
+    id: int
+    address: str
+
+
+class MailboxOut(BaseModel):
+    state: Literal["apagado", "incompleto", "conectado", "falla"]
+    """Apagado: el servidor no tiene los datos de acceso. Incompleto: faltan los remitentes o el plazo."""
+    read: datetime | None
+    problem: str
+    days: int
+    """Días que se guarda un correo. 0 es sin decidir: pregunta 25."""
+    senders: list[SenderOut]
+
+
 class MailsOut(BaseModel):
     inbound: list[InboundOut]
     outbound: list[OutboundOut]

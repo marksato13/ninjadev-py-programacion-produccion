@@ -153,7 +153,7 @@ WAITS = {"Falta de material": ("Falta esmalte negro", 3), "Espera de O.P. o info
 CLEARED = (
     "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
     "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes, "
-    "inbound_mails, outbound_mails"
+    "inbound_mails, outbound_mails, mail_senders, mailbox_checks"
 )
 
 
@@ -182,6 +182,7 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     db.execute(text("SELECT setval('changes_id_seq', :last)"), {"last": last + 1})
     db.expire_all()
     change = nucleo.record(db, None, "ejemplo", "Datos de ejemplo.")
+    nucleo.set_value(db, "mail_days", 0)
     if not enabled(db):
         db.add(Setting(key="demo", value=True, question=None, description="Esta base solo tiene datos inventados."))
 

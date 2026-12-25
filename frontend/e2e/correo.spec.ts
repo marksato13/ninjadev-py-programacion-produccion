@@ -1,4 +1,4 @@
-import { enter, expect, test, toast } from "./base";
+import { enter, expect, test, toast, undo } from "./base";
 
 const mail = (page: import("@playwright/test").Page, subject: string) => page.locator(".mail").filter({ has: page.getByRole("heading", { name: subject }) });
 
@@ -55,6 +55,49 @@ test("rf17: la hoja del día siguiente se prepara y un correo se descarta y se r
   await expect(other.getByText("Descartado", { exact: true })).toBeVisible();
   await other.getByRole("button", { name: /^Recuperar/ }).click();
   await expect(other.getByText("Pendiente", { exact: true })).toBeVisible();
+});
+
+test("los remitentes y el plazo del correo los pone supervisión, y el buzón sigue apagado", async ({ page }) => {
+  await enter(page, "/ajustes?vista=correo");
+  await expect(page.getByText("Buzón sin conectar")).toBeVisible();
+  await expect(page.getByText("No hay remitentes.")).toBeVisible();
+  const address = page.getByLabel("Remitente autorizado");
+  await address.fill("cliente.example");
+  await page.getByRole("button", { name: "Añadir remitente" }).click();
+  await expect(page.getByText("Escribe una dirección completa")).toBeVisible();
+  await expect(address).toBeFocused();
+  await address.fill("Ventas@Cliente.example");
+  await page.getByRole("button", { name: "Añadir remitente" }).click();
+  const row = page.getByRole("row", { name: /ventas@cliente\.example/ });
+  await expect(row).toContainText("Solo esa dirección");
+  await expect(address).toHaveValue("");
+
+  const days = page.getByLabel("Días que se guarda un correo");
+  await expect(days).toHaveValue("");
+  await days.fill("3");
+  await page.getByRole("button", { name: "Guardar plazo" }).click();
+  await expect(page.getByText("Escribe un número de 7 a 365.")).toBeVisible();
+  await days.fill("30");
+  await page.getByRole("button", { name: "Guardar plazo" }).click();
+  await expect(toast(page)).toContainText("se borran a los 30 días");
+  await page.reload();
+  await expect(days).toHaveValue("30");
+
+  await row.getByRole("button", { name: /^Quitar/ }).click();
+  await expect(row).toHaveCount(0);
+  await undo(page);
+  await expect(row).toBeVisible();
+  await page.goto("/correo");
+  await expect(page.getByText("no entra ni sale ningún correo real")).toBeVisible();
+});
+
+test("planificación ve los remitentes, pero no los cambia", async ({ page, api }) => {
+  await api("POST", "/mailbox/senders", { address: "@cliente.example" });
+  await enter(page, "/ajustes?vista=correo", "Planificación");
+  await expect(page.getByRole("row", { name: /@cliente\.example/ })).toContainText("Todas las direcciones de ese dominio");
+  await expect(page.getByText("Los remitentes y el plazo los pone supervisión.")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Quitar" })).toHaveCount(0);
+  await expect(page.getByLabel("Remitente autorizado")).toHaveCount(0);
 });
 
 test("rf09 y rf16: el aviso y el resumen se preparan sin enviar y se rehacen con el programa actual", async ({ page }) => {
