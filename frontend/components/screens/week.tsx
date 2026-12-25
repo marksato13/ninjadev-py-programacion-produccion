@@ -7,19 +7,21 @@ import { DAYS, dayLabel, isoLabel, NOW, weekDays } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, loadOf, openWait, oppStatus, overloads, pctOf, routeStep, staffIn, tasksIn } from "@/lib/plan";
 import { areaOf, AREAS, FAMILIES } from "@/lib/reference";
-import { programCsv } from "@/lib/sheet";
+import { programBook } from "@/lib/workbook";
 import type { Task } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
+import { useDownloadBook } from "../use-download-book";
 import { usePlan } from "../store";
-import { Bar, download, Empty, loadText, loadTone, Notice, PageHead, Pill, Route, Segmented, Swatch } from "../ui";
+import { Bar, Empty, loadText, loadTone, Notice, PageHead, Pill, Route, Segmented, Swatch } from "../ui";
 
 const VISIBLE = 2;
 
 export function Week({ initialOrder }: { initialOrder: string }) {
   const plan = usePlan();
   const { openOpp } = useShell();
+  const downloadBook = useDownloadBook();
   const [view, setView] = useState<"area" | "pedido">("area");
   const [week, setWeek] = useState(0);
   const [day, setDay] = useState(NOW.day);
@@ -91,7 +93,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
         icon="week"
         title="Programa de la semana"
         actions={<>
-          <button type="button" className="btn" onClick={() => download(`programa-${days[0].iso}.csv`, programCsv(plan, days.map((d) => d.id)))}>Descargar para Excel</button>
+          <button type="button" className="btn" onClick={() => downloadBook(`programa-${days[0].iso}.xlsx`, programBook(plan, days.map((d) => d.id)))}>Descargar Excel</button>
           <Segmented label="Ver el programa" value={view} onChange={setView} options={[{ value: "area", label: "Por área" }, { value: "pedido", label: "Por pedido" }]} />
           <div className="week-nav">
             <button type="button" className="icon-btn" aria-label="Semana anterior" disabled={!weeks.includes(week - 1)} onClick={() => goWeek(week - 1)}><Icon name="left" /></button>
