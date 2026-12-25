@@ -203,7 +203,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
           <header className="topbar">
             <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
             <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-            <p className="now">{shown ? <><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}{shown.demo ? <span className="tag">Datos de ejemplo</span> : null}</> : null}</p>
+            <p className="now">{shown ? <><span className="when"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}</span>{shown.demo ? <span className="tag">Datos de ejemplo</span> : null}</> : null}</p>
             {shown ? <AlertsButton /> : null}
             <button type="button" className="user-btn" popoverTarget="account"><span className="avatar" aria-hidden="true">{initials}</span><span className="user-name">{user.name}</span></button>
           </header>

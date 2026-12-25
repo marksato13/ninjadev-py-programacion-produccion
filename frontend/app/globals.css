@@ -252,7 +252,7 @@ main#contenido section > .card + .card { margin-top: 12px; }
   .sidebar .menu a { flex-direction: column; justify-content: center; gap: 4px; min-height: 62px; padding: 6px 2px; font-size: .8125rem; }
   .sidebar .menu div { margin-block-start: 6px; padding-block-start: 6px; border-block-start: 1px solid #4d4d4b; }
 }
-@media (width < 900px) { .now { display: none; } .search-btn { margin-inline-end: auto; } }
+@media (width < 900px) { .now { margin-inline-end: 0; line-height: 1.2; } .now .when { display: none; } .now .tag { margin-inline-start: 0; } }
 @media (width < 520px) { .search-btn span, .user-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } h1 { font-size: 1.75rem; } .card { padding: 14px 16px; } .table-card { padding-inline: 0; } }
 @media (width >= 1200px) {
   .app { grid-template-columns: 248px minmax(0, 1fr); }
