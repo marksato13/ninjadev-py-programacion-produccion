@@ -76,7 +76,8 @@ function Changes({ kind }: { kind: string }) {
       /* Lo nuevo entra arriba y lo que ya se había cargado se queda, salvo que quede un hueco en medio. */
       setList((old) => {
         const top = old?.changes[0]?.id;
-        if (!old || top === undefined || !page.changes.some((c) => c.id <= top)) return page;
+        /* Si lo último es anterior a lo que se veía, se restauró una copia de la base: vale la del servidor. */
+        if (!old || top === undefined || page.changes[0]?.id < top || !page.changes.some((c) => c.id <= top)) return page;
         return { changes: [...page.changes.filter((c) => c.id > top), ...old.changes], more: old.more };
       });
     }).catch((e: unknown) => { if (!control.signal.aborted) setError(e instanceof Error ? e.message : "Algo falló."); });
