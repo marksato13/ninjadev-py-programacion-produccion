@@ -71,3 +71,15 @@ def test_rnf04_leer_espera_a_que_termine_un_cambio_a_medias(real, engine):
         change = nucleo.record(session, None, "prueba", "A medias.").id
         session.commit()
         assert reading.result(timeout=10)["version"] == change
+
+
+def test_rnf03_quien_pierde_su_cuenta_mientras_espera_ya_no_guarda(real, engine):
+    """Dos cuentas de supervisión que se dan de baja a la vez: la segunda orden ya no vale, y siempre queda una."""
+    with ThreadPoolExecutor(1) as pool, Session(engine) as session:
+        nucleo.lock(session)
+        saving = pool.submit(lambda: real.post("/holidays", json={"day": "2026-12-08", "name": "Inventado"}).status_code)
+        with pytest.raises(TimeoutError):
+            saving.result(timeout=0.7)
+        session.execute(text("DELETE FROM sessions"))
+        session.commit()
+        assert saving.result(timeout=10) == 401
