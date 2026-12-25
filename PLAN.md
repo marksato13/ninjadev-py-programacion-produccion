@@ -20,7 +20,7 @@ Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin espe
 ## Decisiones pendientes
 
 - Persona cliente: aprobador, presupuesto y fecha ([#57](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/57)).
-- Mark: pasar de PostgreSQL 16 a 18 y activar el respaldo antes de cargar datos reales. El código está probado en las dos versiones.
+- Mark: pasar de PostgreSQL 16 a 18 y decidir a dónde se llevan las copias antes de cargar datos reales. El código está probado en las dos versiones.
 - Persona cliente: autorización escrita para usar sus archivos ([#56](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/56)).
 
 ## Hecho

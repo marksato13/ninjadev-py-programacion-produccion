@@ -56,7 +56,7 @@ Lleva `noindex`, y el logotipo del cliente no se publica: espera su autorizació
 
 `respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. Para la API mientras cambia y la arranca al terminar, que es cuando pone al día una copia de antes de una migración. El CI hace las dos cosas en cada PR.
 
-En la máquina **no está activado**: Mark decidió no tenerlo mientras solo haya datos inventados. Antes de cargar datos reales:
+En la máquina está activado desde el 2026-12-25. Para activarlo en otra:
 
 ```bash
 sudo cp /opt/produccion/infra/produccion-respaldo.{service,timer} /etc/systemd/system/
@@ -65,7 +65,7 @@ sudo systemctl enable --now produccion-respaldo.timer
 sudo /opt/produccion/infra/respaldo.sh --probar
 ```
 
-Copia cada noche a las 02:30 y guarda 30 días en `/opt/produccion-respaldos`. Para volver a una copia:
+Copia cada día a las 02:30 UTC (21:30 en Lima) y guarda 30 días en `/opt/produccion-respaldos`. Para volver a una copia:
 
 ```bash
 sudo /opt/produccion/infra/restaurar.sh /opt/produccion-respaldos/produccion-AAAAMMDD-HHMMSS.dump
