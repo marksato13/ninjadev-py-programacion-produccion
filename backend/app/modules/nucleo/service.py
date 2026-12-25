@@ -132,6 +132,10 @@ def settings(db: Session) -> dict[str, Any]:
     return dict(db.execute(select(Setting.key, Setting.value)).all())
 
 
+def set_value(db: Session, key: str, value: Any) -> None:
+    db.scalars(select(Setting).where(Setting.key == key)).one().value = value
+
+
 # ---------- Calendario y dotación ----------
 
 

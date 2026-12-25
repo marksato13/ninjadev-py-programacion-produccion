@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiType } from "@/lib/api";
+import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiMailbox, type ApiType } from "@/lib/api";
 import { DAYS, isoLabel, NEXT, NOW } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 import { fold } from "@/lib/portal";
@@ -15,7 +15,7 @@ import { useShell } from "../shell";
 import { commit, notify, useRemote, useShown } from "../store";
 import { Empty, Modal, Notice, PageHead, Pill, Segmented } from "../ui";
 
-export type View = "registro" | "feriados" | "catalogo" | "cuentas";
+export type View = "registro" | "feriados" | "catalogo" | "correo" | "cuentas";
 
 export function Settings({ initial }: { initial: View }) {
   const { user } = useShell();
@@ -28,14 +28,14 @@ export function Settings({ initial }: { initial: View }) {
     history.replaceState(null, "", `/ajustes?vista=${next}`);
   };
   const options: { value: View; label: string }[] = [
-    { value: "registro", label: "Registro de cambios" }, { value: "feriados", label: "Feriados" }, { value: "catalogo", label: "Catálogo" },
+    { value: "registro", label: "Registro de cambios" }, { value: "feriados", label: "Feriados" }, { value: "catalogo", label: "Catálogo" }, { value: "correo", label: "Correo" },
     ...(boss ? [{ value: "cuentas" as const, label: "Cuentas" }] : []),
   ];
   return (
     <>
-      <PageHead icon="settings" title="Ajustes y registro">Quién cambió qué, qué días no se trabaja y cómo se llama cada actividad.</PageHead>
+      <PageHead icon="settings" title="Ajustes y registro">Quién cambió qué, qué días no se trabaja, cómo se llama cada actividad y de quién se aceptan correos.</PageHead>
       <Segmented label="Qué quieres ver" value={view} onChange={change} options={options} />
-      {view === "registro" ? <History /> : view === "feriados" ? <Holidays boss={boss} /> : view === "catalogo" ? <Catalog /> : <Accounts />}
+      {view === "registro" ? <History /> : view === "feriados" ? <Holidays boss={boss} /> : view === "catalogo" ? <Catalog /> : view === "correo" ? <MailRules boss={boss} /> : <Accounts />}
     </>
   );
 }
@@ -256,6 +256,100 @@ function TypeDialog({ item, area: first, onClose }: { item: ApiType | null; area
         );
       }}
     </Modal>
+  );
+}
+
+/* ---------- Correo: de quién se acepta y cuánto se guarda ---------- */
+
+const MIN_DAYS = 7;
+const MAX_DAYS = 365;
+/* Lo que sigue al arroba debe ser un dominio entero; el servidor lo vuelve a comprobar. */
+const ADDRESS = /^[^\s@,;<>*]*@[^\s@,;<>*]+\.[a-z]{2,}$/i;
+
+function MailRules({ boss }: { boss: boolean }) {
+  const { data, error } = useRemote<ApiMailbox>("/mailbox");
+  if (!data) return error ? <Failed text={error} /> : <Loading />;
+  return (
+    <section className="stack">
+      {data.state === "apagado" ? <Notice tone="idle" title="Buzón sin conectar"><p>Puedes dejar esto listo. No entra ningún correo hasta que se conecte el buzón de la empresa.</p></Notice> : null}
+      {data.state === "falla" ? <Notice tone="bad" title="No se pudo leer el buzón"><p>{data.problem}</p></Notice> : null}
+      {boss ? null : <p className="muted">Los remitentes y el plazo los pone supervisión.</p>}
+      <Senders boss={boss} senders={data.senders} />
+      <Keep key={data.days} boss={boss} days={data.days} />
+    </section>
+  );
+}
+
+function Senders({ boss, senders }: { boss: boolean; senders: ApiMailbox["senders"] }) {
+  const [address, setAddress] = useState("");
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const wrong = tried && !ADDRESS.test(address.trim());
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (!ADDRESS.test(address.trim())) return document.getElementById("ma-address")?.focus();
+    setSaving(true);
+    const saved = await commit({ path: "/mailbox/senders", body: { address: address.trim() }, message: `Se aceptan correos de ${address.trim().toLowerCase()}.` });
+    setSaving(false);
+    if (!saved) return;
+    setAddress("");
+    setTried(false);
+  };
+  return (
+    <>
+      {boss ? (
+        <form className="card toolbar" noValidate onSubmit={save}>
+          <div className="field grow"><label htmlFor="ma-address">Remitente autorizado</label>
+            <input id="ma-address" type="text" inputMode="email" maxLength={200} autoComplete="off" autoCapitalize="none" spellCheck={false} value={address} onChange={(e) => setAddress(e.target.value)} aria-invalid={wrong || undefined} aria-describedby={wrong ? "ma-address-error" : "ma-address-help"} />
+            {wrong ? <p className="error" id="ma-address-error" role="alert">Escribe una dirección completa, o @ y el dominio de la empresa.</p>
+              : <p className="muted" id="ma-address-help">Una dirección, como ventas@empresa.pe, o @empresa.pe para todas las de esa empresa.</p>}</div>
+          <button className="btn primary" disabled={saving}>Añadir remitente</button>
+        </form>
+      ) : null}
+      {senders.length ? (
+        <div className="card table-card"><div className="table-wrap"><table className="table">
+          <caption className="sr">Remitentes autorizados</caption>
+          <thead><tr><th scope="col">Remitente</th><th scope="col">Qué acepta</th><th scope="col"><span className="sr">Acciones</span></th></tr></thead>
+          <tbody>
+            {senders.map((s) => (
+              <tr key={s.id}>
+                <th scope="row" className="wide">{s.address}</th>
+                <td data-label="Qué acepta">{s.address.startsWith("@") ? "Todas las direcciones de ese dominio" : "Solo esa dirección"}</td>
+                <td>{boss ? <button type="button" className="btn small" onClick={() => void commit({ method: "DELETE", path: `/mailbox/senders/${s.id}`, message: `Ya no se aceptan correos de ${s.address}.` })}>Quitar<span className="sr"> {s.address}</span></button> : null}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table></div></div>
+      ) : <Empty>No hay remitentes. Sin ninguno en la lista, no se lee ningún correo.</Empty>}
+      <p className="muted">Lo que llegue de cualquier otra dirección no se descarga ni se guarda. Quitar un remitente no borra los correos que ya entraron.</p>
+    </>
+  );
+}
+
+function Keep({ boss, days }: { boss: boolean; days: number }) {
+  const [text, setText] = useState(days ? String(days) : "");
+  const [tried, setTried] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const value = Number(text);
+  const valid = /^\d+$/.test(text.trim()) && value >= MIN_DAYS && value <= MAX_DAYS;
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setTried(true);
+    if (!valid) return document.getElementById("ma-days")?.focus();
+    setSaving(true);
+    await commit({ method: "PUT", path: "/mailbox/days", body: { days: value }, message: `Los correos recibidos se borran a los ${value} días.` });
+    setSaving(false);
+  };
+  if (!boss) return <p>{days ? `Los correos recibidos se borran a los ${days} días.` : "Todavía no se ha elegido cuándo se borran los correos."}</p>;
+  return (
+    <form className="card toolbar" noValidate onSubmit={save}>
+      <div className="field grow"><label htmlFor="ma-days">Días que se guarda un correo</label>
+        <input id="ma-days" type="number" inputMode="numeric" min={MIN_DAYS} max={MAX_DAYS} value={text} onChange={(e) => setText(e.target.value)} aria-invalid={(tried && !valid) || undefined} aria-describedby={tried && !valid ? "ma-days-error" : "ma-days-help"} />
+        {tried && !valid ? <p className="error" id="ma-days-error" role="alert">Escribe un número de {MIN_DAYS} a {MAX_DAYS}.</p>
+          : <p className="muted" id="ma-days-help">Pasado el plazo se borra de este sistema, también si está pendiente. El pedido que salió de él se queda, y el original sigue en Outlook.</p>}</div>
+      <button className="btn primary" disabled={saving || text === String(days)}>Guardar plazo</button>
+    </form>
   );
 }
 

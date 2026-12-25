@@ -4,7 +4,7 @@ import { Settings, type View } from "@/components/screens/settings";
 
 export const metadata: Metadata = { title: "Ajustes y registro" };
 
-const VIEWS: View[] = ["registro", "feriados", "catalogo", "cuentas"];
+const VIEWS: View[] = ["registro", "feriados", "catalogo", "correo", "cuentas"];
 
 export default async function Page({ searchParams }: { searchParams: Promise<{ vista?: string }> }) {
   const { vista } = await searchParams;

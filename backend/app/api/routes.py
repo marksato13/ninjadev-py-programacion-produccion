@@ -273,7 +273,7 @@ def sample_mails(db: Writer, user: User) -> out.ChangeOut:
     if not demo.enabled(db):
         raise RuleError(404, "Esta base no es de ejemplo.")
     now = clock.now()
-    arrived = [m for raw in ejemplo.mails(now.date()) if (m := correo.receive(db, raw, now, lector.simulated))]
+    arrived = [m for raw in ejemplo.mails(now.date()) if (m := correo.receive(db, lector.read(raw), now, lector.simulated))]
     if not arrived:
         raise RuleError(409, "Los correos de ejemplo ya están en la bandeja.")
     return _done(db, correo.note(db, user, len(arrived)))
@@ -287,6 +287,31 @@ def prepare_mail(data: body.PrepareIn, db: Writer, user: User) -> out.ChangeOut:
     if day is None:
         raise RuleError(409, "No hay un próximo día de trabajo en el calendario.")
     return _done(db, correo.save(db, user, now, data.kind, day, *informes.write(db, now, data.kind, day)))
+
+
+@router.get("/mailbox", tags=["correo"])
+def mailbox(db: Reader, user: User) -> out.MailboxOut:
+    last, days, senders = correo.check(db), correo.keep_days(db), correo.senders(db)
+    state = "apagado" if last is None else "incompleto" if not days or not senders else "falla" if last.problem else "conectado"
+    return out.MailboxOut(
+        state=state, read=last.read_at if last else None, problem=last.problem if last else "", days=days,  # type: ignore[arg-type]
+        senders=[out.SenderOut(id=s.id, address=s.address) for s in senders],
+    )
+
+
+@router.post("/mailbox/senders", status_code=201, tags=["correo"])
+def add_sender(data: body.SenderIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    return _done(db, correo.add_sender(db, user, data.address))
+
+
+@router.delete("/mailbox/senders/{sender}", tags=["correo"])
+def remove_sender(sender: Id, db: Writer, user: Supervisor) -> out.ChangeOut:
+    return _done(db, correo.remove_sender(db, user, sender))
+
+
+@router.put("/mailbox/days", tags=["correo"])
+def keep_mails(data: body.KeepIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    return _done(db, correo.set_keep_days(db, user, data.days))
 
 
 @router.put("/mails/{mail}", tags=["correo"])
