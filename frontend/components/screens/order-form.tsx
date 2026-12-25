@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { toFit, type BreakdownInput } from "@/lib/api";
+import { toFit, type ApiMail, type BreakdownInput } from "@/lib/api";
 import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
 import { checkRows, parseRows, type Problem } from "@/lib/paste";
@@ -17,7 +17,7 @@ import { useShell } from "../shell";
 import { commit, notify, usePlan, usePreview } from "../store";
 import { Bar, Empty, Notice, PageHead, Pill } from "../ui";
 
-type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId };
+type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId | "" };
 const emptyLine = (key: number): LineForm => ({ key, opp: "", product: "", qty: "", family: "fibra" });
 const emptyHead = { id: "", quote: "", customer: "", priority: "normal" as Priority, commercial: "", planned: "" };
 
@@ -33,12 +33,23 @@ const SAMPLE_TEXT = [
   "OPP-0215\tPoste metálico 3 m\t10\tPINTURA\tBase y franjas\t40\tunidad",
 ].join("\n");
 
-type Draft = { user: string; head: typeof emptyHead; lines: LineForm[]; text: string };
+type Origin = { id: number; sender: string; ai: boolean };
+type Draft = { user: string; head: typeof emptyHead; lines: LineForm[]; text: string; mail: Origin | null };
 /** Lo escrito sin guardar sobrevive a cambiar de pantalla; se pierde al recargar. */
 const draft: { current: Draft | null } = { current: null };
 /** El formulario que está en pantalla, si hay: «Deshacer» puede pulsarse desde otra. */
 const shown: { current: ((saved: Draft) => void) | null } = { current: null };
 const undoTo = (saved: Draft) => { draft.current = saved; shown.current?.(saved); };
+/** Deja en el formulario lo que se leyó de un correo. La familia no viene en él: la elige una persona. */
+export function openMail(user: string, { id, sender, read_with, draft: read }: ApiMail) {
+  const before = draft.current?.user === user && draft.current.mail?.id !== id ? draft.current : null;
+  draft.current = {
+    user, mail: { id, sender, ai: read_with === "ia" }, text: read?.breakdown ?? "",
+    head: { ...emptyHead, id: read?.number ?? "", quote: read?.quote ?? "", customer: read?.customer ?? "", commercial: read?.commercial ?? "", planned: read?.planned ?? "" },
+    lines: read?.lines?.length ? read.lines.map((l, key) => ({ key, opp: l.code ?? "", product: l.product, qty: l.quantity, family: "" })) : [{ ...emptyLine(0), family: "" }],
+  };
+  if (before) notify("El correo reemplazó lo que habías escrito.", () => undoTo(before));
+}
 const nextId = (ids: string[], prefix: string) => {
   const last = Math.max(0, ...ids.map((id) => Number(id.match(/\d+$/)?.[0] ?? 0)));
   return (step: number) => `${prefix}-${String(last + step).padStart(4, "0")}`;
@@ -59,6 +70,7 @@ export function OrderForm() {
   const [head, setHead] = useState(saved?.head ?? emptyHead);
   const [lines, setLines] = useState(saved?.lines ?? [emptyLine(0)]);
   const [text, setText] = useState(saved?.text ?? "");
+  const [mail, setMail] = useState(saved?.mail ?? null);
   const [tried, setTried] = useState(false);
 
   const today = DAYS[NOW.day].iso;
@@ -78,6 +90,7 @@ export function OrderForm() {
     else if (lines.some((l, j) => j < i && l.opp.trim() === opp)) errors[`opp-${line.key}`] = `${opp} está repetida.`;
     if (!line.product.trim()) errors[`product-${line.key}`] = "Escribe el producto.";
     if (!/^[1-9]\d{0,5}$/.test(line.qty)) errors[`qty-${line.key}`] = "Escribe un número entero mayor que cero.";
+    if (!line.family) errors[`family-${line.key}`] = "Elige la familia.";
   });
 
   const known = useMemo(() => lines.map((l) => ({ opp: l.opp.trim(), product: l.product, qty: Number(l.qty) })), [lines]);
@@ -87,13 +100,13 @@ export function OrderForm() {
 
   /* El reparto lo calcula el servidor con las líneas completas y las filas correctas. */
   const draftOrder = ((): BreakdownInput | null => {
-    const ready = lines.filter((l) => l.opp.trim() && l.product.trim() && !errors[`opp-${l.key}`] && !errors[`qty-${l.key}`]);
+    const ready = lines.filter((l) => l.opp.trim() && l.product.trim() && !errors[`opp-${l.key}`] && !errors[`qty-${l.key}`] && l.family);
     const activities = rows.filter((r) => !r.problems.length && ready.some((l) => l.opp.trim() === r.row.opp)).map(({ row, area }) => ({
       row: row.line, line: row.opp, quantity: Number(row.qty), area: area!, name: row.name, minutes: Number(row.minutes),
       kind: /^lote$/i.test(row.kind) ? "por_lote" as const : "por_unidad" as const,
     }));
     if (!activities.length) return null;
-    return { lines: ready.map((l) => ({ code: l.opp.trim(), product: l.product.trim(), quantity: Number(l.qty), family: l.family })), activities };
+    return { lines: ready.map((l) => ({ code: l.opp.trim(), product: l.product.trim(), quantity: Number(l.qty), family: l.family as FamilyId })), activities };
   })();
   const preview = usePreview("/orders/preview", draftOrder, (api) => toFit(api, DAYS));
   const { tasks: placed, unplaced } = preview.data ?? { tasks: [], unplaced: 0 };
@@ -109,22 +122,22 @@ export function OrderForm() {
     setText(raw.join("\n"));
   };
 
-  const dirty = Boolean(text || Object.entries(head).some(([k, v]) => v !== emptyHead[k as keyof typeof emptyHead]) || lines.length > 1 || lines[0].opp || lines[0].product || lines[0].qty);
-  useEffect(() => { draft.current = dirty ? { user: user.user, head, lines, text } : null; }, [dirty, head, lines, text, user.user]);
-  const restore = (saved: Draft) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
+  const dirty = Boolean(mail || text || Object.entries(head).some(([k, v]) => v !== emptyHead[k as keyof typeof emptyHead]) || lines.length > 1 || lines[0].opp || lines[0].product || lines[0].qty);
+  useEffect(() => { draft.current = dirty ? { user: user.user, head, lines, text, mail } : null; }, [dirty, head, lines, text, mail, user.user]);
+  const restore = (saved: Draft) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); setMail(saved.mail); };
   useEffect(() => {
-    shown.current = (saved) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); };
+    shown.current = (saved) => { setHead(saved.head); setLines(saved.lines); setText(saved.text); setMail(saved.mail); };
     return () => { shown.current = null; };
   }, []);
   const clear = () => {
-    const before = { user: user.user, head, lines, text };
-    restore({ user: user.user, head: emptyHead, lines: [emptyLine(0)], text: "" });
+    const before = { user: user.user, head, lines, text, mail };
+    restore({ user: user.user, head: emptyHead, lines: [emptyLine(0)], text: "", mail: null });
     setTried(false);
     notify("Formulario vacío.", () => undoTo(before));
   };
 
   const fillSample = () => {
-    const before = { user: user.user, head, lines, text };
+    const before = { user: user.user, head, lines, text, mail };
     const opp = nextId(plan.opps.map((o) => o.id), "OPP");
     setHead({ id: nextId(plan.orders.map((o) => o.id), "PV")(1), quote: "COT-1192", customer: "Cliente inventado", priority: "normal", commercial: inDays(10), planned: inDays(8) });
     setLines([
@@ -132,6 +145,7 @@ export function OrderForm() {
       { key: 1, opp: opp(2), product: "Poste metálico 3 m", qty: "10", family: "poste" },
     ]);
     setText(SAMPLE_TEXT.replace(/OPP-021[45]/g, (id) => opp(id === "OPP-0214" ? 1 : 2)));
+    setMail(null);
     setTried(false);
     if (dirty) notify("El ejemplo reemplazó lo que habías escrito.", () => undoTo(before));
   };
@@ -159,7 +173,7 @@ export function OrderForm() {
     setSaving(true);
     const done = await commit({
       path: "/orders", message: `${id} guardado y programado.`,
-      body: { ...draftOrder, number: id, quote: head.quote.trim(), customer: head.customer.trim(), priority: head.priority, commercial: head.commercial, planned: head.planned || null },
+      body: { ...draftOrder, number: id, quote: head.quote.trim(), customer: head.customer.trim(), priority: head.priority, commercial: head.commercial, planned: head.planned || null, mail: mail?.id ?? null },
     });
     setSaving(false);
     if (!done) return;
@@ -181,6 +195,11 @@ export function OrderForm() {
         <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
       </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>
 
+      {mail ? (
+        <Notice tone="idle" title={`Borrador del correo de ${mail.sender}`}>
+          <p>{mail.ai ? "Lo leyó la IA de prueba y puede equivocarse. " : ""}Compáralo con el correo y completa la familia y lo que falte. No se guarda nada hasta que pulses «Guardar y programar».</p>
+        </Notice>
+      ) : null}
       {tried && blocked ? (
         <Notice tone="bad" live title="Falta corregir algo antes de guardar">
           <ul>
@@ -214,7 +233,7 @@ export function OrderForm() {
               <div className="field"><label htmlFor={`opp-${line.key}`}>O.P.P.</label><input {...field(`opp-${line.key}`)} value={line.opp} onChange={(e) => setLine(line.key, { opp: e.target.value })} autoComplete="off" />{error(`opp-${line.key}`)}</div>
               <div className="field grow"><label htmlFor={`product-${line.key}`}>Producto</label><input {...field(`product-${line.key}`)} value={line.product} onChange={(e) => setLine(line.key, { product: e.target.value })} autoComplete="off" />{error(`product-${line.key}`)}</div>
               <div className="field"><label htmlFor={`qty-${line.key}`}>Cantidad</label><input {...field(`qty-${line.key}`)} inputMode="numeric" value={line.qty} onChange={(e) => setLine(line.key, { qty: e.target.value })} autoComplete="off" />{error(`qty-${line.key}`)}</div>
-              <div className="field"><label htmlFor={`family-${line.key}`}>Familia</label><select id={`family-${line.key}`} value={line.family} onChange={(e) => setLine(line.key, { family: e.target.value as FamilyId })}>{Object.entries(FAMILIES).map(([id, f]) => <option key={id} value={id}>{f.name}</option>)}</select></div>
+              <div className="field"><label htmlFor={`family-${line.key}`}>Familia</label><select {...field(`family-${line.key}`)} value={line.family} onChange={(e) => setLine(line.key, { family: e.target.value as FamilyId })}>{line.family ? null : <option value="">Elige la familia</option>}{Object.entries(FAMILIES).map(([id, f]) => <option key={id} value={id}>{f.name}</option>)}</select>{error(`family-${line.key}`)}</div>
               <button type="button" className="icon-btn" aria-label={`Quitar la línea ${i + 1}`} disabled={lines.length === 1} onClick={() => setLines(lines.filter((l) => l.key !== line.key))}><Icon name="trash" /></button>
             </li>
           ))}

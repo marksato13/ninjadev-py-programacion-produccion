@@ -3,7 +3,8 @@ import pytest
 from .conftest import ok
 
 ROUTES = [
-    ("GET", "/session"), ("GET", "/plan"), ("GET", "/plan/version"), ("POST", "/orders"), ("POST", "/orders/preview"),
+    ("GET", "/session"), ("GET", "/plan"), ("GET", "/plan/version"), ("GET", "/mails"), ("POST", "/mails/sample"), ("POST", "/mails/sheet"), ("PUT", "/mails/1"),
+    ("POST", "/orders"), ("POST", "/orders/preview"),
     ("POST", "/lines/OPP-0201/deliveries"), ("POST", "/reschedule/preview"), ("POST", "/reschedule"), ("PUT", "/blocks/1/people"),
     ("PUT", "/areas/con/days/2026-12-02/present"), ("PUT", "/areas/con/days/2026-12-02/overtime"), ("POST", "/areas/con/staff"),
     ("PUT", "/blocks/1/progress"), ("POST", "/waits"), ("POST", "/waits/1/close"), ("POST", "/changes/1/undo"), ("POST", "/demo/reset"),
