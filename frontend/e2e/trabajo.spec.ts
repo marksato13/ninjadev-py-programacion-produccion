@@ -1,6 +1,5 @@
-import { readFileSync } from "node:fs";
-
 import { enter, expect, test, toast, undo } from "./base";
+import { excelRows } from "./excel";
 
 test("rf02 y rf03: registrar un pedido con pegado, corregir los errores y verlo en la semana", async ({ page }) => {
   await enter(page, "/pedidos", "Planificación");
@@ -118,10 +117,10 @@ test("rf06, rf07 y rf17: lo asignado llega igual a la hoja, al texto y al archiv
   await expect(toast(page)).toContainText("Texto copiado");
   expect(await page.evaluate(() => navigator.clipboard.readText())).toMatch(/OPP-0207, Vaciado, segundo lote.*3 pers\., 180 min/);
   const wait = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Descargar para Excel" }).click();
+  await page.getByRole("button", { name: "Descargar Excel" }).click();
   const file = await wait;
-  expect(file.suggestedFilename()).toBe("hoja-2026-12-02.csv");
-  expect(readFileSync(await file.path(), "utf8")).toMatch(/"OPP-0207";"Vaciado, segundo lote".*"3";"180"/);
+  expect(file.suggestedFilename()).toBe("hoja-2026-12-02.xlsx");
+  expect(excelRows(await file.path()).find((r) => r[0] === "OPP-0207" && r[1] === "Vaciado, segundo lote")!.slice(4, 6)).toEqual(["3", "180"]);
 });
 
 test("rn09: las horas extra cubren lo que falta y un valor imposible no se guarda", async ({ page }) => {

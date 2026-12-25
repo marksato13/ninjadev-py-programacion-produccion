@@ -6,16 +6,19 @@ import { DAYS, dayLabel, NEXT, nextName, NOW, shiftText } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
 import { loadOf } from "@/lib/plan";
 import { areaOf, AREAS, WAIT_REASONS } from "@/lib/reference";
-import { sheetCsv, sheetRows, sheetText } from "@/lib/sheet";
+import { sheetRows, sheetText } from "@/lib/sheet";
+import { dayBook } from "@/lib/workbook";
 
 import { Logo } from "../logo";
 import { useShell } from "../shell";
 import { notify, usePlan } from "../store";
-import { download, Empty, PageHead } from "../ui";
+import { Empty, PageHead } from "../ui";
+import { useDownloadBook } from "../use-download-book";
 
 export function DaySheet() {
   const plan = usePlan();
   const { brand } = useShell();
+  const downloadBook = useDownloadBook();
   const [day, setDay] = useState(NEXT);
   const [area, setArea] = useState("");
   const [split, setSplit] = useState(false);
@@ -38,7 +41,7 @@ export function DaySheet() {
         title="Hoja del día"
         actions={<>
           <button type="button" className="btn" disabled={!rows.length} onClick={copy}>Copiar como texto</button>
-          <button type="button" className="btn" disabled={!rows.length} onClick={() => download(`hoja-${DAYS[day].iso}.csv`, sheetCsv(rows))}>Descargar para Excel</button>
+          <button type="button" className="btn" disabled={!rows.length} onClick={() => downloadBook(`hoja-${DAYS[day].iso}.xlsx`, dayBook(rows, day))}>Descargar Excel</button>
           <button type="button" className="btn primary" disabled={!rows.length} onClick={() => window.print()}>Imprimir en A4</button>
         </>}
       >

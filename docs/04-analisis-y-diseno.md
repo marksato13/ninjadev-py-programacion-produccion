@@ -229,8 +229,8 @@ Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor 
 | RF-04 Reparto | CU-02 | `blocks` | `POST /orders` | `motor/test_reprogramar` | Hecho |
 | RF-05 Reprogramar | CU-04 | `blocks`, `reschedules` | `/reschedule/preview`, `/reschedule` | `test_programa`, `motor/test_reprogramar` | Hecho |
 | RF-06 Personas | CU-05 | `blocks.people` | `PUT /blocks/{id}/people` | `test_programa` | Hecho |
-| RF-20 Excel de la semana | CU-06 | `blocks`, `progress` | `GET /plan` | `frontend/lib`, `frontend/e2e` | Hecho, en CSV que abre Excel |
-| RF-07, RF-17 Hoja, texto y Excel del día | CU-06 | `blocks` | `GET /plan` da los horarios | `motor/test_plan`, `frontend/lib` | La hoja se arma en la pantalla |
+| RF-20 Excel de la semana | CU-06 | `blocks`, `progress` | `GET /plan` | `frontend/lib`, `frontend/e2e` | Hecho, en `.xlsx` con formato propio; el de la empresa espera su archivo (#56) |
+| RF-07, RF-17 Hoja, texto y Excel del día | CU-06 | `blocks` | `GET /plan` da los horarios | `motor/test_plan`, `frontend/lib` | La hoja y el `.xlsx` se arman en la pantalla |
 | RF-08 Avance | CU-07 | `progress` | `PUT /blocks/{id}/progress` | `test_programa` | Hecho |
 | RF-09, RF-16 Atrasos y SPI | CU-10 | `baseline_blocks`, `progress` | `GET /plan` da los datos | `motor/test_plan`, `frontend/lib` | El índice se calcula en la pantalla |
 | RF-10 Esperas | CU-08 | `waits`, `wait_reasons` | `POST /waits`, `/waits/{id}/close` | `test_programa` | Hecho |

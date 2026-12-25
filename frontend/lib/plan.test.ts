@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { strFromU8, unzipSync } from "fflate";
+import type { Row } from "write-excel-file/universal-single-thread";
+
 import { toSimulations } from "./api.ts";
 import { clockAt, DAYS, NEXT, nextName, NOW, setCalendar, shiftHours, shiftText, workedUntil } from "./calendar.ts";
 import { photo, samplePlan } from "./fixture.ts";
@@ -8,9 +11,12 @@ import { parseMinutes } from "./format.ts";
 import { checkRows, parseRows } from "./paste.ts";
 import { capacity, duration, earned, loadOf, oppStatus, overdue, overloads, pctOf, slotLabel, weekScore } from "./plan.ts";
 import { AREAS } from "./reference.ts";
-import { programCsv, sheetCsv, sheetRows, sheetText } from "./sheet.ts";
+import { sheetRows, sheetText } from "./sheet.ts";
+import { dayBook, programBook, writeBook } from "./workbook.ts";
 
 samplePlan();
+
+const values = (rows: Row[]) => rows.map((r) => r.map((c) => (c && typeof c === "object" && "value" in c ? c.value : undefined)));
 
 test("rn09: 48 horas por persona y semana, sin domingo", () => {
   assert.equal(DAYS.slice(0, 6).reduce((n, d) => n + d.minutes, 0), 48 * 60);
@@ -159,19 +165,17 @@ test("rf03: rechaza filas incompletas y órdenes ajenas", () => {
 test("rf17: la hoja, el mensaje y el Excel coinciden en orden, actividad y duración", () => {
   const rows = sheetRows(samplePlan(), 2);
   assert.ok(rows.length > 15);
-  const csv = sheetCsv(rows).split("\r\n").slice(1).map((l) => l.slice(1, -1).split('";"'));
+  const book = dayBook(rows, 2);
+  const excel = values(book.rows.slice(book.head, book.last)).filter((l) => l[2] !== undefined);
+  assert.equal(excel.length, rows.length);
   const text = sheetText(rows, 2).split("\n").filter((l) => l.includes("OPP-"));
   assert.equal(text.length, rows.length);
   rows.forEach((row, i) => {
-    assert.deepEqual([csv[i][1], csv[i][2], csv[i][6]], [row.opp, row.name, String(row.minutes ?? "")]);
+    assert.deepEqual([excel[i][0], excel[i][2], excel[i][5]], [row.opp, row.time, row.minutes ?? undefined]);
+    assert.ok(String(excel[i][1]).startsWith(row.name));
     assert.ok(text[i].includes(`${row.opp}`) && text[i].includes(row.name) && text[i].startsWith(row.time));
     if (row.minutes !== null) assert.ok(text[i].endsWith(`${row.minutes} min`));
   });
-});
-
-test("rf20: el Excel no ejecuta fórmulas escritas en un pedido", () => {
-  const [row] = sheetRows(samplePlan(), 2);
-  assert.ok(sheetCsv([{ ...row, name: '=HYPERLINK("x")' }]).includes(`"'=HYPERLINK(""x"")"`));
 });
 
 test("rn09: lo que empieza en el turno y no cabe entero se dice, sin inventar una hora de fin", () => {
@@ -200,10 +204,34 @@ test("rf03: un área con nombre de función de JavaScript es un error, no un fal
   assert.ok(row.problems.some((p) => p.field === "area"));
 });
 
-test("rf20: el archivo de la semana lleva una fila por actividad y no deja pasar fórmulas", () => {
+test("rf20: el Excel de la semana lleva una fila por actividad, con números que se pueden sumar", () => {
+  const plan = samplePlan();
+  const book = programBook(plan, [0, 1]);
+  const items = values(book.rows.slice(book.head));
+  assert.equal(items.length, plan.tasks.filter((t) => t.day < 2).length);
+  assert.ok(items[0][0] instanceof Date);
+  assert.equal((items[0][0] as Date).toISOString().slice(0, 10), "2026-11-30");
+  assert.ok(items.some((l) => typeof l[9] === "number") && items.some((l) => l[10] === 1));
+  assert.ok(book.rows.every((r) => r.length === book.widths.length));
+});
+
+const days = [...new Set(samplePlan().tasks.map((t) => t.day))].toSorted((a, b) => a - b);
+
+test("rf17: se puede escribir el Excel de todos los días, también con esperas y sin nada", async () => {
+  const plan = samplePlan();
+  for (const day of days) assert.ok((await writeBook(dayBook(sheetRows(plan, day), day))).size > 1000);
+  assert.ok((await writeBook(programBook({ ...plan, tasks: [] }, days))).size > 1000);
+});
+
+test("rf20: el Excel no ejecuta fórmulas escritas en un pedido", async () => {
   const plan = samplePlan();
   plan.opps = plan.opps.map((o) => ({ ...o, product: "=1+1" }));
-  const lines = programCsv(plan, [0, 1]).split("\r\n");
-  assert.equal(lines.length, 1 + plan.tasks.filter((t) => t.day < 2).length);
-  assert.ok(lines[1].startsWith('"2026-11-30";') && lines[1].includes(`"'=1+1"`));
+  const files = unzipSync(new Uint8Array(await (await writeBook(programBook(plan, days))).arrayBuffer()));
+  const sheet = strFromU8(files["xl/worksheets/sheet1.xml"]);
+  assert.ok(!sheet.includes("<f>") && !sheet.includes("<f "));
+  assert.ok(Object.values(files).some((f) => strFromU8(f).includes("=1+1")));
+  assert.match(sheet, /fitToPage="1"/);
+  assert.match(sheet, /<pageMargins left="0.4"/);
+  assert.match(sheet, /<pageSetup [^>]*fitToHeight="0"/);
+  assert.match(strFromU8(files["xl/workbook.xml"]), /_xlnm\.Print_Titles.*'Programa'!\$4:\$4/);
 });
