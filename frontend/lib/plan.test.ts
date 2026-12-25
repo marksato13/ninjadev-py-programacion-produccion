@@ -7,7 +7,7 @@ import type { Row } from "write-excel-file/universal-single-thread";
 import { toSimulations } from "./api.ts";
 import { clockAt, DAYS, NEXT, nextName, NOW, setCalendar, shiftHours, shiftText, workedUntil } from "./calendar.ts";
 import { photo, samplePlan } from "./fixture.ts";
-import { parseMinutes } from "./format.ts";
+import { index, parseMinutes } from "./format.ts";
 import { checkRows, parseRows } from "./paste.ts";
 import { capacity, duration, earned, loadOf, oppStatus, overdue, overloads, pctOf, slotLabel, weekScore } from "./plan.ts";
 import { AREAS } from "./reference.ts";
@@ -72,6 +72,16 @@ test("rf16: el cumplimiento cambia con lo que se mide y con el plan de referenci
   const better = { ...plan, progress: { ...plan.progress, [lateId]: { pct: 100 } } };
   assert.ok(weekScore(better).spi! > base.spi!);
   assert.notEqual(weekScore(plan, "original", "minutos").earned, base.earned);
+});
+
+test("rf09 y rf16: el correo dice lo mismo que las pantallas (backend/tests/api/test_correo.py)", () => {
+  const plan = samplePlan();
+  const week = weekScore(plan);
+  assert.deepEqual([index(week.spi!), Math.round(week.done * 100), Math.round(week.due * 100), overdue(plan).length], ["0,91", 36, 39, 5]);
+  const status = (text: string) => plan.opps.filter((o) => oppStatus(plan, o).text === text).map((o) => o.id);
+  assert.deepEqual(["No llega a su fecha", "No cabe", "En espera", "Atrasado", "En riesgo"].map(status), [
+    [], ["OPP-0203", "OPP-0208", "OPP-0212"], ["OPP-0210", "OPP-0211"], ["OPP-0202", "OPP-0205"], [],
+  ]);
 });
 
 test("horario: nadie hace dos actividades a la vez en un área de una persona", () => {

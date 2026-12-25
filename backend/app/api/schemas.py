@@ -108,6 +108,10 @@ class MailIn(Input):
     discarded: bool
 
 
+class PrepareIn(Input):
+    kind: Literal["hoja", "riesgos", "semana"]
+
+
 class LineEditIn(Input):
     """Lo que no se manda se queda como está."""
 

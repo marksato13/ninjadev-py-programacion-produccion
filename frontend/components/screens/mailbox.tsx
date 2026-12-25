@@ -4,8 +4,8 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
-import type { ApiMail, ApiMails } from "@/lib/api";
-import { hhmm, isoLabel } from "@/lib/calendar";
+import type { ApiMail, ApiMails, ApiPrepared } from "@/lib/api";
+import { hhmm } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 
 import { useShell } from "../shell";
@@ -16,6 +16,8 @@ import { openMail } from "./order-form";
 const when = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 const STATUS = { pendiente: { tone: "warn", text: "Pendiente" }, registrado: { tone: "ok", text: "Registrado" }, descartado: { tone: "idle", text: "Descartado" } } as const;
 
+type Run = (job: () => Promise<unknown>) => void;
+
 /** Qué se entendió del correo, dicho para quien va a revisarlo. */
 function reading({ read_with, draft }: ApiMail): string {
   if (read_with === "nada") return "No se reconoció un pedido.";
@@ -23,7 +25,7 @@ function reading({ read_with, draft }: ApiMail): string {
   return read_with === "tabla" ? `Se leyó el desglose: ${lines}.` : `La IA de prueba encontró ${lines}. Falta el desglose de actividades.`;
 }
 
-function Inbound({ mail, busy, run }: { mail: ApiMail; busy: boolean; run: (job: () => Promise<unknown>) => void }) {
+function Inbound({ mail, busy, run }: { mail: ApiMail; busy: boolean; run: Run }) {
   const { user } = useShell();
   const router = useRouter();
   const discarded = mail.status === "descartado";
@@ -57,19 +59,54 @@ function Inbound({ mail, busy, run }: { mail: ApiMail; busy: boolean; run: (job:
   );
 }
 
+const copy = (text: string) => navigator.clipboard.writeText(text).then(() => notify("Texto copiado."), () => notify("El navegador no dejó copiar. Selecciona el texto a mano."));
+
+/** Lo que el sistema prepara solo. El más reciente se ve al abrirlo; los anteriores, por su asunto. */
+function Prepared({ kind, title, when: note, mails, busy, run }: { kind: ApiPrepared["kind"]; title: string; when: string; mails: ApiPrepared[]; busy: boolean; run: Run }) {
+  const own = mails.filter((m) => m.kind === kind);
+  return (
+    <section className="card">
+      <h2>{title}</h2>
+      <div className="stack">
+        <p className="muted">{note}</p>
+        <div className="row">
+          <button type="button" className="btn" disabled={busy} onClick={() => run(() => commit({ path: "/mails/prepare", body: { kind }, message: "Preparado. No se envió.", undoable: false }))}>
+            {own.length ? "Rehacer con el programa actual" : "Preparar ahora"}<span className="sr"> {title}</span>
+          </button>
+        </div>
+        {own.length ? (
+          <ul className="mails">
+            {own.map((m) => (
+              <li key={m.id} className="mail">
+                <h3>{m.subject}</h3>
+                <p className="muted">Preparado el {when.format(new Date(m.prepared))}. No se envió.</p>
+                <details>
+                  <summary>Leer el texto<span className="sr"> de {m.subject}</span></summary>
+                  <p className="mail-body">{m.body}</p>
+                </details>
+                <div className="row"><button type="button" className="btn" onClick={() => copy(m.body)}>Copiar el texto<span className="sr"> de {m.subject}</span></button></div>
+              </li>
+            ))}
+          </ul>
+        ) : <Empty>Todavía no hay ninguno preparado.</Empty>}
+      </div>
+    </section>
+  );
+}
+
 export function Mailbox() {
   const { data, error } = useRemote<ApiMails>("/mails");
   const { demo } = useShown()!;
   const [busy, setBusy] = useState(false);
   const run = async (job: () => Promise<unknown>) => { setBusy(true); await job(); setBusy(false); };
-  const copy = (text: string) => navigator.clipboard.writeText(text).then(() => notify("Texto copiado."), () => notify("El navegador no dejó copiar. Selecciona el texto a mano."));
+  const shared = { mails: data?.outbound ?? [], busy, run };
   const waiting = data?.inbound.filter((m) => m.status === "pendiente").length ?? 0;
 
   return (
     <div className="stack wide-gap">
       <PageHead icon="mail" title="Correo" actions={demo ? (
         <button type="button" className="btn" disabled={busy} onClick={() => run(() => commit({ path: "/mails/sample", message: "Llegaron los correos de ejemplo.", undoable: false }))}>Traer correos de ejemplo</button>
-      ) : null}>Los pedidos que llegan por correo y la hoja que se prepara cada tarde</PageHead>
+      ) : null}>Los pedidos que llegan por correo y lo que el sistema prepara para enviar</PageHead>
       <Notice tone="idle" title="Modo de prueba"><p>No hay un buzón conectado: no entra ni sale ningún correo real.</p></Notice>
       {error ? <Notice tone="bad" live title={error}><p>La bandeja no se pudo cargar.</p></Notice> : null}
       {!data ? (error ? null : <div className="ghost" role="status"><span className="sr">Cargando el correo</span></div>) : (
@@ -79,28 +116,11 @@ export function Mailbox() {
             {data.inbound.length ? <ul className="mails">{data.inbound.map((m) => <Inbound key={m.id} mail={m} busy={busy} run={run} />)}</ul>
               : <Empty>Cuando llegue un pedido por correo, aquí verás el borrador para revisarlo.</Empty>}
           </section>
-          <section className="card">
-            <h2>Hoja del día siguiente</h2>
-            <div className="stack">
-              <p className="muted">Se prepara sola desde las {hhmm(data.sheet_at)} los días de trabajo.</p>
-              <div className="row"><button type="button" className="btn" disabled={busy} onClick={() => run(() => commit({ path: "/mails/sheet", message: "Hoja preparada.", undoable: false }))}>{data.outbound.length ? "Rehacer con el programa actual" : "Preparar ahora"}</button></div>
-              {data.outbound.length ? (
-                <ul className="mails">
-                  {data.outbound.map((m, i) => (
-                    <li key={m.id} className="mail">
-                      <h3>{m.subject}</h3>
-                      <p className="muted">Preparada el {when.format(new Date(m.prepared))}. No se envió.</p>
-                      <details open={i === 0}>
-                        <summary>Leer la hoja del {isoLabel(m.day)}</summary>
-                        <p className="mail-body">{m.body}</p>
-                      </details>
-                      <div className="row"><button type="button" className="btn" onClick={() => copy(m.body)}>Copiar el texto<span className="sr"> de la hoja del {isoLabel(m.day)}</span></button></div>
-                    </li>
-                  ))}
-                </ul>
-              ) : <Empty>Todavía no hay ninguna hoja preparada.</Empty>}
-            </div>
-          </section>
+          <div className="stack wide-gap">
+            <Prepared {...shared} kind="riesgos" title="Aviso de O.P.P. en riesgo" when={`Se prepara solo desde las ${hhmm(data.risks_at)} los días de trabajo.`} />
+            <Prepared {...shared} kind="hoja" title="Hoja del día siguiente" when={`Se prepara sola desde las ${hhmm(data.sheet_at)} los días de trabajo.`} />
+            <Prepared {...shared} kind="semana" title="Resumen de la semana" when={`Se prepara solo el último día de trabajo de la semana, desde las ${hhmm(data.week_at)}.`} />
+          </div>
         </div>
       )}
     </div>

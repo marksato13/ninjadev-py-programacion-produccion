@@ -44,8 +44,9 @@ test("lo que lee la IA de prueba se avisa, no reemplaza en silencio y no guarda 
 
 test("rf17: la hoja del día siguiente se prepara y un correo se descarta y se recupera", async ({ page }) => {
   await enter(page, "/correo");
-  await page.getByRole("button", { name: "Preparar ahora" }).click();
+  await page.getByRole("button", { name: "Preparar ahora Hoja del día siguiente" }).click();
   await expect(page.getByRole("heading", { name: "Trabajo del miércoles 02/12/2026" })).toBeVisible();
+  await page.getByText("Leer el texto de Trabajo del miércoles").click();
   await expect(page.getByText("08:00 a 11:30: OPP-0206")).toBeVisible();
   await page.getByRole("button", { name: "Traer correos de ejemplo" }).click();
   const other = mail(page, "Consulta sobre horario de recepción");
@@ -54,4 +55,19 @@ test("rf17: la hoja del día siguiente se prepara y un correo se descarta y se r
   await expect(other.getByText("Descartado", { exact: true })).toBeVisible();
   await other.getByRole("button", { name: /^Recuperar/ }).click();
   await expect(other.getByText("Pendiente", { exact: true })).toBeVisible();
+});
+
+test("rf09 y rf16: el aviso y el resumen se preparan sin enviar y se rehacen con el programa actual", async ({ page }) => {
+  await enter(page, "/correo", "Planificación");
+  await page.getByRole("button", { name: "Preparar ahora Aviso de O.P.P. en riesgo" }).click();
+  const risks = mail(page, "7 O.P.P. por atender, martes 01/12");
+  await expect(risks.getByText("No se envió.")).toBeVisible();
+  await risks.getByText("Leer el texto").click();
+  await expect(risks.getByText("OPP-0211, pedido PV-0413")).toBeVisible();
+  await page.getByRole("button", { name: "Preparar ahora Resumen de la semana" }).click();
+  const week = mail(page, "Resumen de la semana del 30/11 al 06/12/2026");
+  await week.getByText("Leer el texto").click();
+  await expect(week.getByText("Cumplimiento del plan: 0,91")).toBeVisible();
+  await page.getByRole("button", { name: "Rehacer con el programa actual Resumen de la semana" }).click();
+  await expect(week).toHaveCount(1);
 });

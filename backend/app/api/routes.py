@@ -15,6 +15,7 @@ from app.modules.cuentas import service as cuentas
 from app.modules.nucleo import service as nucleo
 from app.modules.pedidos import service as pedidos
 from app.modules.planificacion import service as planificacion
+from app.modules.tablero import informes
 from app.modules.tablero import schemas as out
 from app.modules.tablero import service as tablero
 from app.motor.plan import Moment
@@ -251,6 +252,7 @@ def change_password(data: body.PasswordIn, db: Writer, user: User, token: Token)
 
 @router.get("/mails", tags=["correo"])
 def mails(db: Reader, user: User) -> out.MailsOut:
+    values = nucleo.settings(db)
     return out.MailsOut(
         inbound=[
             out.InboundOut(
@@ -260,8 +262,8 @@ def mails(db: Reader, user: User) -> out.MailsOut:
             )
             for r in correo.inbox(db)
         ],
-        outbound=[out.OutboundOut(id=m.id, day=m.day, prepared=m.prepared_at, subject=m.subject, body=m.body) for m in correo.sheets(db)],
-        sheet_at=nucleo.settings(db)["sheet_mail_at"],
+        outbound=[out.OutboundOut(id=m.id, kind=m.kind, day=m.day, prepared=m.prepared_at, subject=m.subject, body=m.body) for m in correo.outbox(db)],  # type: ignore[arg-type]
+        sheet_at=values["sheet_mail_at"], risks_at=values["risk_mail_at"], week_at=values["week_mail_at"],
     )
 
 
@@ -277,14 +279,14 @@ def sample_mails(db: Writer, user: User) -> out.ChangeOut:
     return _done(db, correo.note(db, user, len(arrived)))
 
 
-@router.post("/mails/sheet", tags=["correo"])
-def prepare_sheet(db: Writer, user: User) -> out.ChangeOut:
-    """Prepara ya la hoja del día siguiente, o la rehace si el programa cambió."""
+@router.post("/mails/prepare", tags=["correo"])
+def prepare_mail(data: body.PrepareIn, db: Writer, user: User) -> out.ChangeOut:
+    """Prepara ya la hoja, el aviso o el resumen, o lo rehace con el programa actual. No envía nada."""
     now = clock.now()
-    day = nucleo.next_work_day(db, now.date())
+    day = correo.target(db, data.kind, now.date())
     if day is None:
         raise RuleError(409, "No hay un próximo día de trabajo en el calendario.")
-    return _done(db, correo.save_sheet(db, user, now, day, *tablero.sheet(db, now, day)))
+    return _done(db, correo.save(db, user, now, data.kind, day, *informes.write(db, now, data.kind, day)))
 
 
 @router.put("/mails/{mail}", tags=["correo"])

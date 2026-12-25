@@ -11,21 +11,21 @@ from app import clock, models  # noqa: F401
 from app.db import engine
 from app.modules.correo import service as correo
 from app.modules.nucleo import service as nucleo
-from app.modules.tablero import service as tablero
+from app.modules.tablero import informes
 
 EVERY = 60
 logger = logging.getLogger("tareas")
 
 
-def tick(db: Session, now: datetime) -> bool:
-    """Prepara la hoja del día siguiente cuando toca. Devuelve si hizo algo."""
+def tick(db: Session, now: datetime) -> list[str]:
+    """Prepara la hoja, el aviso y el resumen que toquen. Devuelve qué preparó."""
     nucleo.lock(db)
-    day = nucleo.next_work_day(db, now.date())
-    if day is None or not correo.sheet_due(db, now, day):
-        return False
-    subject, body = tablero.sheet(db, now, day)
-    correo.save_sheet(db, None, now, day, subject, body)
-    return True
+    done = []
+    for kind in correo.TIMES:
+        if day := correo.due(db, now, kind):
+            correo.save(db, None, now, kind, day, *informes.write(db, now, kind, day))
+            done.append(kind)
+    return done
 
 
 def main() -> None:
@@ -33,8 +33,8 @@ def main() -> None:
     while True:
         try:
             with Session(engine()) as db, db.begin():
-                if tick(db, clock.now()):
-                    logger.info("Hoja del día siguiente preparada.")
+                for kind in tick(db, clock.now()):
+                    logger.info("Preparado: %s.", kind)
         except SQLAlchemyError:
             logger.exception("La base no respondió. Se vuelve a intentar.")
         time.sleep(EVERY)
