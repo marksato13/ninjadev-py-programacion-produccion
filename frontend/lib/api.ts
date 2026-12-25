@@ -19,6 +19,7 @@ export type ApiAccount = Schemas["AccountOut"];
 export type ApiHistory = Schemas["HistoryOut"];
 export type ApiMails = Schemas["MailsOut"];
 export type ApiMail = Schemas["InboundOut"];
+export type ApiPrepared = Schemas["OutboundOut"];
 export type Mode = Schemas["ConfirmIn"]["mode"];
 
 /** Un plan del servidor con todo lo que hace falta para leerlo. */

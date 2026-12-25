@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime
+from sqlalchemy import CheckConstraint, DateTime, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -31,9 +31,11 @@ class OutboundMail(Base):
     """Correo preparado. En modo de prueba no sale de aquí."""
 
     __tablename__ = "outbound_mails"
+    __table_args__ = (CheckConstraint("kind IN ('hoja', 'riesgos', 'semana')", name="kind"), UniqueConstraint("kind", "day", name="uq_outbound_mails_kind_day"))
     id: Mapped[int] = mapped_column(primary_key=True)
-    day: Mapped[date] = mapped_column(unique=True)
-    """Día de la hoja que lleva."""
+    kind: Mapped[str]
+    day: Mapped[date]
+    """El día de la hoja, el del aviso o el lunes de la semana resumida."""
     prepared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
     subject: Mapped[str]
     body: Mapped[str]

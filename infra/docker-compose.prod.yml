@@ -33,7 +33,7 @@ services:
       retries: 6
       start_period: 20s
 
-  # Prepara la hoja del dia siguiente cada tarde. No publica nada ni envia correos.
+  # Prepara la hoja, el aviso de riesgo y el resumen de la semana. No publica nada ni envia correos.
   tareas:
     build: ../backend
     container_name: produccion-tareas

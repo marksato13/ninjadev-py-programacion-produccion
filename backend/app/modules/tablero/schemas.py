@@ -249,6 +249,7 @@ class InboundOut(BaseModel):
 
 class OutboundOut(BaseModel):
     id: int
+    kind: Literal["hoja", "riesgos", "semana"]
     day: date
     prepared: datetime
     subject: str
@@ -259,4 +260,6 @@ class MailsOut(BaseModel):
     inbound: list[InboundOut]
     outbound: list[OutboundOut]
     sheet_at: int
-    """Minuto del día desde el que se prepara la hoja. Provisional: pregunta 25."""
+    """Minutos del día desde los que se preparan la hoja, el aviso y el resumen. Provisionales: pregunta 25."""
+    risks_at: int
+    week_at: int
