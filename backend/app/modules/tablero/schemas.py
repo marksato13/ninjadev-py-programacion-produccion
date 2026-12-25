@@ -5,6 +5,8 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from app.modules.correo.lector import Draft
+
 Priority = Literal["normal", "alta"]
 Status = Literal["pendiente", "en_proceso", "culminado", "entregado"]
 
@@ -230,3 +232,31 @@ class AccountOut(BaseModel):
 class FitOut(BaseModel):
     blocks: list[BlockOut]
     unplaced: int
+
+
+class InboundOut(BaseModel):
+    id: int
+    received: datetime
+    sender: str
+    subject: str
+    body: str
+    problems: list[str]
+    read_with: Literal["tabla", "ia", "nada"]
+    status: Literal["pendiente", "registrado", "descartado"]
+    order: str | None
+    draft: Draft | None
+
+
+class OutboundOut(BaseModel):
+    id: int
+    day: date
+    prepared: datetime
+    subject: str
+    body: str
+
+
+class MailsOut(BaseModel):
+    inbound: list[InboundOut]
+    outbound: list[OutboundOut]
+    sheet_at: int
+    """Minuto del día desde el que se prepara la hoja. Provisional: pregunta 25."""

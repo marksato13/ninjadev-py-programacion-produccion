@@ -11,7 +11,7 @@ export function plantClock(now = new Date()): number {
   return read("hour") * 60 + read("minute");
 }
 
-export const ROUTES = ["/", "/pedidos", "/programa", "/reprogramar", "/personas", "/hoja", "/avance", "/ajustes"];
+export const ROUTES = ["/", "/correo", "/pedidos", "/programa", "/reprogramar", "/personas", "/hoja", "/avance", "/ajustes"];
 
 /** Solo se vuelve a una pantalla propia: un enlace preparado por otra persona no puede sacar de la web. */
 export function safeReturn(value: unknown): string {

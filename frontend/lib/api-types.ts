@@ -412,6 +412,80 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/mails": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mails */
+        get: operations["mails_mails_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mails/sample": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sample Mails
+         * @description Trae correos inventados por el mismo camino que los de verdad. Solo en una base de ejemplo.
+         */
+        post: operations["sample_mails_mails_sample_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mails/sheet": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Prepare Sheet
+         * @description Prepara ya la hoja del día siguiente, o la rehace si el programa cambió.
+         */
+        post: operations["prepare_sheet_mails_sheet_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/mails/{mail}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Mail */
+        put: operations["edit_mail_mails__mail__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/changes": {
         parameters: {
             query?: never;
@@ -664,6 +738,53 @@ export interface components {
             /** Quantity */
             quantity: number;
         };
+        /**
+         * Draft
+         * @description Lo que se pudo leer. Lo que falta queda vacío: no se inventa.
+         */
+        Draft: {
+            /**
+             * Number
+             * @default
+             */
+            number: string;
+            /**
+             * Quote
+             * @default
+             */
+            quote: string;
+            /**
+             * Customer
+             * @default
+             */
+            customer: string;
+            /** Commercial */
+            commercial?: string | null;
+            /** Planned */
+            planned?: string | null;
+            /**
+             * Lines
+             * @default []
+             */
+            lines: components["schemas"]["DraftLine"][];
+            /**
+             * Breakdown
+             * @default
+             */
+            breakdown: string;
+        };
+        /** DraftLine */
+        DraftLine: {
+            /**
+             * Code
+             * @default
+             */
+            code: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: string;
+        };
         /** FamilyOut */
         FamilyOut: {
             /** Code */
@@ -732,6 +853,37 @@ export interface components {
             name: string;
             /** Activities */
             activities: number;
+        };
+        /** InboundOut */
+        InboundOut: {
+            /** Id */
+            id: number;
+            /**
+             * Received
+             * Format: date-time
+             */
+            received: string;
+            /** Sender */
+            sender: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
+            /** Problems */
+            problems: string[];
+            /**
+             * Read With
+             * @enum {string}
+             */
+            read_with: "tabla" | "ia" | "nada";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendiente" | "registrado" | "descartado";
+            /** Order */
+            order: string | null;
+            draft: components["schemas"]["Draft"] | null;
         };
         /**
          * LineEditIn
@@ -803,6 +955,20 @@ export interface components {
             summary: string;
             /** Reason */
             reason: string;
+        };
+        /** MailIn */
+        MailIn: {
+            /** Discarded */
+            discarded: boolean;
+        };
+        /** MailsOut */
+        MailsOut: {
+            /** Inbound */
+            inbound: components["schemas"]["InboundOut"][];
+            /** Outbound */
+            outbound: components["schemas"]["OutboundOut"][];
+            /** Sheet At */
+            sheet_at: number;
         };
         /** MinutesIn */
         MinutesIn: {
@@ -876,6 +1042,8 @@ export interface components {
             commercial: string;
             /** Planned */
             planned?: string | null;
+            /** Mail */
+            mail?: number | null;
         };
         /** OrderOut */
         OrderOut: {
@@ -890,6 +1058,25 @@ export interface components {
              * @enum {string}
              */
             priority: "normal" | "alta";
+        };
+        /** OutboundOut */
+        OutboundOut: {
+            /** Id */
+            id: number;
+            /**
+             * Day
+             * Format: date
+             */
+            day: string;
+            /**
+             * Prepared
+             * Format: date-time
+             */
+            prepared: string;
+            /** Subject */
+            subject: string;
+            /** Body */
+            body: string;
         };
         /** PasswordIn */
         PasswordIn: {
@@ -2044,6 +2231,101 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["PasswordIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    mails_mails_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MailsOut"];
+                };
+            };
+        };
+    };
+    sample_mails_mails_sample_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+        };
+    };
+    prepare_sheet_mails_sheet_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+        };
+    };
+    edit_mail_mails__mail__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                mail: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MailIn"];
             };
         };
         responses: {

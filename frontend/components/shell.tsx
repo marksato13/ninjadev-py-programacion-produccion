@@ -24,6 +24,7 @@ import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
 const GROUPS: { title: string; links: { href: string; label: string; short: string; icon: IconName }[] }[] = [
   { title: "Planificar", links: [
+    { href: "/correo", label: "Correo", short: "Correo", icon: "mail" },
     { href: "/pedidos", label: "Registro de pedido", short: "Pedidos", icon: "order" },
     { href: "/programa", label: "Programa de la semana", short: "Programa", icon: "week" },
     { href: "/reprogramar", label: "Reprogramar", short: "Reprogramar", icon: "shift" },

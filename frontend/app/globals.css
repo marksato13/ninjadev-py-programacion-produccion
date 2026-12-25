@@ -570,6 +570,14 @@ main#contenido section > .card + .card { margin-top: 12px; }
 @container (width < 640px) { .sheet .hand { display: none !important; } .sheet .table tbody tr { grid-template-columns: 1.7fr repeat(3, minmax(0, 1fr)); gap: 4px 10px; } .sheet .num { width: auto; } }
 @media (width < 520px) { .sheet { padding-inline: 16px; } .sheet .hazard { margin-inline: -16px; } .sheet .table tbody tr { padding-inline: 0 !important; } }
 
+/* ---------- Correo ---------- */
+
+.mail { display: grid; gap: 8px; padding-block: 16px; border-block-start: 1px solid var(--line-2); min-width: 0; overflow-wrap: anywhere; }
+.mails > .mail:first-child { border-block-start: 0; }
+.mail h3 { font-size: 1.0625rem; }
+.mail summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
+.mail-body { padding: 12px; border: 1px solid var(--line-2); border-radius: var(--radius); font-size: .9375rem; white-space: pre-wrap; }
+
 @media print {
   @page { size: A4; margin: 10mm; }
   body { background: #fff; font-size: 9.5pt; }

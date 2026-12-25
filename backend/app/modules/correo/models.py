@@ -1,0 +1,39 @@
+from datetime import date, datetime
+from typing import Any
+
+from sqlalchemy import CheckConstraint, DateTime
+from sqlalchemy.dialects.postgresql import JSONB
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.db import Base
+
+
+class InboundMail(Base):
+    """Correo recibido. No pasa por el registro de cambios: su texto no debe quedar en una tabla que no se puede borrar."""
+
+    __tablename__ = "inbound_mails"
+    __table_args__ = (CheckConstraint("read_with IN ('tabla', 'ia', 'nada')", name="read_with"),)
+    id: Mapped[int] = mapped_column(primary_key=True)
+    message_id: Mapped[str] = mapped_column(unique=True)
+    received_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    sender: Mapped[str]
+    subject: Mapped[str]
+    body: Mapped[str]
+    problems: Mapped[Any] = mapped_column(JSONB)
+    read_with: Mapped[str]
+    draft: Mapped[Any | None] = mapped_column(JSONB(none_as_null=True))
+    discarded: Mapped[bool] = mapped_column(server_default="false")
+    order_number: Mapped[str | None]
+    """Pedido que salió de él. Si ese pedido se deshace, el correo vuelve a estar pendiente."""
+
+
+class OutboundMail(Base):
+    """Correo preparado. En modo de prueba no sale de aquí."""
+
+    __tablename__ = "outbound_mails"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    day: Mapped[date] = mapped_column(unique=True)
+    """Día de la hoja que lleva."""
+    prepared_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    subject: Mapped[str]
+    body: Mapped[str]
