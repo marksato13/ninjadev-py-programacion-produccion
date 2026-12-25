@@ -2,7 +2,7 @@
 
 Actualizado el 24 de diciembre de 2026.
 
-**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y siete pantallas conectadas. Falta conectar la base en el servidor de pruebas. Los requisitos siguen sin validar.
+**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y siete pantallas conectadas. Los requisitos siguen sin validar.
 
 ## Ahora
 
@@ -20,7 +20,7 @@ Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin espe
 ## Decisiones pendientes
 
 - Persona cliente: aprobador, presupuesto y fecha ([#57](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/57)).
-- Mark: conectar la base de datos en el servidor de pruebas, pasar de PostgreSQL 16 a 18, poner dominio con HTTPS y activar el respaldo. El código está probado en las dos versiones.
+- Mark: pasar de PostgreSQL 16 a 18 y activar el respaldo antes de cargar datos reales. El código está probado en las dos versiones.
 - Persona cliente: autorización escrita para usar sus archivos ([#56](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/56)).
 
 ## Hecho
