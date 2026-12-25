@@ -159,6 +159,11 @@ def calendar(db: Session, first: date, last: date) -> list[WorkDay]:
     return days
 
 
+def next_work_day(db: Session, today: date) -> date | None:
+    """El siguiente día con turno, si lo hay en el mes que viene."""
+    return next((d.day for d in calendar(db, today + timedelta(days=1), today + timedelta(days=31)) if d.minutes), None)
+
+
 def holidays(db: Session) -> list[Holiday]:
     return list(db.scalars(select(Holiday).order_by(Holiday.day)))
 

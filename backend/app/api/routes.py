@@ -9,6 +9,8 @@ from sqlalchemy.orm import Session
 from app import clock, demo
 from app.errors import RuleError
 from app.modules.almacen import service as almacen
+from app.modules.correo import ejemplo, lector
+from app.modules.correo import service as correo
 from app.modules.cuentas import service as cuentas
 from app.modules.nucleo import service as nucleo
 from app.modules.pedidos import service as pedidos
@@ -98,6 +100,8 @@ def preview_order(data: body.BreakdownIn, db: Reader, user: User) -> out.FitOut:
 @router.post("/orders", status_code=201, tags=["pedidos"])
 def create_order(data: body.OrderIn, db: Writer, user: User) -> out.ChangeOut:
     lines, activities = _lines(db, data)
+    if data.mail is not None:
+        correo.link(db, data.mail, data.number)
     return _done(db, planificacion.register_order(
         db, user, clock.now(), number=data.number, quote=data.quote, customer=data.customer, priority=data.priority,
         commercial=data.commercial, planned=data.planned, new_lines=lines, activities=activities,
@@ -240,6 +244,52 @@ def edit_user(account: Id, data: body.UserEditIn, db: Writer, user: Supervisor) 
 def change_password(data: body.PasswordIn, db: Writer, user: User, token: Token) -> out.ChangeOut:
     cuentas.change_password(db, user, token, data.current, data.new)
     return _done(db, nucleo.record(db, user, "cuenta", f"{user.name} cambió su contraseña."))
+
+
+# ---------- Correo ----------
+
+
+@router.get("/mails", tags=["correo"])
+def mails(db: Reader, user: User) -> out.MailsOut:
+    return out.MailsOut(
+        inbound=[
+            out.InboundOut(
+                id=r.mail.id, received=r.mail.received_at, sender=r.mail.sender, subject=r.mail.subject, body=r.mail.body,
+                problems=r.mail.problems, read_with=r.mail.read_with, status=r.status,  # type: ignore[arg-type]
+                order=r.mail.order_number if r.status == "registrado" else None, draft=r.mail.draft,
+            )
+            for r in correo.inbox(db)
+        ],
+        outbound=[out.OutboundOut(id=m.id, day=m.day, prepared=m.prepared_at, subject=m.subject, body=m.body) for m in correo.sheets(db)],
+        sheet_at=nucleo.settings(db)["sheet_mail_at"],
+    )
+
+
+@router.post("/mails/sample", tags=["correo"])
+def sample_mails(db: Writer, user: User) -> out.ChangeOut:
+    """Trae correos inventados por el mismo camino que los de verdad. Solo en una base de ejemplo."""
+    if not demo.enabled(db):
+        raise RuleError(404, "Esta base no es de ejemplo.")
+    now = clock.now()
+    arrived = [m for raw in ejemplo.mails(now.date()) if (m := correo.receive(db, raw, now, lector.simulated))]
+    if not arrived:
+        raise RuleError(409, "Los correos de ejemplo ya están en la bandeja.")
+    return _done(db, correo.note(db, user, len(arrived)))
+
+
+@router.post("/mails/sheet", tags=["correo"])
+def prepare_sheet(db: Writer, user: User) -> out.ChangeOut:
+    """Prepara ya la hoja del día siguiente, o la rehace si el programa cambió."""
+    now = clock.now()
+    day = nucleo.next_work_day(db, now.date())
+    if day is None:
+        raise RuleError(409, "No hay un próximo día de trabajo en el calendario.")
+    return _done(db, correo.save_sheet(db, user, now, day, *tablero.sheet(db, now, day)))
+
+
+@router.put("/mails/{mail}", tags=["correo"])
+def edit_mail(mail: Id, data: body.MailIn, db: Writer, user: User) -> out.ChangeOut:
+    return _done(db, correo.discard(db, user, mail, data.discarded))
 
 
 # ---------- Registro, deshacer y ejemplo ----------

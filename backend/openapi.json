@@ -1145,6 +1145,125 @@
     }
    }
   },
+  "/mails": {
+   "get": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Mails",
+    "operationId": "mails_mails_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MailsOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mails/sample": {
+   "post": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Sample Mails",
+    "description": "Trae correos inventados por el mismo camino que los de verdad. Solo en una base de ejemplo.",
+    "operationId": "sample_mails_mails_sample_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mails/sheet": {
+   "post": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Prepare Sheet",
+    "description": "Prepara ya la hoja del día siguiente, o la rehace si el programa cambió.",
+    "operationId": "prepare_sheet_mails_sheet_post",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/mails/{mail}": {
+   "put": {
+    "tags": [
+     "correo"
+    ],
+    "summary": "Edit Mail",
+    "operationId": "edit_mail_mails__mail__put",
+    "parameters": [
+     {
+      "name": "mail",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Mail"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MailIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/changes": {
    "get": {
     "tags": [
@@ -1762,6 +1881,88 @@
     ],
     "title": "DeliveryOut"
    },
+   "Draft": {
+    "properties": {
+     "number": {
+      "type": "string",
+      "title": "Number",
+      "default": ""
+     },
+     "quote": {
+      "type": "string",
+      "title": "Quote",
+      "default": ""
+     },
+     "customer": {
+      "type": "string",
+      "title": "Customer",
+      "default": ""
+     },
+     "commercial": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commercial"
+     },
+     "planned": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/DraftLine"
+      },
+      "type": "array",
+      "title": "Lines",
+      "default": []
+     },
+     "breakdown": {
+      "type": "string",
+      "title": "Breakdown",
+      "default": ""
+     }
+    },
+    "type": "object",
+    "title": "Draft",
+    "description": "Lo que se pudo leer. Lo que falta queda vacío: no se inventa."
+   },
+   "DraftLine": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code",
+      "default": ""
+     },
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "string",
+      "title": "Quantity"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product",
+     "quantity"
+    ],
+    "title": "DraftLine"
+   },
    "FamilyOut": {
     "properties": {
      "code": {
@@ -1923,6 +2124,91 @@
      "activities"
     ],
     "title": "HolidayOut"
+   },
+   "InboundOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "received": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Received"
+     },
+     "sender": {
+      "type": "string",
+      "title": "Sender"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "problems": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Problems"
+     },
+     "read_with": {
+      "type": "string",
+      "enum": [
+       "tabla",
+       "ia",
+       "nada"
+      ],
+      "title": "Read With"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pendiente",
+       "registrado",
+       "descartado"
+      ],
+      "title": "Status"
+     },
+     "order": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order"
+     },
+     "draft": {
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/Draft"
+       },
+       {
+        "type": "null"
+       }
+      ]
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "received",
+     "sender",
+     "subject",
+     "body",
+     "problems",
+     "read_with",
+     "status",
+     "order",
+     "draft"
+    ],
+    "title": "InboundOut"
    },
    "LineEditIn": {
     "properties": {
@@ -2113,6 +2399,49 @@
     ],
     "title": "LogOut"
    },
+   "MailIn": {
+    "properties": {
+     "discarded": {
+      "type": "boolean",
+      "title": "Discarded"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "discarded"
+    ],
+    "title": "MailIn"
+   },
+   "MailsOut": {
+    "properties": {
+     "inbound": {
+      "items": {
+       "$ref": "#/components/schemas/InboundOut"
+      },
+      "type": "array",
+      "title": "Inbound"
+     },
+     "outbound": {
+      "items": {
+       "$ref": "#/components/schemas/OutboundOut"
+      },
+      "type": "array",
+      "title": "Outbound"
+     },
+     "sheet_at": {
+      "type": "integer",
+      "title": "Sheet At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "inbound",
+     "outbound",
+     "sheet_at"
+    ],
+    "title": "MailsOut"
+   },
    "MinutesIn": {
     "properties": {
      "minutes": {
@@ -2292,6 +2621,19 @@
        }
       ],
       "title": "Planned"
+     },
+     "mail": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "exclusiveMaximum": 2147483648.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Mail"
      }
     },
     "additionalProperties": false,
@@ -2335,6 +2677,41 @@
      "priority"
     ],
     "title": "OrderOut"
+   },
+   "OutboundOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "prepared": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Prepared"
+     },
+     "subject": {
+      "type": "string",
+      "title": "Subject"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "day",
+     "prepared",
+     "subject",
+     "body"
+    ],
+    "title": "OutboundOut"
    },
    "PasswordIn": {
     "properties": {

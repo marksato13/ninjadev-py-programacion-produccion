@@ -1,7 +1,7 @@
 """Reúne lo de cada módulo en la foto que ven las pantallas. Solo lee."""
 
 from collections.abc import Iterable, Mapping
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy.orm import Session
 
@@ -93,6 +93,50 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
         overtime=cells(p.overtime),
         log=[out.LogOut(id=c.id, at=c.at, who=c.who, summary=c.summary, reason=c.reason) for c in nucleo.log(db)],
     )
+
+
+WEEKDAYS = ("lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo")
+
+
+def _clock(worked: int, periods: Iterable[tuple[int, int]], *, start: bool) -> str:
+    """De minutos de turno a hora de reloj. Lo que empieza justo en el descanso empieza después de él."""
+    periods = list(periods)
+    for i, (opens, closes) in enumerate(periods):
+        length = closes - opens
+        if worked < length or (worked == length and not start) or i == len(periods) - 1:
+            return f"{(opens + worked) // 60:02d}:{(opens + worked) % 60:02d}"
+        worked -= length
+    return "00:00"
+
+
+def _hours(slot: motor.Slot, day: motor.WorkDay) -> str:
+    if slot.start >= day.minutes:
+        return "Fuera del turno"
+    opens = _clock(slot.start, day.periods, start=True)
+    return f"Desde {opens}, no termina" if slot.end > day.minutes else f"{opens} a {_clock(slot.end, day.periods, start=False)}"
+
+
+def sheet(db: Session, now: datetime, day: date) -> tuple[str, str]:
+    """La hoja de un día como texto, para el correo (RF-17): asunto y cuerpo."""
+    program = planificacion.load(db, now)
+    p = program.plan
+    slots = motor.timetable(p.blocks, p.people)
+    works = nucleo.calendar(db, day, day)[0]
+    waiting = {str(w.block_id) for w in planificacion.waits(db) if w.closed_at is None}
+    title = f"Trabajo del {WEEKDAYS[day.weekday()]} {day:%d/%m/%Y}"
+    text = [title]
+    for area in nucleo.areas(db):
+        own = sorted((b for b in p.blocks if b.day == day and b.area == area.code), key=lambda b: slots[b.id].start)
+        if own:
+            text += ["", area.name.upper()]
+        for b in own:
+            detail = program.details[b.activity]
+            hours = "En espera" if b.id in waiting else _hours(slots[b.id], works) if b.people else "Sin asignar"
+            high = " (prioridad alta)" if program.lines[b.line].high else ""
+            text.append(f"{hours}: {b.line}{high}, {', '.join(filter(None, (detail.name, detail.lot)))}, {b.people} pers.")
+    if len(text) == 1:
+        text += ["", "No hay actividades programadas."]
+    return title, "\n".join(text)
 
 
 def simulation(program: planificacion.Program, sim: Simulation) -> out.SimulationOut:

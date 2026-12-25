@@ -100,6 +100,12 @@ class OrderIn(BreakdownIn):
     priority: Literal["normal", "alta"] = "normal"
     commercial: date
     planned: date | None = None
+    mail: Annotated[int, Field(ge=1, lt=2**31)] | None = None
+    """Correo del que salió el borrador, si vino de uno."""
+
+
+class MailIn(Input):
+    discarded: bool
 
 
 class LineEditIn(Input):
