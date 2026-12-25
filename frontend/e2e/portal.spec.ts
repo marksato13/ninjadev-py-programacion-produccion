@@ -126,6 +126,16 @@ test("lo que recibe el foco en el pedido no queda debajo de la barra de guardar"
   }
 });
 
+for (const width of [320, 390]) {
+  test(`el aviso de datos de ejemplo se ve en un teléfono de ${width} px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await enter(page);
+    await expect(page.locator(".topbar").getByText("Datos de ejemplo")).toBeInViewport({ ratio: 1 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    await page.locator(".topbar").screenshot({ path: `test-results/aviso-${width}.png` });
+  });
+}
+
 test("en una tablet acostada la semana se ve entera, con el menú angosto", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
   await enter(page, "/programa");
