@@ -24,7 +24,12 @@ Solo supervisión y planificación entran al sistema. Producción, líderes y al
 | Cambiar presentes, personas por actividad y horas extra desde mañana | Sí | Sí |
 | Correr la fecha de una O.P.P. | Sí | Sí |
 | Dar prioridad alta, o poner una O.P.P. primero | Sí | No (RN-11) |
+| Corregir cliente, cotización, productos y fechas de un pedido | Sí | Sí |
+| Corregir el catálogo de actividades | Sí | Sí |
+| Ver el registro de cambios | Sí | Sí |
 | Cambiar la plantilla de un área | Sí | No |
+| Poner y quitar feriados | Sí | No |
+| Crear, corregir y dar de baja cuentas | Sí | No |
 | Deshacer el último cambio, si es propio | Sí | Sí |
 
 Los permisos se comprueban en el servidor. La pantalla oculta lo que no se puede hacer, pero no es la que lo impide.
@@ -44,6 +49,10 @@ Los permisos se comprueban en el servidor. La pantalla oculta lo que no se puede
 | CU-09 | Entregar a almacén | Ambos | RF-14, RN-08 |
 | CU-10 | Revisar cumplimiento y atrasos | Ambos | RF-09, RF-16 |
 | CU-11 | Deshacer | Quien hizo el cambio | RNF-03 |
+| CU-12 | Corregir un pedido | Ambos, la prioridad solo supervisión | RF-02, RN-07, RN-11 |
+| CU-13 | Poner un feriado | Supervisión | RN-09 |
+| CU-14 | Mantener el catálogo | Ambos | RF-15 |
+| CU-15 | Administrar cuentas y consultar el registro | Supervisión; el registro, ambos | RNF-03 |
 
 ### CU-02 · Registrar un pedido con su desglose
 
@@ -127,6 +136,18 @@ Se anota la cantidad de hoy. No se puede entregar más de lo que falta, ni siqui
 
 Devuelve cada fila al valor que tenía. Solo sirve para el último cambio y solo para quien lo hizo; si otra persona guardó algo después, se rechaza. Lo deshecho queda en el registro como un cambio más.
 
+### CU-12 · Corregir un pedido
+
+Se corrigen cliente, cotización, prioridad, productos y fechas. El programa no se mueve: si una fecha deja de cumplirse, se avisa antes de guardar. La cantidad y el desglose no se corrigen aquí, porque de ellos salen los minutos programados; cambiarlos con trabajo ya hecho es una regla que la persona cliente no ha dado.
+
+### CU-13 · Poner un feriado
+
+Solo desde mañana. El trabajo que ya tenía ese día no se mueve solo: aparece como sobrecarga y sale al reprogramar, aunque se empiece después del feriado.
+
+### CU-15 · Cuentas
+
+Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda una cuenta de supervisión. Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
+
 ## Estados de una O.P.P.
 
 ```mermaid
@@ -208,19 +229,20 @@ Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor 
 | RF-04 Reparto | CU-02 | `blocks` | `POST /orders` | `motor/test_reprogramar` | Hecho |
 | RF-05 Reprogramar | CU-04 | `blocks`, `reschedules` | `/reschedule/preview`, `/reschedule` | `test_programa`, `motor/test_reprogramar` | Hecho |
 | RF-06 Personas | CU-05 | `blocks.people` | `PUT /blocks/{id}/people` | `test_programa` | Hecho |
-| RF-07, RF-17, RF-20 Hoja, texto y Excel | CU-06 | `blocks` | `GET /plan` da los horarios | `motor/test_plan`, `frontend/lib` | La hoja se arma en la pantalla |
+| RF-20 Excel de la semana | CU-06 | `blocks`, `progress` | `GET /plan` | `frontend/lib`, `frontend/e2e` | Hecho, en CSV que abre Excel |
+| RF-07, RF-17 Hoja, texto y Excel del día | CU-06 | `blocks` | `GET /plan` da los horarios | `motor/test_plan`, `frontend/lib` | La hoja se arma en la pantalla |
 | RF-08 Avance | CU-07 | `progress` | `PUT /blocks/{id}/progress` | `test_programa` | Hecho |
 | RF-09, RF-16 Atrasos y SPI | CU-10 | `baseline_blocks`, `progress` | `GET /plan` da los datos | `motor/test_plan`, `frontend/lib` | El índice se calcula en la pantalla |
 | RF-10 Esperas | CU-08 | `waits`, `wait_reasons` | `POST /waits`, `/waits/{id}/close` | `test_programa` | Hecho |
 | RF-14 Parciales | CU-09 | `deliveries` | `POST /lines/{code}/deliveries` | `test_pedidos`, `test_concurrencia` | Hecho |
-| RF-15 Catálogo | CU-02 | `activity_types` | Se llena al registrar | `test_pedidos` | Parcial: sin códigos ni pantalla propia |
+| RF-15 Catálogo | CU-02, CU-14 | `activity_types` | `/catalog`; también se llena al registrar | `test_ajustes` | Hecho; los códigos los pone la empresa |
 | RF-18 Plantilla | CU-05 | `area_staffing`, `attendance` | `POST /areas/{area}/staff`, `PUT …/present` | `test_programa` | Hecho |
 | RF-19 Minutos reales | CU-07 | `progress.actual_minutes` | `PUT /blocks/{id}/progress` | `test_programa`, `frontend/lib` | Hecho |
 | RF-21 Capacidad libre | CU-03 | `area_staffing`, `blocks` | `GET /plan` da los datos | `frontend/lib` | Se calcula en la pantalla |
 | RF-11, RF-12, RF-13 | | | | | Para después, según los requisitos |
 | RNF-01 Sin IA | | | | | El sistema no llama a ninguna |
 | RNF-02 Respaldo | | Toda la base | | El CI copia, restaura y compara | Hecho; falta activarlo en el servidor |
-| RNF-03 Permisos y registro | CU-01, CU-11 | `users`, `sessions`, `changes`, `change_rows` | Todas | `test_cuentas`, `test_base` | Hecho |
+| RNF-03 Permisos y registro | CU-01, CU-11, CU-15 | `users`, `sessions`, `changes`, `change_rows` | Todas | `test_cuentas`, `test_base`, `test_ajustes` | Hecho |
 | RNF-04 Al momento | | `changes` | `GET /plan/version` | `test_programa`, `frontend/e2e` | Hecho: hasta unos 5 s |
 
 | Regla | Dónde se cumple |
@@ -229,7 +251,7 @@ Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor 
 | RN-02, RN-03, RN-05, RN-11, RN-13 | `motor/reprogramar.py` |
 | RN-04 | `motor/plan.py` (`worked_between`), `waits.lost_minutes` |
 | RN-06 | `order_lines.code` único |
-| RN-07 | `POST /orders/preview`, y rechazo si no entra |
+| RN-07 | `POST /orders/preview`, y rechazo si no entra; aviso al corregir una fecha |
 | RN-08 | `pedidos/service.py` (`set_status`) |
 | RN-09, RN-10 | `work_schedules`, `holidays`, `area_staffing`, todos con fecha |
 | RN-12 | `GET /plan` retira lo entregado que ya no tiene trabajo en los días que se enseñan |
@@ -243,7 +265,7 @@ Cada respuesta cambia un dato, no el programa, salvo donde se dice.
 | 2 · Rutas por familia | Las cinco del borrador | `family_steps` |
 | 3 · Solape por lotes | Al reprogramar, un paso puede seguir al anterior el mismo día, sin medir lotes | **Cambia el motor** |
 | 4 · Minutos por unidad o total | Se guardan por unidad o por lote, con su tipo | `activities.kind` |
-| 5 · Horario, feriados y extra | RN-09, ningún feriado, tope de 150 min extra por persona | `work_periods`, `holidays`, `overtime_per_person` |
+| 5 · Horario, feriados y extra | RN-09, ningún feriado, tope de 150 min extra por persona | Feriados, en Ajustes; lo demás en `work_periods` y `overtime_per_person` |
 | 7 · Quién crea la O.P.P. | Entra como dato y no se repite | Ninguno; numerarla sola sería nuevo |
 | 9 · Parciales | Se registran con fecha y cantidad | `deliveries` |
 | 15, 16 · Gente en Generales, Madera y Pintura | Sin cifra: hasta ponerla, el área no tiene capacidad | `area_staffing` |

@@ -1,5 +1,6 @@
 import hashlib
 import hmac
+import re
 import secrets
 import threading
 from dataclasses import dataclass
@@ -9,12 +10,13 @@ from typing import Literal
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
-from app.errors import RuleError
+from app.errors import RuleError, not_found
 
 from .models import User, UserSession
 
 Role = Literal["supervision", "planificacion"]
 SESSION_HOURS = 8
+MIN_PASSWORD = 12
 
 
 @dataclass(frozen=True)
@@ -120,6 +122,57 @@ def deactivate(db: Session, username: str) -> bool:
     user.active = False
     db.execute(delete(UserSession).where(UserSession.user_id == user.id))
     return True
+
+
+def users(db: Session) -> list[User]:
+    return list(db.scalars(select(User).order_by(User.active.desc(), User.username)))
+
+
+def _strong(password: str) -> None:
+    if len(password) < MIN_PASSWORD:
+        raise RuleError(422, f"La contraseña necesita {MIN_PASSWORD} caracteres o más.")
+
+
+def create_user(db: Session, username: str, name: str, role: Role, password: str) -> None:
+    username = username.strip().lower()
+    if not re.fullmatch(r"[a-z0-9._-]{2,40}", username):
+        raise RuleError(422, "El usuario lleva de 2 a 40 letras sin tilde, números, puntos o guiones, sin espacios.")
+    _strong(password)
+    if db.scalar(select(User.id).where(User.username == username)):
+        raise RuleError(409, f"Ya hay una cuenta «{username}».")
+    save_user(db, username, name, role, password)
+
+
+def edit_user(db: Session, actor: Account, user_id: int, *, name: str, role: Role, active: bool, password: str | None) -> str:
+    """Devuelve el usuario. Si cambia el cargo, la contraseña o la baja, se cierran sus sesiones."""
+    user = db.get(User, user_id)
+    if user is None:
+        raise not_found("esa cuenta")
+    if user.id == actor.id and (not active or role != user.role or password):
+        # Así siempre queda al menos una cuenta de supervisión: la de quien está cambiando las demás.
+        raise RuleError(409, "Tu propia cuenta no se da de baja ni cambia de cargo aquí. Tu contraseña se cambia desde tu nombre, arriba.")
+    if password:
+        _strong(password)
+        user.password_hash = hash_password(password)
+    if password or not active or role != user.role:
+        db.execute(delete(UserSession).where(UserSession.user_id == user.id))
+    user.name, user.role, user.active = name, role, active
+    return user.username
+
+
+def change_password(db: Session, account: Account, token: str, current: str, new: str) -> None:
+    """La propia. Se cierran las demás sesiones de la cuenta y sigue la que la cambió."""
+    now, key = datetime.now(UTC), f"clave|{account.id}"
+    if seconds := limiter.waiting(key, now):
+        raise RuleError(429, f"Demasiados intentos. Espera {seconds} segundos y vuelve a probar.")
+    user = db.get_one(User, account.id)
+    if not hmac.compare_digest(hash_password(current, user.password_hash.split(":")[0]), user.password_hash):
+        limiter.fail(key, now)
+        raise RuleError(422, "La contraseña actual no es esa.")
+    _strong(new)
+    limiter.clear(key)
+    user.password_hash = hash_password(new)
+    db.execute(delete(UserSession).where(UserSession.user_id == user.id, UserSession.token_hash != _digest(token)))
 
 
 def count_users(db: Session) -> int:

@@ -2,7 +2,7 @@
 
 Actualizado el 24 de diciembre de 2026.
 
-**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y siete pantallas conectadas. Los requisitos siguen sin validar.
+**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y ocho pantallas conectadas. Los requisitos siguen sin validar.
 
 ## Ahora
 

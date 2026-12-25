@@ -85,6 +85,42 @@ def register(
     return {row.code: row.id for row in rows}
 
 
+@dataclass(frozen=True)
+class LineEdit:
+    """Lo que cambia de una O.P.P. Vacío es que se queda como está."""
+
+    code: str
+    product: str | None = None
+    commercial: date | None = None
+    planned: date | None = None
+
+
+def edit(
+    db: Session, number: str, *, quote: str | None, customer: str | None, priority: str | None, line_edits: Iterable[LineEdit],
+) -> None:
+    """Corrige un pedido ya registrado (RN-07). La cantidad no: de ella salen los minutos programados."""
+    order = db.scalar(select(CustomerOrder).where(CustomerOrder.number == number))
+    if order is None:
+        raise not_found(f"el pedido «{number}»")
+    if quote is not None:
+        order.quote = quote
+    if customer is not None:
+        order.customer = customer
+    if priority is not None:
+        order.priority = priority
+    rows = {l.code: l for l in db.scalars(select(OrderLine).where(OrderLine.order_id == order.id))}
+    for change in line_edits:
+        row = rows.get(change.code)
+        if row is None:
+            raise not_found(f"la O.P.P. «{change.code}» en {number}")
+        if change.product is not None:
+            row.product = change.product
+        if change.commercial is not None:
+            row.commercial_date = change.commercial if change.commercial != order.commercial_date else None
+        if change.planned is not None:
+            row.planned_date = change.planned if change.planned != order.planned_date else None
+
+
 def set_status(db: Session, line_id: int, *, started: bool, finished: bool, delivered: int) -> None:
     """RN-08: pendiente, en proceso, culminado (producción terminó) y entregado (todo pasó a almacén)."""
     row = db.get_one(OrderLine, line_id)

@@ -193,6 +193,40 @@ class SimulationsOut(BaseModel):
     fecha: SimulationOut
 
 
+class ChangeRowOut(LogOut):
+    kind: str
+
+
+class HistoryOut(BaseModel):
+    changes: list[ChangeRowOut]
+    more: bool
+    """Quedan más antiguos."""
+
+
+class HolidayOut(BaseModel):
+    id: int
+    day: date
+    name: str
+    activities: int
+    """Actividades que siguen programadas ese día y hay que reprogramar."""
+
+
+class TypeOut(BaseModel):
+    id: int
+    code: str
+    area: str
+    name: str
+    uses: int
+
+
+class AccountOut(BaseModel):
+    id: int
+    user: str
+    name: str
+    role: Literal["supervision", "planificacion"]
+    active: bool
+
+
 class FitOut(BaseModel):
     blocks: list[BlockOut]
     unplaced: int

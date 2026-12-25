@@ -12,6 +12,11 @@ export type ApiSession = Schemas["SessionOut"];
 export type OrderInput = Schemas["OrderIn"];
 export type BreakdownInput = Schemas["BreakdownIn"];
 export type RescheduleInput = Schemas["RescheduleIn"];
+export type OrderEdit = Schemas["OrderEditIn"];
+export type ApiHoliday = Schemas["HolidayOut"];
+export type ApiType = Schemas["TypeOut"];
+export type ApiAccount = Schemas["AccountOut"];
+export type ApiHistory = Schemas["HistoryOut"];
 export type Mode = Schemas["ConfirmIn"]["mode"];
 
 /** Un plan del servidor con todo lo que hace falta para leerlo. */
@@ -129,7 +134,7 @@ export async function readError(response: Response): Promise<ApiError> {
   return new ApiError(response.status, "El servidor no aceptó los datos. No se guardó nada.");
 }
 
-export async function request<T>(method: "GET" | "POST" | "PUT", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
+export async function request<T>(method: "GET" | "POST" | "PUT" | "DELETE", path: string, body?: unknown, signal?: AbortSignal): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api${path}`, {

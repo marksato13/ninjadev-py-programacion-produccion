@@ -3,7 +3,7 @@
 from datetime import date
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Request, Response
+from fastapi import APIRouter, Path, Query, Request, Response
 from sqlalchemy.orm import Session
 
 from app import clock, demo
@@ -104,7 +104,15 @@ def create_order(data: body.OrderIn, db: Writer, user: User) -> out.ChangeOut:
     ))
 
 
-# `path`: el código de una O.P.P. puede llevar «/».
+# `path`: el número de un pedido y el código de una O.P.P. pueden llevar «/».
+@router.put("/orders/{number:path}", tags=["pedidos"])
+def edit_order(number: str, data: body.OrderEditIn, db: Writer, user: User) -> out.ChangeOut:
+    return _done(db, planificacion.edit_order(
+        db, user, clock.now(), number, quote=data.quote, customer=data.customer, priority=data.priority,
+        line_edits=[pedidos.LineEdit(l.code, l.product, l.commercial, l.planned) for l in data.lines],
+    ))
+
+
 @router.post("/lines/{code:path}/deliveries", status_code=201, tags=["almacén"])
 def deliver(code: str, data: body.DeliveryIn, db: Writer, user: User) -> out.ChangeOut:
     line = pedidos.line(db, code)
@@ -175,7 +183,78 @@ def close_wait(wait: Id, db: Writer, user: User) -> out.ChangeOut:
     return _done(db, planificacion.close_wait(db, user, clock.now(), wait))
 
 
-# ---------- Deshacer y ejemplo ----------
+# ---------- Ajustes ----------
+
+
+@router.get("/holidays", tags=["ajustes"])
+def holidays(db: Reader, user: User) -> list[out.HolidayOut]:
+    return [
+        out.HolidayOut(id=h.id, day=h.day, name=h.name, activities=planificacion.work_on(db, h.day)) for h in nucleo.holidays(db)
+    ]
+
+
+@router.post("/holidays", status_code=201, tags=["ajustes"])
+def add_holiday(data: body.HolidayIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    return _done(db, nucleo.add_holiday(db, user, data.day, data.name, clock.now().date()))
+
+
+@router.delete("/holidays/{holiday}", tags=["ajustes"])
+def remove_holiday(holiday: Id, db: Writer, user: Supervisor) -> out.ChangeOut:
+    return _done(db, nucleo.remove_holiday(db, user, holiday, clock.now().date()))
+
+
+@router.get("/catalog", tags=["ajustes"])
+def catalog(db: Reader, user: User) -> list[out.TypeOut]:
+    return [out.TypeOut(id=t.id, code=t.code, area=t.area, name=t.name, uses=t.uses) for t in planificacion.catalog(db)]
+
+
+@router.post("/catalog", status_code=201, tags=["ajustes"])
+def add_type(data: body.TypeNewIn, db: Writer, user: User) -> out.ChangeOut:
+    return _done(db, planificacion.save_type(db, user, type_id=None, area=data.area, name=data.name, code=data.code))
+
+
+@router.put("/catalog/{kind}", tags=["ajustes"])
+def edit_type(kind: Id, data: body.TypeIn, db: Writer, user: User) -> out.ChangeOut:
+    return _done(db, planificacion.save_type(db, user, type_id=kind, area=None, name=data.name, code=data.code))
+
+
+@router.get("/users", tags=["cuentas"])
+def users(db: Db, user: Supervisor) -> list[out.AccountOut]:
+    return [out.AccountOut(id=u.id, user=u.username, name=u.name, role=u.role, active=u.active) for u in cuentas.users(db)]  # type: ignore[arg-type]
+
+
+@router.post("/users", status_code=201, tags=["cuentas"])
+def add_user(data: body.UserNewIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    cuentas.create_user(db, data.user, data.name, data.role, data.password)
+    return _done(db, nucleo.record(db, user, "cuenta", f"Cuenta «{data.user}» creada."))
+
+
+@router.put("/users/{account}", tags=["cuentas"])
+def edit_user(account: Id, data: body.UserEditIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    name = cuentas.edit_user(db, user, account, name=data.name, role=data.role, active=data.active, password=data.password or None)
+    state = "guardada" if data.active else "dada de baja"
+    return _done(db, nucleo.record(db, user, "cuenta", f"Cuenta «{name}» {state}{', con contraseña nueva' if data.password else ''}."))
+
+
+@router.put("/session/password", tags=["cuentas"])
+def change_password(data: body.PasswordIn, db: Writer, user: User, token: Token) -> out.ChangeOut:
+    cuentas.change_password(db, user, token, data.current, data.new)
+    return _done(db, nucleo.record(db, user, "cuenta", f"{user.name} cambió su contraseña."))
+
+
+# ---------- Registro, deshacer y ejemplo ----------
+
+
+@router.get("/changes", tags=["cambios"])
+def changes(
+    db: Db, user: User, before: Annotated[int | None, Query(ge=1, lt=2**31)] = None, kind: Annotated[str | None, Query(max_length=40)] = None,
+    limit: Annotated[int, Query(ge=1, le=100)] = 50,
+) -> out.HistoryOut:
+    rows = nucleo.history(db, before=before, kind=kind, limit=limit + 1)
+    return out.HistoryOut(
+        changes=[out.ChangeRowOut(id=c.id, at=c.at, who=c.who, summary=c.summary, reason=c.reason, kind=c.kind) for c in rows[:limit]],
+        more=len(rows) > limit,
+    )
 
 
 @router.post("/changes/{change}/undo", tags=["cambios"])

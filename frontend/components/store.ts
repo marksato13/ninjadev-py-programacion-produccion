@@ -108,7 +108,7 @@ export const useTrouble = () => useSyncExternalStore(trouble.subscribe, trouble.
 export const usePlan = () => useShown()!.plan;
 
 type Send = {
-  method?: "POST" | "PUT";
+  method?: "POST" | "PUT" | "DELETE";
   path: string;
   body?: unknown;
   /** Con mensaje, avisa al guardar y ofrece deshacer. */
@@ -186,6 +186,34 @@ export function usePreview<T>(path: string, body: unknown, convert: (api: never)
   }, [key, path]);
   if (!key) return { data: null, pending: false, error: "" };
   return { data: answer.data, pending: answer.key !== key, error: answer.key === key ? answer.error : "" };
+}
+
+/* ---------- Listas aparte del plan ---------- */
+
+/** Lee una lista del servidor y la vuelve a leer cuando alguien guarda algo. */
+export function useRemote<T>(path: string): { data: T | null; error: string } {
+  const version = useShown()!.version;
+  const [answer, setAnswer] = useState<{ path: string; data: T | null; error: string }>({ path, data: null, error: "" });
+  useEffect(() => {
+    const control = new AbortController();
+    let timer: ReturnType<typeof setTimeout>;
+    const ask = async () => {
+      try {
+        const data = await request<T>("GET", path, undefined, control.signal);
+        if (!control.signal.aborted) setAnswer({ path, data, error: "" });
+      } catch (error) {
+        if (control.signal.aborted || signedOut(error)) return;
+        setAnswer((old) => ({ path, data: old.path === path ? old.data : null, error: textOf(error) }));
+        if (unsure(error)) timer = setTimeout(ask, POLL_MS);
+      }
+    };
+    void ask();
+    return () => {
+      clearTimeout(timer);
+      control.abort();
+    };
+  }, [path, version]);
+  return answer.path === path ? answer : { data: null, error: "" };
 }
 
 /* ---------- Avisos ---------- */

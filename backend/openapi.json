@@ -204,6 +204,58 @@
     }
    }
   },
+  "/orders/{number}": {
+   "put": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Edit Order",
+    "operationId": "edit_order_orders__number__put",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Number"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/OrderEditIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/lines/{code}/deliveries": {
    "post": {
     "tags": [
@@ -708,6 +760,471 @@
     }
    }
   },
+  "/holidays": {
+   "get": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Holidays",
+    "operationId": "holidays_holidays_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HolidayOut"
+         },
+         "type": "array",
+         "title": "Response Holidays Holidays Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Add Holiday",
+    "operationId": "add_holiday_holidays_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HolidayIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/holidays/{holiday}": {
+   "delete": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Remove Holiday",
+    "operationId": "remove_holiday_holidays__holiday__delete",
+    "parameters": [
+     {
+      "name": "holiday",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Holiday"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/catalog": {
+   "get": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Catalog",
+    "operationId": "catalog_catalog_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TypeOut"
+         },
+         "type": "array",
+         "title": "Response Catalog Catalog Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Add Type",
+    "operationId": "add_type_catalog_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TypeNewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/catalog/{kind}": {
+   "put": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Edit Type",
+    "operationId": "edit_type_catalog__kind__put",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Kind"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TypeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users": {
+   "get": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Users",
+    "operationId": "users_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AccountOut"
+         },
+         "type": "array",
+         "title": "Response Users Users Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Add User",
+    "operationId": "add_user_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserNewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/{account}": {
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Edit User",
+    "operationId": "edit_user_users__account__put",
+    "parameters": [
+     {
+      "name": "account",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Account"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserEditIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/session/password": {
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Change Password",
+    "operationId": "change_password_session_password_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/changes": {
+   "get": {
+    "tags": [
+     "cambios"
+    ],
+    "summary": "Changes",
+    "operationId": "changes_changes_get",
+    "parameters": [
+     {
+      "name": "before",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "integer",
+         "minimum": 1,
+         "exclusiveMaximum": 2147483648
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Before"
+      }
+     },
+     {
+      "name": "kind",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "anyOf": [
+        {
+         "type": "string",
+         "maxLength": 40
+        },
+        {
+         "type": "null"
+        }
+       ],
+       "title": "Kind"
+      }
+     },
+     {
+      "name": "limit",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 100,
+       "minimum": 1,
+       "default": 50,
+       "title": "Limit"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HistoryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/changes/{change}/undo": {
    "post": {
     "tags": [
@@ -799,6 +1316,43 @@
  },
  "components": {
   "schemas": {
+   "AccountOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "user": {
+      "type": "string",
+      "title": "User"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "supervision",
+       "planificacion"
+      ],
+      "title": "Role"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "user",
+     "name",
+     "role",
+     "active"
+    ],
+    "title": "AccountOut"
+   },
    "ActivityIn": {
     "properties": {
      "row": {
@@ -1027,6 +1581,45 @@
     ],
     "title": "ChangeOut",
     "description": "Todo cambio devuelve el programa ya actualizado."
+   },
+   "ChangeRowOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "who": {
+      "type": "string",
+      "title": "Who"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "kind": {
+      "type": "string",
+      "title": "Kind"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "at",
+     "who",
+     "summary",
+     "reason",
+     "kind"
+    ],
+    "title": "ChangeRowOut"
    },
    "ConfirmIn": {
     "properties": {
@@ -1259,6 +1852,132 @@
     "type": "object",
     "title": "HTTPValidationError"
    },
+   "HistoryOut": {
+    "properties": {
+     "changes": {
+      "items": {
+       "$ref": "#/components/schemas/ChangeRowOut"
+      },
+      "type": "array",
+      "title": "Changes"
+     },
+     "more": {
+      "type": "boolean",
+      "title": "More"
+     }
+    },
+    "type": "object",
+    "required": [
+     "changes",
+     "more"
+    ],
+    "title": "HistoryOut"
+   },
+   "HolidayIn": {
+    "properties": {
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "day",
+     "name"
+    ],
+    "title": "HolidayIn"
+   },
+   "HolidayOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "day": {
+      "type": "string",
+      "format": "date",
+      "title": "Day"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "activities": {
+      "type": "integer",
+      "title": "Activities"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "day",
+     "name",
+     "activities"
+    ],
+    "title": "HolidayOut"
+   },
+   "LineEditIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "product": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200,
+        "minLength": 1
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Product"
+     },
+     "commercial": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Commercial"
+     },
+     "planned": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "LineEditIn",
+    "description": "Lo que no se manda se queda como está."
+   },
    "LineIn": {
     "properties": {
      "code": {
@@ -1455,6 +2174,62 @@
     ],
     "title": "MoveOut"
    },
+   "OrderEditIn": {
+    "properties": {
+     "quote": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Quote"
+     },
+     "customer": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer"
+     },
+     "priority": {
+      "anyOf": [
+       {
+        "type": "string",
+        "enum": [
+         "normal",
+         "alta"
+        ]
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Priority"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/LineEditIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "title": "Lines",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "title": "OrderEditIn",
+    "description": "La cantidad y el desglose no se corrigen aquí: de ellos sale el programa."
+   },
    "OrderIn": {
     "properties": {
      "lines": {
@@ -1560,6 +2335,27 @@
      "priority"
     ],
     "title": "OrderOut"
+   },
+   "PasswordIn": {
+    "properties": {
+     "current": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Current"
+     },
+     "new": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "New"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "current",
+     "new"
+    ],
+    "title": "PasswordIn"
    },
    "PeopleIn": {
     "properties": {
@@ -2076,6 +2872,169 @@
      "valid_from"
     ],
     "title": "StaffIn"
+   },
+   "TypeIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Code",
+      "default": ""
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "TypeIn"
+   },
+   "TypeNewIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Code",
+      "default": ""
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "area": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Area"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "area"
+    ],
+    "title": "TypeNewIn"
+   },
+   "TypeOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "area": {
+      "type": "string",
+      "title": "Area"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "uses": {
+      "type": "integer",
+      "title": "Uses"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "area",
+     "name",
+     "uses"
+    ],
+    "title": "TypeOut"
+   },
+   "UserEditIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "supervision",
+       "planificacion"
+      ],
+      "title": "Role"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     },
+     "password": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 200
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "role"
+    ],
+    "title": "UserEditIn"
+   },
+   "UserNewIn": {
+    "properties": {
+     "user": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "User"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 80,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "role": {
+      "type": "string",
+      "enum": [
+       "supervision",
+       "planificacion"
+      ],
+      "title": "Role"
+     },
+     "password": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Password"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "user",
+     "name",
+     "role",
+     "password"
+    ],
+    "title": "UserNewIn"
    },
    "UserOut": {
     "properties": {

@@ -27,6 +27,7 @@ export function sheetRows(plan: Plan, day: number, area = ""): SheetRow[] {
   );
 }
 
+const csv = (table: (string | number)[][]) => "\uFEFF" + table.map((line) => line.map(safe).join(";")).join("\r\n");
 const areaName = (id: AreaId) => AREAS.find((a) => a.id === id)!.name;
 
 export function sheetText(rows: SheetRow[], day: number): string {
@@ -45,8 +46,20 @@ const safe = (value: string | number) => {
   return `"${(/^[=+\-@\t\r]/.test(text) ? `'${text}` : text).replaceAll('"', '""')}"`;
 };
 
+/** RF-20: los días elegidos en una sola tabla, con lo planificado y las columnas de lo real. */
+export function programCsv(plan: Plan, days: number[]): string {
+  const head = ["Fecha", "Área", "Pedido", "O.P.P.", "Producto", "Actividad", "Horario", "Cantidad", "Personas", "Minutos previstos", "Avance %", "Minutos reales", "Motivo de espera", "Observaciones"];
+  const opps = new Map(plan.opps.map((o) => [o.id, o]));
+  const body = days.flatMap((day) => sheetRows(plan, day).map((r) => {
+    const opp = opps.get(r.opp)!;
+    const done = plan.progress[r.id];
+    return [DAYS[day].iso, areaName(r.area), opp.order, r.opp, opp.product, r.name, r.time, r.qty, r.people, r.minutes ?? "", done?.pct ?? "", done?.minutes ?? "", r.wait ?? "", ""];
+  }));
+  return csv([head, ...body]);
+}
+
 export function sheetCsv(rows: SheetRow[]): string {
   const head = ["Área", "O.P.P.", "Actividad", "Horario", "Cantidad", "Personas", "Minutos previstos", "Hecho (u)", "Minutos reales", "Motivo de espera", "Observaciones"];
   const body = rows.map((r) => [areaName(r.area), r.opp, r.name, r.time, r.qty, r.people, r.minutes ?? "", "", "", r.wait ?? "", ""]);
-  return "\uFEFF" + [head, ...body].map((line) => line.map(safe).join(";")).join("\r\n");
+  return csv([head, ...body]);
 }

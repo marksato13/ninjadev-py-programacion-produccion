@@ -85,6 +85,8 @@ input[type="checkbox"], input[type="radio"] { flex: none; width: 20px; height: 2
 .input-action input { padding-inline-end: 52px; }
 .input-action .icon-btn { position: absolute; inset-block: 0; inset-inline-end: 0; }
 .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 16px; margin-top: 16px; }
+.form-grid.flush { margin-top: 0; }
+.line-edit { min-width: 0; margin: 0; padding: 10px 16px 16px; border: 1px solid var(--line); border-radius: var(--radius-s); }
 @media (width >= 700px) { .span-2 { grid-column: span 2; } }
 
 /* Piezas */
@@ -134,6 +136,7 @@ h2 .tag { margin-inline-start: 8px; font-family: var(--font-body), sans-serif; t
 @media (width >= 700px) { .filter-btn { display: none; } }
 .toolbar .field { flex: 0 1 180px; }
 @media (width < 520px) { .toolbar .field { flex: 1 1 130px; } }
+.toolbar .field.grow { flex: 1 1 220px; }
 .toolbar > .muted { flex: 1 1 200px; align-self: center; }
 .split-2 { display: grid; gap: 24px; align-items: start; }
 @media (width >= 1000px) { .split-2 { grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr); } .split-2.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); } }
@@ -158,6 +161,7 @@ h2 .tag { margin-inline-start: 8px; font-family: var(--font-body), sans-serif; t
 .table tbody tr:last-child > * { border-block-end: 0; }
 .card:not(.table-card) .table tr > :first-child { padding-inline-start: 0; }
 .card:not(.table-card) .table tr > :last-child { padding-inline-end: 0; }
+.table-card > .table-more { margin-block-start: 16px; }
 .table.dense { font-size: .875rem; }
 .row-bad { background: #fff8f7; }
 .wrong { box-shadow: inset 0 0 0 2px var(--red-fill); color: var(--red); font-weight: 600; }

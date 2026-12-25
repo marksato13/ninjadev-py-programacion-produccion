@@ -93,6 +93,15 @@ export function Segmented<T extends string | number>({ label, value, options, on
 
 export const Empty = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>;
 
+export function download(name: string, text: string) {
+  const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = name;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
 type ModalProps = {
   title: string;
   kind?: "center" | "side" | "drawer";
