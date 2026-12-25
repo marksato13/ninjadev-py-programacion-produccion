@@ -40,9 +40,11 @@ def supervision(user: User) -> cuentas.Account:
 Supervisor = Annotated[cuentas.Account, Depends(supervision)]
 
 
-def writer(db: Db, user: User) -> Session:
+def writer(db: Db, user: User, value: Token) -> Session:
     """Para cambiar algo: con sesión y de uno en uno."""
     nucleo.lock(db)
+    # Mientras esperaba su turno pudieron darle de baja o cambiarle el cargo: eso cierra la sesión.
+    current_user(db, value)
     return db
 
 

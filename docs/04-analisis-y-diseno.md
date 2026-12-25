@@ -241,7 +241,7 @@ Estado al cerrar esta versión: **Hecho** quiere decir que está en el servidor 
 | RF-21 Capacidad libre | CU-03 | `area_staffing`, `blocks` | `GET /plan` da los datos | `frontend/lib` | Se calcula en la pantalla |
 | RF-11, RF-12, RF-13 | | | | | Para después, según los requisitos |
 | RNF-01 Sin IA | | | | | El sistema no llama a ninguna |
-| RNF-02 Respaldo | | Toda la base | | El CI copia, restaura y compara | Hecho; falta activarlo en el servidor |
+| RNF-02 Respaldo | | Toda la base | | El CI copia, restaura y compara | Hecho y activado en el servidor de pruebas |
 | RNF-03 Permisos y registro | CU-01, CU-11, CU-15 | `users`, `sessions`, `changes`, `change_rows` | Todas | `test_cuentas`, `test_base`, `test_ajustes` | Hecho |
 | RNF-04 Al momento | | `changes` | `GET /plan/version` | `test_programa`, `frontend/e2e` | Hecho: hasta unos 5 s |
 
