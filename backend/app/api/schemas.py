@@ -20,6 +20,44 @@ class SignIn(Input):
     password: Annotated[str, StringConstraints(max_length=200)]
 
 
+Role = Literal["supervision", "planificacion"]
+Password = Annotated[str, StringConstraints(max_length=200)]
+
+
+class PasswordIn(Input):
+    current: Password
+    new: Password
+
+
+class UserEditIn(Input):
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    role: Role
+    active: bool = True
+    password: Password | None = None
+    """Vacía conserva la que tiene."""
+
+
+class UserNewIn(Input):
+    user: Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, max_length=40)]
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+    role: Role
+    password: Password
+
+
+class HolidayIn(Input):
+    day: date
+    name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
+
+
+class TypeIn(Input):
+    code: Annotated[str, StringConstraints(strip_whitespace=True, max_length=40)] = ""
+    name: Text
+
+
+class TypeNewIn(TypeIn):
+    area: Code
+
+
 class UserOut(BaseModel):
     user: str
     name: str
@@ -62,6 +100,24 @@ class OrderIn(BreakdownIn):
     priority: Literal["normal", "alta"] = "normal"
     commercial: date
     planned: date | None = None
+
+
+class LineEditIn(Input):
+    """Lo que no se manda se queda como está."""
+
+    code: Code
+    product: Text | None = None
+    commercial: date | None = None
+    planned: date | None = None
+
+
+class OrderEditIn(Input):
+    """La cantidad y el desglose no se corrigen aquí: de ellos sale el programa."""
+
+    quote: Optional | None = None
+    customer: Optional | None = None
+    priority: Literal["normal", "alta"] | None = None
+    lines: Annotated[list[LineEditIn], Field(max_length=100)] = []
 
 
 class RescheduleIn(Input):

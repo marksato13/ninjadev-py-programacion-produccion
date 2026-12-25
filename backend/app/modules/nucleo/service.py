@@ -60,6 +60,8 @@ def undo(db: Session, user: Account, change_id: int) -> Change:
     if change.id != version(db) or change.kind == "deshacer":
         raise RuleError(409, "Ya hubo otro cambio después: no se puede deshacer.")
     rows = db.scalars(select(ChangeRow).where(ChangeRow.change_id == change_id).order_by(ChangeRow.id.desc())).all()
+    if not rows:
+        raise RuleError(409, "Este cambio no se puede deshacer.")
     result = record(db, user, "deshacer", f"Se deshizo: {change.summary}", undoes=change_id)
     known = set(ChangeRow.metadata.tables)
     for row in rows:
@@ -81,8 +83,18 @@ def undo(db: Session, user: Account, change_id: int) -> Change:
 
 
 def log(db: Session, limit: int = 40) -> list[Change]:
-    kinds = ("pedido", "reprogramacion", "plantilla", "deshacer")
+    kinds = ("pedido", "edicion", "reprogramacion", "plantilla", "feriado", "deshacer")
     return list(db.scalars(select(Change).where(Change.kind.in_(kinds)).order_by(Change.id.desc()).limit(limit)))
+
+
+def history(db: Session, *, before: int | None, kind: str | None, limit: int) -> list[Change]:
+    """El registro entero, de lo último a lo primero (RNF-03)."""
+    query = select(Change).order_by(Change.id.desc()).limit(limit)
+    if before is not None:
+        query = query.where(Change.id < before)
+    if kind:
+        query = query.where(Change.kind == kind)
+    return list(db.scalars(query))
 
 
 # ---------- Áreas, familias y valores ----------
@@ -145,6 +157,34 @@ def calendar(db: Session, first: date, last: date) -> list[WorkDay]:
         works = rule is not None and day not in closed
         days.append(WorkDay(day, tuple(periods.get((rule, day.weekday()), ())) if works else ()))  # type: ignore[arg-type]
     return days
+
+
+def holidays(db: Session) -> list[Holiday]:
+    return list(db.scalars(select(Holiday).order_by(Holiday.day)))
+
+
+def add_holiday(db: Session, user: Account, day: date, name: str, today: date) -> Change:
+    """Un día sin turno (RN-09). El trabajo que ya tenía no se mueve solo: se ve como sobrecarga y se reprograma."""
+    if day <= today:
+        raise RuleError(422, "Un feriado se pone desde mañana: lo de hoy y lo pasado no se altera.")
+    if db.scalar(select(Holiday.id).where(Holiday.day == day)):
+        raise RuleError(409, f"El {day:%d/%m/%Y} ya es feriado.")
+    if not calendar(db, day, day)[0].minutes:
+        raise RuleError(422, f"El {day:%d/%m/%Y} ya no se trabaja según el horario.")
+    change = record(db, user, "feriado", f"{day:%d/%m/%Y} sin trabajo: {name}.")
+    db.add(Holiday(day=day, name=name))
+    return change
+
+
+def remove_holiday(db: Session, user: Account, holiday_id: int, today: date) -> Change:
+    row = db.get(Holiday, holiday_id)
+    if row is None:
+        raise not_found("ese feriado")
+    if row.day <= today:
+        raise RuleError(422, "Ese feriado ya pasó o es hoy: se queda como está.")
+    change = record(db, user, "feriado", f"{row.day:%d/%m/%Y} vuelve a trabajarse: ya no es feriado ({row.name}).")
+    db.delete(row)
+    return change
 
 
 def _clock(value: time) -> int:

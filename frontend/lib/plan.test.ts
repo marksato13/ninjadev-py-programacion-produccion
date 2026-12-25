@@ -8,7 +8,7 @@ import { parseMinutes } from "./format.ts";
 import { checkRows, parseRows } from "./paste.ts";
 import { capacity, duration, earned, loadOf, oppStatus, overdue, overloads, pctOf, slotLabel, weekScore } from "./plan.ts";
 import { AREAS } from "./reference.ts";
-import { sheetCsv, sheetRows, sheetText } from "./sheet.ts";
+import { programCsv, sheetCsv, sheetRows, sheetText } from "./sheet.ts";
 
 samplePlan();
 
@@ -198,4 +198,12 @@ test("rn01: los minutos reales son de reloj y cuentan por cada persona, salvo po
 test("rf03: un área con nombre de función de JavaScript es un error, no un fallo", () => {
   const [row] = checkRows(parseRows("OPP-1\tX\t1\tConstructor\tY\t5\tunidad"), [{ opp: "OPP-1", product: "X", qty: 1 }]);
   assert.ok(row.problems.some((p) => p.field === "area"));
+});
+
+test("rf20: el archivo de la semana lleva una fila por actividad y no deja pasar fórmulas", () => {
+  const plan = samplePlan();
+  plan.opps = plan.opps.map((o) => ({ ...o, product: "=1+1" }));
+  const lines = programCsv(plan, [0, 1]).split("\r\n");
+  assert.equal(lines.length, 1 + plan.tasks.filter((t) => t.day < 2).length);
+  assert.ok(lines[1].startsWith('"2026-11-30";') && lines[1].includes(`"'=1+1"`));
 });

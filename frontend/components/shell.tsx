@@ -17,6 +17,8 @@ import { ROLE_NAMES, type User } from "@/lib/session";
 import { Icon, type IconName } from "./icon";
 import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
+import { OrderEditor } from "./order-editor";
+import { PasswordDialog } from "./password-dialog";
 import { dismiss, refresh, resetPlan, useLivePlan, usePlan, useShown, useToast, useTrouble } from "./store";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
@@ -31,12 +33,13 @@ const GROUPS: { title: string; links: { href: string; label: string; short: stri
     { href: "/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet" },
   ] },
   { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", short: "Avance", icon: "progress" }] },
+  { title: "Administrar", links: [{ href: "/ajustes", label: "Ajustes y registro", short: "Ajustes", icon: "settings" }] },
 ];
 
 /** Lo que se consulta en planta con el teléfono en la mano; el resto queda en el menú. */
 const THUMB = [{ href: "/", short: "Inicio", icon: "home" as IconName }, ...GROUPS.flatMap((g) => g.links).filter((l) => ["/programa", "/personas", "/hoja", "/avance"].includes(l.href))];
 
-const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void } | null>(null);
+const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
@@ -172,6 +175,8 @@ function ToastBody({ toast }: { toast: NonNullable<ReturnType<typeof useToast>> 
 
 export function AppShell({ user, brand, children }: { user: User; brand: Brand | null; children: ReactNode }) {
   const [opp, openOpp] = useState<string | null>(null);
+  const [order, editOrder] = useState<string | null>(null);
+  const [password, setPassword] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -191,7 +196,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <Shell value={{ user, brand, openOpp }}>
+    <Shell value={{ user, brand, openOpp, editOrder }}>
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="app">
         <aside className="sidebar">
@@ -210,6 +215,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
           {shown ? <AlertsPanel /> : null}
           <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
             <p><b>{user.name}</b><br />{ROLE_NAMES[user.role]}</p>
+            {shown ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
             {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
           </div>
@@ -238,6 +244,8 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
         </Modal>
       ) : null}
       {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
+      {shown && order ? <OrderEditor key={order} id={order} onClose={() => editOrder(null)} /> : null}
+      {shown && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
       <Toast />
     </Shell>
   );

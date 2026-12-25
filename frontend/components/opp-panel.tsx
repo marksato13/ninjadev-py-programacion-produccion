@@ -8,11 +8,13 @@ import { hours, lowerFirst, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, STATES } from "@/lib/plan";
 import { areaOf, FAMILIES } from "@/lib/reference";
 
+import { useShell } from "./shell";
 import { commit, usePlan } from "./store";
 import { Modal, Pill, Route, Swatch } from "./ui";
 
 export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const plan = usePlan();
+  const { editOrder } = useShell();
   const [qty, setQty] = useState("");
   const [error, setError] = useState("");
   const opp = plan.opps.find((o) => o.id === id);
@@ -42,9 +44,9 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
         <div className="stack">
           <div>
             <p className="lead">{opp.product}, {plural(opp.qty, "unidad", "unidades")}</p>
-            <p><Swatch color={order.color} />{order.id}, prioridad {order.priority}</p>
+            <p><Swatch color={order.color} />{order.id}, prioridad {order.priority}{order.customer ? `, ${order.customer}` : ""}</p>
           </div>
-          <div><Pill {...oppStatus(plan, opp)} /></div>
+          <div className="card-head"><Pill {...oppStatus(plan, opp)} /><button type="button" className="btn small" onClick={() => { close(); editOrder(order.id); }}>Corregir {order.id}</button></div>
           <section>
             <h3>{FAMILIES[opp.family].name}</h3>
             <Route opp={opp} step={routeStep(plan, opp)} />

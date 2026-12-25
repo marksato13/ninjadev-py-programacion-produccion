@@ -152,7 +152,7 @@ BEHIND = {
 WAITS = {"Falta de material": ("Falta esmalte negro", 3), "Espera de O.P. o información": ("Falta el arte aprobado", 2)}
 CLEARED = (
     "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
-    "customer_orders, attendance, overtime, area_staffing, change_rows, changes"
+    "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes"
 )
 
 

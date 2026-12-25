@@ -192,3 +192,12 @@ def test_rn12_lo_entregado_no_vuelve_al_programa_aunque_falte_anotar_su_avance()
     assert overdue(plan, Moment(D[1], 480)) == set()
     sim = reschedule(plan, ask("U", start=Moment(D[2], 480)), Moment(D[1], 480))
     assert days_of(sim, "D") == {"d": D[0]} and {m.block.id for m in sim.moves} == {"u"}
+
+
+def test_rn09_lo_que_quedo_en_un_feriado_se_mueve_aunque_se_empiece_despues():
+    plan = make([block("x", "X", "A", 2, 300), block("u", "U", "B", 4, 60)])
+    plan = replace(plan, days=tuple(WorkDay(d.day, ()) if d.day == D[2] else d for d in DAYS))
+    sim = reschedule(plan, ask("U", "fecha", Moment(D[3], 480)), NOW)
+    assert days_of(sim, "X") == {"x": D[3]}
+    assert [(m.block.id, m.overdue) for m in sim.moves] == [("x", False)]
+    assert work(sim.blocks) == work(plan.blocks)
