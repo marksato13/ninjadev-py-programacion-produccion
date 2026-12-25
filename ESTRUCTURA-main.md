@@ -1,34 +1,34 @@
 # Estructura de `main`
 
-Generado por el CI en el commit `3e3365d`. No se edita a mano: cambia solo con cada push.
+Generado por el CI en el commit `ae292ba`. No se edita a mano: cambia solo con cada push.
 
-193 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
+199 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
 
 ```text
 .github/ (5)
   ISSUE_TEMPLATE/ (1)
   workflows/ (3)
-backend/ (82)
+backend/ (83)
   alembic/ (4)
     versions/ (2)
   app/ (41)
     api/ (4)
     modules/ (22)
     motor/ (6)
-  tests/ (29)
-    api/ (9)
+  tests/ (30)
+    api/ (10)
     motor/ (17)
 docs/ (13)
   acuerdos/ (2)
   adr/ (2)
   reuniones/ (1)
-frontend/ (67)
-  app/ (18)
-    (sistema)/ (10)
+frontend/ (72)
+  app/ (19)
+    (sistema)/ (11)
     acceso/ (3)
-  components/ (14)
-    screens/ (7)
-  e2e/ (5)
+  components/ (17)
+    screens/ (8)
+  e2e/ (6)
   lib/ (18)
 infra/ (13)
   portada/ (2)
