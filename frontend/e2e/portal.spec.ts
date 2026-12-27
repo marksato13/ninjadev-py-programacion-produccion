@@ -111,6 +111,58 @@ test("en el teléfono, la barra inferior cambia de pantalla y los filtros se abr
   expect(last!.y + last!.height).toBeLessThan((await bar.boundingBox())!.y);
 });
 
+test("en el teléfono lo largo empieza plegado y se abre al pedirlo", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await enter(page, "/personas");
+  const rows = page.locator(".roster tr:not(.group):visible");
+  await expect(page.locator(".roster .group").first()).toBeVisible();
+  await expect(rows).toHaveCount(0);
+  const paint = page.locator(".roster").getByRole("button", { name: /^\d+ actividad.* en Pintura$/ });
+  await paint.click();
+  await expect(paint).toHaveAttribute("aria-expanded", "true");
+  await expect(rows).not.toHaveCount(0);
+  await paint.click();
+  await expect(rows).toHaveCount(0);
+  /* Al elegir un área se ve su trabajo sin otro toque. */
+  await page.locator("#p-area").selectOption({ label: "Pintura" });
+  await expect(rows).not.toHaveCount(0);
+
+  await page.goto("/reprogramar");
+  const moves = page.getByRole("button", { name: /^Qué se mueve/ });
+  await expect(moves).toBeVisible();
+  await expect(page.locator(".compare")).toBeHidden();
+  await moves.click();
+  await expect(page.getByRole("heading", { name: /^Qué se mueve/ })).toBeVisible();
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(moves).toBeHidden();
+  await expect(page.locator(".compare")).toBeVisible();
+});
+
+test("en el teléfono el robot se aparta al bajar y vuelve al subir", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await enter(page);
+  const bot = page.locator(".bot");
+  await expect(bot).toHaveCSS("opacity", "1");
+  await page.mouse.wheel(0, 600);
+  await expect(bot).toHaveCSS("opacity", "0");
+  await page.mouse.wheel(0, -200);
+  await expect(bot).toHaveCSS("opacity", "1");
+});
+
+test("en el teléfono la carga por área enseña los seis días y los campos no acercan la página", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await enter(page, "/avance");
+  const box = page.locator(".table-scroll");
+  await expect(box.locator("thead th")).toHaveCount(7);
+  expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+  for (const path of ["/avance", "/pedidos", "/personas"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    const small = await page.locator("main").evaluate((el) => [...el.querySelectorAll("input, select, textarea")].filter((f) => parseFloat(getComputedStyle(f).fontSize) < 16).length);
+    expect(small, path).toBe(0);
+  }
+});
+
 test("lo que recibe el foco en el pedido no queda debajo de la barra de guardar", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
   await enter(page, "/pedidos");

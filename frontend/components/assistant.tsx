@@ -61,12 +61,30 @@ function Answer({ message, last, busy, ask, run, leave }: {
   );
 }
 
+/** Con el dedo, el robot se aparta al bajar por la página y vuelve al subir: no tapa lo que se lee. */
+function useAway() {
+  const [away, setAway] = useState(false);
+  useEffect(() => {
+    let last = window.scrollY;
+    const onScroll = () => {
+      const now = window.scrollY;
+      if (Math.abs(now - last) < 8) return;
+      setAway(now > last && now > 40);
+      last = now;
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  return away;
+}
+
 export function Assistant() {
   const plan = usePlan();
   const [open, setOpen] = useState(false);
   const [list, setList] = useState<Message[]>([]);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
+  const away = useAway();
   const [{ mood, turn }, setGesture] = useState<{ mood: Mood; turn: number }>({ mood: "rest", turn: 0 });
   const bot = useRef<HTMLButtonElement>(null);
   const field = useRef<HTMLInputElement>(null);
@@ -113,7 +131,7 @@ export function Assistant() {
   }
 
   return (
-    <aside className={`assistant${open ? " open" : ""}`} aria-label="Asistente" onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
+    <aside className={`assistant${open ? " open" : away ? " away" : ""}`} aria-label="Asistente" onKeyDown={(e) => { if (open && e.key === "Escape") { e.stopPropagation(); close(); } }}>
       <button ref={bot} type="button" className="bot" aria-expanded={open} aria-controls="assistant-panel" aria-label={open ? "Cerrar el asistente" : "Abrir el asistente"} onClick={() => { if (!open) gesture("hello"); setOpen(!open); }}>
         <Mascot mood={mood} turn={turn} />
       </button>

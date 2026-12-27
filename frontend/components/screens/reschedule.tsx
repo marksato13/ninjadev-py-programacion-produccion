@@ -12,7 +12,7 @@ import type { AreaId, Plan } from "@/lib/types";
 
 import { useShell } from "../shell";
 import { commit, usePlan, usePreview } from "../store";
-import { Bar, Empty, Ghost, loadText, loadTone, Modal, Notice, PageHead, Pill, Segmented, Swatch } from "../ui";
+import { Bar, Empty, Fold, Ghost, loadText, loadTone, Modal, Notice, PageHead, Pill, Segmented, Swatch } from "../ui";
 
 const MODES: { value: Mode; title: string; text: string }[] = [
   { value: "primero", title: "Ponerlo primero", text: "Pasa delante en cada área. Los demás ceden sitio, sin horas extra." },
@@ -139,9 +139,9 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
           {own ? ` ${opp.id} ${own.before === own.after ? "sigue terminando" : "pasa a terminar"} el ${dayLabel(own.after)}.` : ""}
         </p>
         {nothing ? <Empty>Con esta salida el programa queda igual.</Empty> : <>
-          <Compare plan={base} after={{ ...base, tasks: sim.tasks, overtime: sim.overtime }} sim={sim} from={day} />
+          <Fold label="Antes y después, por día"><Compare plan={base} after={{ ...base, tasks: sim.tasks, overtime: sim.overtime }} sim={sim} from={day} /></Fold>
           <div className="split-2">
-            <section className="card table-card">
+            <Fold label={`Qué se mueve (${sim.changes.length})`}><section className="card table-card">
               <h3>Qué se mueve ({sim.changes.length})</h3>
               <div className="table-wrap"><table className="table dense">
                 <thead><tr><th scope="col">Actividad</th><th scope="col">Área</th><th scope="col">Antes</th><th scope="col">Después</th></tr></thead>
@@ -156,7 +156,7 @@ function ChangePlan({ initialOpp }: { initialOpp?: string }) {
                   ))}
                 </tbody>
               </table></div>
-            </section>
+            </section></Fold>
             <section className="card">
               <h3>Efecto en las entregas</h3>
               <ul className="due">
