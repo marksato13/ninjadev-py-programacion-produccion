@@ -49,6 +49,8 @@ export function People() {
   const [day, setDay] = useState(NEXT);
   const [area, setArea] = useState("");
   const [only, setOnly] = useState(false);
+  /* En el teléfono cada área empieza plegada: su cabecera ya dice la carga y cuánto hay por revisar. */
+  const [opened, setOpened] = useState<string[]>([]);
   const orders = new Map(plan.opps.map((o) => [o.id, plan.orders.find((p) => p.id === o.order)!]));
   const over = AREAS.map((a) => ({ a, load: loadOf(plan, a.id, day) })).filter((x) => x.load.over > 0);
   const groups = AREAS.filter((a) => !area || a.id === area)
@@ -92,8 +94,10 @@ export function People() {
                   const key = cell(a.id, day);
                   const load = loadOf(plan, a.id, day);
                   const staff = staffIn(plan, a.id, day);
+                  const open = Boolean(area) || only || opened.includes(a.id);
+                  const pending = tasks.filter((t) => check(plan, t).tone !== "ok").length;
                   return (
-                    <tbody key={a.id}>
+                    <tbody key={a.id} className={open ? undefined : "folded"}>
                       <tr className="group">
                         <th scope="rowgroup" colSpan={6}>
                           <div className="group-head">
@@ -101,6 +105,11 @@ export function People() {
                             <div className="group-load"><Bar value={load.ratio} tone={loadTone(load)} /><span className={load.over ? "bad-text" : undefined}>{tasks.length ? loadText(load) : "Sin actividades"}, {load.over ? `faltan ${hours(load.over)}` : `${hours(Math.max(0, load.capacity - load.load))} libres`}</span></div>
                             <div className="group-field"><span>Presentes, de {staff}</span><Stepper label={`presentes en ${a.name}`} value={presentIn(plan, a.id, day)} max={staff} onChange={(n) => void setPresent(a.id, n)} /></div>
                             <div className="group-field"><span aria-hidden="true">Horas extra</span><Overtime key={plan.overtime[key] ?? 0} id={`ot-${a.id}`} name={a.name} minutes={plan.overtime[key] ?? 0} onSave={(n) => void setOvertime(a.id, n)} /></div>
+                            {tasks.length && !area && !only ? (
+                              <button type="button" className="btn fold-btn" aria-expanded={open} onClick={() => setOpened(open ? opened.filter((id) => id !== a.id) : [...opened, a.id])}>
+                                <span>{plural(tasks.length, "actividad", "actividades")}{pending ? `, ${pending} por revisar` : ""}<span className="sr"> en {a.name}</span></span><Icon name="right" />
+                              </button>
+                            ) : null}
                           </div>
                         </th>
                       </tr>
