@@ -1,6 +1,6 @@
 # Estructura de `develop`
 
-Generado por el CI en el commit `12067c4`. No se edita a mano: cambia solo con cada push.
+Generado por el CI en el commit `5efba1a`. No se edita a mano: cambia solo con cada push.
 
 229 archivos versionados. Entre paréntesis, cuántos hay dentro de cada carpeta.
 
