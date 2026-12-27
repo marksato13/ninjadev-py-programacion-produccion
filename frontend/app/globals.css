@@ -612,6 +612,51 @@ html:has(.bot) main#contenido { padding-block-end: 112px; }
 @media (700px <= width < 900px) and (height >= 600px) { html:has(.confirm-bar) .assistant { --floor: 156px; } html:has(.confirm-bar) .assistant-panel { height: min(600px, 100dvh - 280px); } }
 @media (width < 520px) { .assistant.open { inset-inline: 8px; justify-items: stretch; } .assistant-panel { width: auto; } }
 
+/* ---------- Teléfono ---------- */
+
+.fold-btn { justify-content: space-between; width: 100%; text-align: start; }
+.fold-btn .icon { transition: transform 160ms var(--ease); }
+.fold-btn[aria-expanded="true"] .icon { transform: rotate(90deg); }
+@media (width >= 700px) { .fold, .fold-body { display: contents; } .fold > .fold-btn { display: none; } }
+@media (width < 700px) { .fold.open { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; } .fold:not(.open) > .fold-body { display: none; } }
+.group-head .fold-btn { display: none; }
+@container (width < 640px) {
+  .group-head .fold-btn { display: flex; grid-column: 1 / -1; }
+  .table.roster .folded tr:not(.group) { display: none; }
+  .register [data-label="Debía terminar"] { display: flex; flex-wrap: wrap; gap: 0 8px; grid-column: 1 / -1; }
+}
+@media (width < 900px) {
+  /* Con menos de 16 px, el iPhone acerca la página al tocar un campo. */
+  input, select, textarea { font-size: 1rem !important; }
+  .stepper button { height: 44px; }
+  .assistant { --bot: 52px; }
+  .bot { transition: transform 160ms var(--ease), opacity 160ms var(--ease); }
+  .assistant.away .bot:not(:focus-visible) { transform: scale(.9); opacity: 0; pointer-events: none; }
+}
+@media (width < 520px) {
+  .page-head > .row { width: 100%; }
+  .page-head > .row > .btn { flex: 1 1 auto; }
+  .toolbar .field { flex-basis: 100%; }
+  .lines .icon-btn { margin-block-start: 0; margin-inline-start: auto; }
+  .heatmap { table-layout: fixed; min-width: 288px; }
+  .heatmap tr > :first-child { width: 60px; padding-inline: 0; }
+  .heatmap small { font-size: .75rem; }
+  .table-scroll .heat { min-width: 0; padding: 0; font-size: .75rem; }
+}
+/* Acostado hay poco alto: la barra de arriba se va con la página y la de abajo se achica. */
+@media (height < 480px) {
+  html { scroll-padding-top: 12px; }
+  .topbar { position: static; }
+  .week thead th { top: 0; }
+}
+@media (width < 900px) and (height < 480px) {
+  html { scroll-padding-bottom: 56px; }
+  .thumb-nav a { grid-auto-flow: column; justify-content: center; align-items: center; gap: 6px; min-height: 44px; border-block-start-width: 3px; }
+  .toast-region { inset-block-end: 56px; }
+  .assistant { --floor: 56px; }
+  .assistant-panel { height: calc(100dvh - 108px); }
+}
+
 @media print {
   @page { size: A4; margin: 10mm; }
   body { background: #fff; font-size: 9.5pt; }

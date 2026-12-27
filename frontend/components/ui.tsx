@@ -91,6 +91,17 @@ export function Segmented<T extends string | number>({ label, value, options, on
   );
 }
 
+/** En el teléfono el contenido largo queda plegado detrás de un botón; en pantallas anchas se ve siempre. */
+export function Fold({ label, children }: { label: string; children: ReactNode }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className={`fold${open ? " open" : ""}`}>
+      <button type="button" className="btn fold-btn" aria-expanded={open} onClick={() => setOpen(!open)}>{label}<Icon name="right" /></button>
+      <div className="fold-body">{children}</div>
+    </div>
+  );
+}
+
 export const Empty = ({ children }: { children: ReactNode }) => <p className="empty">{children}</p>;
 
 export function download(name: string, file: Blob) {
