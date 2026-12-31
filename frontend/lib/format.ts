@@ -22,3 +22,7 @@ export function parseMinutes(text: string): number | null {
   if (!/^\d{1,5}([.,]\d{1,2})?$/.test(value)) return null;
   return Number(value.replace(",", "."));
 }
+
+const clock = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "long", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+/** Día y hora de la planta: «1 de diciembre, 15:40». */
+export const moment = (iso: string) => clock.format(new Date(iso));

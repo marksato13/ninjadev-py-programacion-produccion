@@ -8,6 +8,8 @@ from app.modules.cuentas import models as cuentas
 from app.modules.nucleo import models as nucleo
 from app.modules.pedidos import models as pedidos
 from app.modules.planificacion import models as planificacion
+from app.modules.ventas import models as ventas
+from app.modules.web import models as web
 
-__all__ = ["Base", "almacen", "avance", "correo", "cuentas", "nucleo", "pedidos", "planificacion"]
+__all__ = ["Base", "almacen", "avance", "correo", "cuentas", "nucleo", "pedidos", "planificacion", "ventas", "web"]
 metadata = Base.metadata

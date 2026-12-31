@@ -8,6 +8,7 @@ from typing import Any
 from sqlalchemy import select, text
 from sqlalchemy.orm import Session
 
+from app.demo_web import ARTICLES, PRODUCTS
 from app.errors import RuleError
 from app.modules.almacen import service as almacen
 from app.modules.avance import service as avance
@@ -16,6 +17,9 @@ from app.modules.nucleo.models import AreaStaffing, Setting
 from app.modules.pedidos import service as pedidos
 from app.modules.planificacion import service as planificacion
 from app.modules.planificacion.models import Block, Wait
+from app.modules.ventas.models import SalesRequest
+from app.modules.web import service as web
+from app.modules.web.models import WebArticle, WebProduct
 from app.motor import plan as motor
 
 PEOPLE = {"con": 4, "met": 3, "mad": 2, "fib": 2, "pin": 2, "imp": 1, "ens": 3, "gen": 2}
@@ -153,7 +157,7 @@ WAITS = {"Falta de material": ("Falta esmalte negro", 3), "Espera de O.P. o info
 CLEARED = (
     "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
     "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes, "
-    "inbound_mails, outbound_mails, mail_senders, mailbox_checks"
+    "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests"
 )
 
 
@@ -257,5 +261,25 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
         if l[7]:
             almacen.add(db, line_ids[l[0]], l[7], monday)
         planificacion.refresh_status(db, line_ids[l[0]])
+    _seed_web(db, now)
     nucleo.check_rules(db)
     return change
+
+
+REQUESTS = [
+    # Horas atrás, nombre, empresa, correo, teléfono, producto, mensaje y estado.
+    (3, "Lucía Paredes", "Constructora Ejemplo", "lucia@ejemplo.test", "", "Señales para obras", "Necesitamos 12 señales de obra con caballete para un desvío de tres semanas. ¿Qué plazo manejan?", "nueva"),
+    (22, "Bruno Salas", "Condominio Los Ficus (ejemplo)", "", "000 000 001", "Reductores de velocidad", "Queremos cuatro reductores para la vía interna, de 5 metros cada uno.", "nueva"),
+    (50, "Elena Ríos", "Municipalidad de Ejemplo", "elena@ejemplo.test", "000 000 002", "Señales para calles", "Placas para 40 cruces, dos por cruce. Tenemos el arte del escudo.", "en_curso"),
+]
+
+
+def _seed_web(db: Session, now: datetime) -> None:
+    categories = {c.code: c.id for c in web.categories(db)}
+    for category, slug, name, drawing, summary, detail, uses in PRODUCTS:
+        db.add(WebProduct(category_id=categories[category], slug=slug, name=name, drawing=drawing, summary=summary, detail=detail, uses=uses, published=True))
+        db.flush()
+    for slug, title, drawing, days, summary, text_ in ARTICLES:
+        db.add(WebArticle(slug=slug, title=title, drawing=drawing, summary=summary, body=text_, published_on=now.date() - timedelta(days=days)))
+    for hours, name, company, email, phone, product, message, status in REQUESTS:
+        db.add(SalesRequest(received_at=now - timedelta(hours=hours), name=name, company=company, email=email, phone=phone, product=product, message=message, status=status))

@@ -9,7 +9,6 @@ import { DAYS, dayLabel, hhmm, NOW } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { overdue, overloads } from "@/lib/plan";
 import { fold } from "@/lib/portal";
-import type { Brand } from "@/lib/brand";
 import { areaOf } from "@/lib/reference";
 import { allowed, HOME, menuFor, thumbFor, type Entry } from "@/lib/menu";
 import { can, isSupervisor } from "@/lib/roles";
@@ -24,7 +23,7 @@ import { PasswordDialog } from "./password-dialog";
 import { dismiss, refresh, resetPlan, useLive, usePlan, useShown, useStatus, useToast, useTrouble } from "./store";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
-const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
+const Shell = createContext<{ user: User; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
@@ -169,7 +168,7 @@ function ToastBody({ toast }: { toast: NonNullable<ReturnType<typeof useToast>> 
   );
 }
 
-export function AppShell({ user, brand, children }: { user: User; brand: Brand | null; children: ReactNode }) {
+export function AppShell({ user, children }: { user: User; children: ReactNode }) {
   const [opp, openOpp] = useState<string | null>(null);
   const [order, editOrder] = useState<string | null>(null);
   const [password, setPassword] = useState(false);
@@ -199,12 +198,12 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <Shell value={{ user, brand, openOpp, editOrder }}>
+    <Shell value={{ user, openOpp, editOrder }}>
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="app">
         <aside className="sidebar">
           <div className="hazard" aria-hidden="true" />
-          <Link href="/sistema" className="brand">{brand ? <Logo brand={brand} on="dark" eager /> : null}<span>Programación de producción</span></Link>
+          <Link href="/sistema" className="brand"><Logo on="dark" /><span className="sr">, ir al inicio</span></Link>
           <Nav />
         </aside>
         <div className="app-main">

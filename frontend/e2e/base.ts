@@ -1,3 +1,6 @@
+import { readFileSync } from "node:fs";
+import { createRequire } from "node:module";
+
 import { expect, test as base, type Page } from "@playwright/test";
 
 import { apiPort, webPort } from "../playwright.config.ts";
@@ -45,3 +48,14 @@ export async function enter(page: Page, path = "/sistema", role = "Supervisión"
 
 export const toast = (page: Page) => page.locator(".toast");
 export const undo = (page: Page) => toast(page).getByRole("button", { name: "Deshacer" }).click();
+
+const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
+/** Fallos de accesibilidad de lo que se ve ahora mismo. */
+export async function axeProblems(page: Page): Promise<string[]> {
+  await page.evaluate(axe);
+  return page.evaluate(async () => {
+    const run = (window as unknown as { axe: { run: (o: object) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }> } }).axe.run;
+    const { violations } = await run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] });
+    return violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`);
+  });
+}

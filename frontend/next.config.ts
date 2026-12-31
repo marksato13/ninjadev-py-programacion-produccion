@@ -5,7 +5,6 @@ const config: NextConfig = {
   agentRules: false,
   /* Las direcciones de antes de que el sistema pasara a `/sistema`: siguen en favoritos y mensajes. */
   redirects: async () => [
-    { source: "/", destination: "/sistema", permanent: false },
     { source: "/:pantalla(correo|pedidos|programa|reprogramar|personas|hoja|avance|ajustes)", destination: "/sistema/:pantalla", permanent: false },
   ],
   headers: async () => [

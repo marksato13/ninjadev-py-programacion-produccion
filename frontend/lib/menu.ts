@@ -8,6 +8,9 @@ export type Entry = { href: string; label: string; short: string; icon: IconName
 export const HOME: Entry = { href: "/sistema", label: "Inicio", short: "Inicio", icon: "home", needs: [] };
 
 export const MENU: { title: string; links: Entry[] }[] = [
+  { title: "Vender", links: [
+    { href: "/sistema/solicitudes", label: "Solicitudes de la web", short: "Solicitudes", icon: "request", needs: ["ventas.ver"] },
+  ] },
   { title: "Planificar", links: [
     { href: "/sistema/correo", label: "Correo", short: "Correo", icon: "mail", needs: ["produccion.editar"] },
     { href: "/sistema/pedidos", label: "Registro de pedido", short: "Pedidos", icon: "order", needs: ["produccion.editar"] },
@@ -22,6 +25,7 @@ export const MENU: { title: string; links: Entry[] }[] = [
     { href: "/sistema/avance", label: "Tablero de avance", short: "Avance", icon: "progress", needs: ["produccion.ver"] },
   ] },
   { title: "Administrar", links: [
+    { href: "/sistema/web", label: "Web pública", short: "Web", icon: "globe", needs: ["web.editar"] },
     { href: "/sistema/ajustes", label: "Ajustes y registro", short: "Ajustes", icon: "settings", needs: [] },
   ] },
 ];
