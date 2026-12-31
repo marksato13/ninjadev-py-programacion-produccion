@@ -67,12 +67,12 @@ export function Home() {
   const late = overdue(plan).length;
   const over = new Set(overloads(plan).map((o) => o.day)).size;
   const doors: { href: string; icon: IconName; title: string; text: string; bad?: boolean }[] = [
-    { href: "/pedidos", icon: "order", title: "Registrar un pedido", text: `${plural(plan.orders.length, "pedido")} en el sistema` },
-    { href: "/programa", icon: "week", title: "Ver la semana", text: plural(plan.tasks.filter(inThisWeek).length, "actividad", "actividades") },
-    { href: "/reprogramar", icon: "shift", title: "Reprogramar", text: over ? `${plural(over, "día")} sin capacidad` : "Todo cabe", bad: over > 0 },
-    { href: "/personas", icon: "people", title: "Asignar personas", text: empty ? `${plural(empty, "actividad", "actividades")} sin gente` : `${next} está cubierto`, bad: empty > 0 },
-    { href: "/hoja", icon: "sheet", title: "Hoja del día", text: `${plural(tomorrow.length, "actividad", "actividades")}, ${lowerFirst(next)}` },
-    { href: "/avance", icon: "progress", title: "Registrar avance", text: late ? plural(late, "atrasada") : "Todo al día", bad: late > 0 },
+    { href: "/sistema/pedidos", icon: "order", title: "Registrar un pedido", text: `${plural(plan.orders.length, "pedido")} en el sistema` },
+    { href: "/sistema/programa", icon: "week", title: "Ver la semana", text: plural(plan.tasks.filter(inThisWeek).length, "actividad", "actividades") },
+    { href: "/sistema/reprogramar", icon: "shift", title: "Reprogramar", text: over ? `${plural(over, "día")} sin capacidad` : "Todo cabe", bad: over > 0 },
+    { href: "/sistema/personas", icon: "people", title: "Asignar personas", text: empty ? `${plural(empty, "actividad", "actividades")} sin gente` : `${next} está cubierto`, bad: empty > 0 },
+    { href: "/sistema/hoja", icon: "sheet", title: "Hoja del día", text: `${plural(tomorrow.length, "actividad", "actividades")}, ${lowerFirst(next)}` },
+    { href: "/sistema/avance", icon: "progress", title: "Registrar avance", text: late ? plural(late, "atrasada") : "Todo al día", bad: late > 0 },
   ];
 
   return (

@@ -19,10 +19,10 @@ def main(argv: list[str] | None = None) -> int:
     user = orders.add_parser("usuario", help="crea una cuenta o cambia su nombre, cargo y contraseña")
     user.add_argument("usuario")
     user.add_argument("nombre")
-    user.add_argument("cargo", choices=["supervision", "planificacion"])
+    user.add_argument("cargo", help="código del cargo: supervision, planificacion, ventas…")
     off = orders.add_parser("baja", help="desactiva una cuenta y cierra sus sesiones")
     off.add_argument("usuario")
-    orders.add_parser("ejemplo", help="llena una base vacía con datos inventados y dos cuentas con contraseña «demo»")
+    orders.add_parser("ejemplo", help="llena una base vacía con datos inventados y una cuenta por cargo con contraseña «demo»")
     args = parser.parse_args(argv)
 
     # La contraseña se pide antes de abrir la base: mientras alguien la escribe, nadie espera.
@@ -36,6 +36,10 @@ def main(argv: list[str] | None = None) -> int:
     with Session(engine()) as db, db.begin():
         nucleo.lock(db)
         if args.order == "usuario":
+            known = [r.code for r in cuentas.roles(db)]
+            if args.cargo not in known:
+                print(f"No existe el cargo «{args.cargo}». Usa uno de estos: {', '.join(known)}.", file=sys.stderr)
+                return 1
             cuentas.save_user(db, args.usuario, args.nombre, args.cargo, password)
             print(f"Cuenta «{args.usuario}» guardada.")
         elif args.order == "baja":
@@ -52,9 +56,9 @@ def main(argv: list[str] | None = None) -> int:
             except RuleError as error:
                 print(error.detail, file=sys.stderr)
                 return 1
-            cuentas.save_user(db, "supervision", "Supervisión", "supervision", "demo")
-            cuentas.save_user(db, "planificacion", "Planificación", "planificacion", "demo")
-            print("Datos de ejemplo guardados. Cuentas: supervision y planificacion, contraseña demo.")
+            for role in cuentas.roles(db):
+                cuentas.save_user(db, role.code, role.name, role.code, "demo")
+            print("Datos de ejemplo guardados. Una cuenta por cargo, con su mismo nombre y contraseña demo.")
     return 0
 
 

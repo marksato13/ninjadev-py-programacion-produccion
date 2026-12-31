@@ -4,7 +4,7 @@ import { createRequire } from "node:module";
 import { enter, expect, test, toast } from "./base";
 
 const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const SCREENS = ["/", "/correo", "/pedidos", "/programa", "/reprogramar", "/reprogramar?vista=esperas", "/personas", "/hoja", "/avance", "/ajustes", "/ajustes?vista=feriados", "/ajustes?vista=catalogo", "/ajustes?vista=correo", "/ajustes?vista=cuentas"];
+const SCREENS = ["/sistema", "/sistema/correo", "/sistema/pedidos", "/sistema/programa", "/sistema/reprogramar", "/sistema/reprogramar?vista=esperas", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes", "/sistema/ajustes?vista=feriados", "/sistema/ajustes?vista=catalogo", "/sistema/ajustes?vista=correo", "/sistema/ajustes?vista=cuentas", "/sistema/ajustes?vista=permisos"];
 
 test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
   await enter(page);
@@ -15,7 +15,7 @@ test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
     await doors.nth(i).click();
     await expect(page).toHaveURL(new RegExp(`${href}$`));
     await expect(page.getByRole("navigation", { name: "Principal" }).locator("[aria-current=page]")).toHaveAttribute("href", href!);
-    await page.goto("/");
+    await page.goto("/sistema");
   }
 });
 
@@ -46,7 +46,7 @@ test("los avisos llevan a donde se resuelven", async ({ page }) => {
 
 test("rnf04: si el servidor deja de responder se avisa, no se pierde la pantalla y al volver se quita el aviso", async ({ page, expected }) => {
   expected.errors.push(/Failed to load resource/);
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const people = page.getByRole("group", { name: "Personas en Vaciado, segundo lote de OPP-0207" });
   await expect(people.locator("output")).toHaveText("2");
   await page.route("**/api/**", (route) => route.abort());
@@ -61,7 +61,7 @@ test("rnf04: si el servidor deja de responder se avisa, no se pierde la pantalla
 
 test("si la sesión termina a mitad del trabajo, se vuelve a entrar en la misma pantalla", async ({ page, context, expected }) => {
   expected.errors.push(/401/);
-  await enter(page, "/programa?pedido=PV-0412");
+  await enter(page, "/sistema/programa?pedido=PV-0412");
   await expect(page.locator("#f-order")).toHaveValue("PV-0412");
   await context.clearCookies();
   await expect(page).toHaveURL(/\/acceso\?volver=/, { timeout: 10_000 });
@@ -99,7 +99,7 @@ test("en el teléfono, la barra inferior cambia de pantalla y los filtros se abr
   const bar = page.getByRole("navigation", { name: "Pantallas de uso diario" });
   await expect(bar.getByRole("link")).toHaveCount(5);
   await bar.getByRole("link", { name: "Programa" }).click();
-  await expect(page).toHaveURL(/\/programa$/);
+  await expect(page).toHaveURL(/\/sistema\/programa$/);
   await expect(bar.locator("[aria-current=page]")).toHaveText("Programa");
   await expect(page.locator("#f-order")).toBeHidden();
   await page.getByRole("button", { name: "Filtros" }).click();
@@ -113,7 +113,7 @@ test("en el teléfono, la barra inferior cambia de pantalla y los filtros se abr
 
 test("en el teléfono lo largo empieza plegado y se abre al pedirlo", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const rows = page.locator(".roster tr:not(.group):visible");
   await expect(page.locator(".roster .group").first()).toBeVisible();
   await expect(rows).toHaveCount(0);
@@ -127,7 +127,7 @@ test("en el teléfono lo largo empieza plegado y se abre al pedirlo", async ({ p
   await page.locator("#p-area").selectOption({ label: "Pintura" });
   await expect(rows).not.toHaveCount(0);
 
-  await page.goto("/reprogramar");
+  await page.goto("/sistema/reprogramar");
   const moves = page.getByRole("button", { name: /^Qué se mueve/ });
   await expect(moves).toBeVisible();
   await expect(page.locator(".compare")).toBeHidden();
@@ -151,11 +151,11 @@ test("en el teléfono el robot se aparta al bajar y vuelve al subir", async ({ p
 
 test("en el teléfono la carga por área enseña los seis días y los campos no acercan la página", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
-  await enter(page, "/avance");
+  await enter(page, "/sistema/avance");
   const box = page.locator(".table-scroll");
   await expect(box.locator("thead th")).toHaveCount(7);
   expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-  for (const path of ["/avance", "/pedidos", "/personas"]) {
+  for (const path of ["/sistema/avance", "/sistema/pedidos", "/sistema/personas"]) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     const small = await page.locator("main").evaluate((el) => [...el.querySelectorAll("input, select, textarea")].filter((f) => parseFloat(getComputedStyle(f).fontSize) < 16).length);
@@ -165,7 +165,7 @@ test("en el teléfono la carga por área enseña los seis días y los campos no 
 
 test("lo que recibe el foco en el pedido no queda debajo de la barra de guardar", async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 720 });
-  await enter(page, "/pedidos");
+  await enter(page, "/sistema/pedidos");
   await page.getByLabel("Pedido de venta").focus();
   for (let i = 0; i < 14; i++) {
     await page.keyboard.press("Tab");
@@ -190,7 +190,7 @@ for (const width of [320, 390]) {
 
 test("en una tablet acostada la semana se ve entera, con el menú angosto", async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 768 });
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   await expect(page.locator(".day-tabs")).toBeHidden();
   await expect(page.locator(".week thead th:visible")).toHaveCount(7);
   await expect(page.getByRole("navigation", { name: "Principal" }).getByRole("link", { name: "Reprogramar" })).toBeVisible();
@@ -217,7 +217,7 @@ for (const width of [360, 1440]) {
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await check(path);
     }
-    await page.goto("/");
+    await page.goto("/sistema");
     await page.getByRole("button", { name: /OPP-0205/ }).first().click();
     await check("ficha");
   });

@@ -292,6 +292,12 @@ main#contenido section > .card + .card { margin-top: 12px; }
 .input-icon input { min-height: 48px; padding-inline-start: 44px !important; }
 .input-action .icon-btn { inset-block: 2px; }
 .demo { display: grid; gap: 8px; margin-block-start: 20px; padding-block-start: 18px; border-block-start: 1px solid var(--line); }
+.demo summary { display: flex; align-items: center; min-height: 44px; font-weight: 600; cursor: pointer; }
+.others { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.grants { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 12px; }
+.grants fieldset { display: grid; align-content: start; margin: 0; }
+.grants legend { float: inline-start; font-size: 1rem; }
+.grants .check { clear: both; }
 .role { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; min-height: 56px; padding: 8px 14px; border: 1px solid var(--control); border-radius: var(--radius-s); background: var(--card); text-align: start; transition: transform 120ms var(--ease); }
 .role:active:not(:disabled) { transform: scale(.98); }
 @media (hover: hover) { .role:hover:not(:disabled) { border-color: var(--ink); background: var(--amber-soft); } }
@@ -350,6 +356,8 @@ main#contenido section > .card + .card { margin-top: 12px; }
 @media (width >= 640px) { .doors ul { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (width >= 1300px) { .doors ul { grid-template-columns: repeat(6, minmax(0, 1fr)); } }
 @media (width >= 1000px) { .due.two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 32px; } }
+.doors.loose ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 10px; border: 0; background: none; overflow: visible; }
+.doors.loose a { border: 1px solid var(--line); border-radius: var(--radius); }
 @media (width < 520px) { .hero { padding: 18px 16px 16px; } .doors a { gap: 6px; padding-inline: 8px; } .page-title { gap: 10px; } }
 .home { display: grid; gap: 20px; }
 @media (width >= 1000px) { .home { grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); } }

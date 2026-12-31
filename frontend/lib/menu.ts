@@ -1,0 +1,49 @@
+import type { IconName } from "../components/icon.tsx";
+import { can, type Permission } from "./roles.ts";
+import type { User } from "./session.ts";
+
+/** `needs`: basta uno de esos permisos. Vacío es para cualquiera con sesión. */
+export type Entry = { href: string; label: string; short: string; icon: IconName; needs: Permission[] };
+
+export const HOME: Entry = { href: "/sistema", label: "Inicio", short: "Inicio", icon: "home", needs: [] };
+
+export const MENU: { title: string; links: Entry[] }[] = [
+  { title: "Planificar", links: [
+    { href: "/sistema/correo", label: "Correo", short: "Correo", icon: "mail", needs: ["produccion.editar"] },
+    { href: "/sistema/pedidos", label: "Registro de pedido", short: "Pedidos", icon: "order", needs: ["produccion.editar"] },
+    { href: "/sistema/programa", label: "Programa de la semana", short: "Programa", icon: "week", needs: ["produccion.ver"] },
+    { href: "/sistema/reprogramar", label: "Reprogramar", short: "Reprogramar", icon: "shift", needs: ["produccion.editar"] },
+  ] },
+  { title: "Preparar el día", links: [
+    { href: "/sistema/personas", label: "Asignación de personas", short: "Personas", icon: "people", needs: ["produccion.editar"] },
+    { href: "/sistema/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet", needs: ["produccion.ver"] },
+  ] },
+  { title: "Seguir", links: [
+    { href: "/sistema/avance", label: "Tablero de avance", short: "Avance", icon: "progress", needs: ["produccion.ver"] },
+  ] },
+  { title: "Administrar", links: [
+    { href: "/sistema/ajustes", label: "Ajustes y registro", short: "Ajustes", icon: "settings", needs: [] },
+  ] },
+];
+
+const ENTRIES = [HOME, ...MENU.flatMap((group) => group.links)];
+const open = (user: Pick<User, "permissions">, entry: Entry) => !entry.needs.length || can(user, ...entry.needs);
+
+/** El menú de una persona, sin los grupos que se le quedan vacíos. */
+export const menuFor = (user: Pick<User, "permissions">) =>
+  MENU.map((group) => ({ ...group, links: group.links.filter((link) => open(user, link)) })).filter((group) => group.links.length);
+
+/** Lo que se consulta de pie con el teléfono en la mano; el resto queda en el menú. */
+const DAILY = ["/sistema/programa", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes"];
+export function thumbFor(user: Pick<User, "permissions">): Entry[] {
+  const links = menuFor(user).flatMap((group) => group.links);
+  return [HOME, ...links.toSorted((a, b) => rank(a) - rank(b)).slice(0, 4).toSorted((a, b) => links.indexOf(a) - links.indexOf(b))];
+}
+const rank = (entry: Entry) => { const at = DAILY.indexOf(entry.href); return at < 0 ? DAILY.length : at; };
+
+/** La entrada del menú a la que pertenece una dirección, también si es una ficha dentro de ella. */
+export const entryOf = (path: string) => ENTRIES.filter((e) => path === e.href || (e !== HOME && path.startsWith(`${e.href}/`))).at(-1);
+export function allowed(user: Pick<User, "permissions">, path: string) {
+  const entry = entryOf(path);
+  return !entry || open(user, entry);
+}

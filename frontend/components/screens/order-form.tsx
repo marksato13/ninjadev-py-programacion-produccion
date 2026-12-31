@@ -178,7 +178,7 @@ export function OrderForm() {
     setSaving(false);
     if (!done) return;
     draft.current = null;
-    router.push(`/programa?pedido=${encodeURIComponent(id)}`);
+    router.push(`/sistema/programa?pedido=${encodeURIComponent(id)}`);
   };
 
   const field = (name: string) => ({

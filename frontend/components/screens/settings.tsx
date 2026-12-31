@@ -3,39 +3,40 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiMailbox, type ApiType } from "@/lib/api";
+import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiMailbox, type ApiRoles, type ApiType } from "@/lib/api";
 import { DAYS, isoLabel, NEXT, NOW } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 import { fold } from "@/lib/portal";
 import { areaOf, AREAS } from "@/lib/reference";
-import { isSupervisor } from "@/lib/roles";
-import { MIN_PASSWORD, ROLE_NAMES, type User } from "@/lib/session";
+import { can, isSupervisor } from "@/lib/roles";
+import { MIN_PASSWORD } from "@/lib/session";
 
 import { useShell } from "../shell";
-import { commit, notify, useRemote, useShown } from "../store";
+import { commit, notify, useRemote, useStatus } from "../store";
 import { Empty, Modal, Notice, PageHead, Pill, Segmented } from "../ui";
 
-export type View = "registro" | "feriados" | "catalogo" | "correo" | "cuentas";
+export type View = "registro" | "feriados" | "catalogo" | "correo" | "cuentas" | "permisos";
 
 export function Settings({ initial }: { initial: View }) {
   const { user } = useShell();
   const [chosen, setView] = useState<View>(initial);
   const boss = isSupervisor(user);
-  const view = chosen === "cuentas" && !boss ? "registro" : chosen;
   const change = (next: View) => {
     setView(next);
     /* La vista queda en la dirección: se puede recargar o guardar como favorita. */
-    history.replaceState(null, "", `/ajustes?vista=${next}`);
+    history.replaceState(null, "", `/sistema/ajustes?vista=${next}`);
   };
   const options: { value: View; label: string }[] = [
-    { value: "registro", label: "Registro de cambios" }, { value: "feriados", label: "Feriados" }, { value: "catalogo", label: "Catálogo" }, { value: "correo", label: "Correo" },
-    ...(boss ? [{ value: "cuentas" as const, label: "Cuentas" }] : []),
+    { value: "registro", label: "Registro de cambios" },
+    ...(can(user, "produccion.ver") ? [{ value: "feriados" as const, label: "Feriados" }, { value: "catalogo" as const, label: "Catálogo" }, { value: "correo" as const, label: "Correo" }] : []),
+    ...(can(user, "cuentas.editar") ? [{ value: "cuentas" as const, label: "Cuentas" }, { value: "permisos" as const, label: "Cargos y permisos" }] : []),
   ];
+  const view = options.some((o) => o.value === chosen) ? chosen : "registro";
   return (
     <>
-      <PageHead icon="settings" title="Ajustes y registro">Quién cambió qué, qué días no se trabaja, cómo se llama cada actividad y de quién se aceptan correos.</PageHead>
+      <PageHead icon="settings" title="Ajustes y registro">Quién cambió qué, qué días no se trabaja, cómo se llama cada actividad y quién puede hacer cada cosa.</PageHead>
       <Segmented label="Qué quieres ver" value={view} onChange={change} options={options} />
-      {view === "registro" ? <History /> : view === "feriados" ? <Holidays boss={boss} /> : view === "catalogo" ? <Catalog /> : view === "correo" ? <MailRules boss={boss} /> : <Accounts />}
+      {view === "registro" ? <History /> : view === "feriados" ? <Holidays boss={boss} /> : view === "catalogo" ? <Catalog /> : view === "correo" ? <MailRules boss={boss} /> : view === "cuentas" ? <Accounts /> : <Permissions />}
     </>
   );
 }
@@ -48,7 +49,7 @@ const Loading = () => <div className="ghost" role="status"><span className="sr">
 const KINDS: Record<string, string> = {
   pedido: "Pedido nuevo", edicion: "Pedido corregido", reprogramacion: "Reprogramación", avance: "Avance", espera: "Espera", entrega: "Entrega",
   personas: "Personas", presentes: "Presentes", horas_extra: "Horas extra", plantilla: "Plantilla", feriado: "Feriado", catalogo: "Catálogo",
-  cuenta: "Cuenta", correo: "Correo", deshacer: "Deshecho", ejemplo: "Ejemplo",
+  cuenta: "Cuenta", permisos: "Permisos", correo: "Correo", deshacer: "Deshecho", ejemplo: "Ejemplo",
 };
 const when = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
@@ -65,7 +66,7 @@ function History() {
 
 function Changes({ kind }: { kind: string }) {
   const query = `/changes?limit=50${kind ? `&kind=${kind}` : ""}`;
-  const version = useShown()!.version;
+  const pulse = useStatus()?.pulse;
   const [list, setList] = useState<ApiHistory | null>(null);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,7 +83,7 @@ function Changes({ kind }: { kind: string }) {
       });
     }).catch((e: unknown) => { if (!control.signal.aborted) setError(e instanceof Error ? e.message : "Algo falló."); });
     return () => control.abort();
-  }, [query, version]);
+  }, [query, pulse]);
 
   const older = async () => {
     setBusy(true);
@@ -167,7 +168,7 @@ function Holidays({ boss }: { boss: boolean }) {
               <tr key={h.id}>
                 <th scope="row">{isoLabel(h.day)} {h.day.slice(0, 4)}</th>
                 <td data-label="Feriado">{h.name}</td>
-                <td data-label="Trabajo programado">{h.activities && h.day > today ? <Link href="/reprogramar">Reprogramar {plural(h.activities, "actividad", "actividades")}</Link> : "Nada"}</td>
+                <td data-label="Trabajo programado">{h.activities && h.day > today ? <Link href="/sistema/reprogramar">Reprogramar {plural(h.activities, "actividad", "actividades")}</Link> : "Nada"}</td>
                 <td>{boss && h.day > today ? <button type="button" className="btn small" onClick={() => void commit({ method: "DELETE", path: `/holidays/${h.id}`, message: `El ${isoLabel(h.day)} vuelve a trabajarse.` })}>Quitar<span className="sr"> el {isoLabel(h.day)}</span></button> : null}</td>
               </tr>
             ))}
@@ -357,6 +358,7 @@ function Keep({ boss, days }: { boss: boolean; days: number }) {
 
 function Accounts() {
   const { data, error } = useRemote<ApiAccount[]>("/users");
+  const names = new Map(useRemote<ApiRoles>("/roles").data?.roles.map((r) => [r.code, r.name]));
   const { user } = useShell();
   const [editing, setEditing] = useState<ApiAccount | "new" | null>(null);
   return (
@@ -372,7 +374,7 @@ function Accounts() {
               <tr key={a.id}>
                 <th scope="row">{a.user}{a.user === user.user ? <small>Tu cuenta</small> : null}</th>
                 <td data-label="Nombre">{a.name}</td>
-                <td data-label="Cargo">{ROLE_NAMES[a.role]}</td>
+                <td data-label="Cargo">{names.get(a.role) ?? a.role}</td>
                 <td data-label="Estado"><Pill tone={a.active ? "ok" : "idle"} text={a.active ? "Activa" : "De baja"} /></td>
                 <td><button type="button" className="btn small" onClick={() => setEditing(a)}>Editar<span className="sr"> {a.user}</span></button></td>
               </tr>
@@ -381,15 +383,15 @@ function Accounts() {
         </table></div></div>
       )}
       <p className="muted">Dar de baja una cuenta cierra sus sesiones al momento. Lo que hizo sigue en el registro con su nombre.</p>
-      {editing ? <AccountDialog item={editing === "new" ? null : editing} own={editing !== "new" && editing.user === user.user} onClose={() => setEditing(null)} /> : null}
+      {editing ? <AccountDialog roles={[...names]} item={editing === "new" ? null : editing} own={editing !== "new" && editing.user === user.user} onClose={() => setEditing(null)} /> : null}
     </section>
   );
 }
 
-function AccountDialog({ item, own, onClose }: { item: ApiAccount | null; own: boolean; onClose: () => void }) {
+function AccountDialog({ roles, item, own, onClose }: { roles: [string, string][]; item: ApiAccount | null; own: boolean; onClose: () => void }) {
   const [username, setUsername] = useState("");
   const [name, setName] = useState(item?.name ?? "");
-  const [role, setRole] = useState<User["role"]>(item?.role ?? "planificacion");
+  const [role, setRole] = useState(item?.role ?? "planificacion");
   const [active, setActive] = useState(item?.active ?? true);
   const [password, setPassword] = useState("");
   const [tried, setTried] = useState(false);
@@ -421,9 +423,9 @@ function AccountDialog({ item, own, onClose }: { item: ApiAccount | null; own: b
           <form className="stack" noValidate autoComplete="off" onSubmit={save}>
             {item ? null : <div className="field"><label htmlFor="ac-user">Usuario</label><input id="ac-user" data-focus maxLength={40} autoComplete="off" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} {...invalid("ac-user")} />{problem("ac-user")}</div>}
             <div className="field"><label htmlFor="ac-name">Nombre</label><input id="ac-name" data-focus={item ? true : undefined} maxLength={80} autoComplete="off" value={name} onChange={(e) => setName(e.target.value)} {...invalid("ac-name")} />{problem("ac-name")}</div>
-            {own ? <p className="muted">Tu cargo y tu baja los decide otra cuenta de supervisión. Tu contraseña se cambia desde tu nombre, arriba a la derecha.</p> : (
+            {own ? <p className="muted">Tu cargo y tu baja los decide otra persona que administre las cuentas. Tu contraseña se cambia desde tu nombre, arriba a la derecha.</p> : (
               <>
-                <div className="field"><label htmlFor="ac-role">Cargo</label><select id="ac-role" value={role} onChange={(e) => setRole(e.target.value as User["role"])}>{Object.entries(ROLE_NAMES).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
+                <div className="field"><label htmlFor="ac-role">Cargo</label><select id="ac-role" value={role} onChange={(e) => setRole(e.target.value)}>{roles.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
                 <div className="field"><label htmlFor="ac-password">{item ? "Contraseña nueva (vacía deja la que tiene)" : "Contraseña"}</label><input id="ac-password" type="password" maxLength={200} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} {...invalid("ac-password")} />{problem("ac-password")}</div>
                 {item ? <label className="check"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />Puede entrar al sistema</label> : null}
               </>
@@ -433,5 +435,66 @@ function AccountDialog({ item, own, onClose }: { item: ApiAccount | null; own: b
         );
       }}
     </Modal>
+  );
+}
+
+/* ---------- Qué puede hacer cada cargo (RNF-03) ---------- */
+
+function Permissions() {
+  const { data, error } = useRemote<ApiRoles>("/roles");
+  const { user } = useShell();
+  const [chosen, setChosen] = useState("");
+  if (!data) return error ? <Failed text={error} /> : <Loading />;
+  const role = data.roles.find((r) => r.code === chosen) ?? data.roles[0];
+  return (
+    <section className="stack">
+      <div className="toolbar card"><div className="field"><label htmlFor="pe-role">Cargo</label>
+        <select id="pe-role" value={role.code} onChange={(e) => setChosen(e.target.value)}>{data.roles.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}</select></div></div>
+      <Grants key={`${role.code}|${role.permissions}`} role={role} all={data.permissions} own={role.code === user.role} />
+    </section>
+  );
+}
+
+function Grants({ role, all, own }: { role: ApiRoles["roles"][number]; all: ApiRoles["permissions"]; own: boolean }) {
+  const [on, setOn] = useState<ReadonlySet<string>>(new Set(role.permissions));
+  const [saving, setSaving] = useState(false);
+  const areas = [...new Set(all.map((p) => p.area))];
+  const viewOf = (code: string) => { const view = `${code.split(".")[0]}.ver`; return view !== code && all.some((p) => p.code === view) ? view : null; };
+  const toggle = (code: string) => {
+    const next = new Set(on);
+    if (next.delete(code)) {
+      /* Sin poder ver un área tampoco se puede trabajar en ella. */
+      for (const p of all) if (viewOf(p.code) === code) next.delete(p.code);
+    } else {
+      next.add(code);
+      const view = viewOf(code);
+      if (view) next.add(view);
+    }
+    setOn(next);
+  };
+  const dirty = on.size !== role.permissions.length || role.permissions.some((p) => !on.has(p));
+  const save = async (event: FormEvent) => {
+    event.preventDefault();
+    setSaving(true);
+    await commit({ method: "PUT", path: `/roles/${role.code}/permissions`, body: { permissions: [...on] }, message: `${role.name}: permisos guardados.`, undoable: false });
+    setSaving(false);
+  };
+  return (
+    <form className="stack" onSubmit={save}>
+      <div className="grants">
+        {areas.map((area) => (
+          <fieldset key={area} className="card">
+            <legend>{area}</legend>
+            {all.filter((p) => p.area === area).map((p) => {
+              const locked = own && p.code === "cuentas.editar";
+              return <label key={p.code} className="check"><input type="checkbox" checked={on.has(p.code)} disabled={locked} onChange={() => toggle(p.code)} />{p.label}</label>;
+            })}
+          </fieldset>
+        ))}
+      </div>
+      {own ? <p className="muted">Es tu propio cargo: no puedes quitarte la administración de las cuentas.</p> : null}
+      <div className="row end"><button className="btn primary" disabled={saving || !dirty}>Guardar los permisos de {role.name}</button></div>
+      <p className="muted">Vale desde el momento en que lo guardas. Quien ya esté dentro ve su menú nuevo al recargar.</p>
+    </form>
   );
 }

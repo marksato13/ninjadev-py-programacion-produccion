@@ -125,7 +125,7 @@ export function Assistant() {
     setBusy(false);
     setList((old) => old.map((m) => (m.id === message.id ? { ...m, done: saved } : m)));
     if (!saved) return;
-    add("", { kind: "ayuda" }, { text: `${action.done}${action.undoable ? " Puedes deshacerlo en el aviso." : ""}`, links: action.send.path === "/mails/prepare" ? [{ label: "Ver en Correo", href: "/correo" }] : undefined });
+    add("", { kind: "ayuda" }, { text: `${action.done}${action.undoable ? " Puedes deshacerlo en el aviso." : ""}`, links: action.send.path === "/mails/prepare" ? [{ label: "Ver en Correo", href: "/sistema/correo" }] : undefined });
     gesture("done");
     field.current?.focus({ preventScroll: true });
   }

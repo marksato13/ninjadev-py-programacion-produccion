@@ -7,6 +7,7 @@ import { DAYS, dayLabel, isoLabel, NOW, weekDays } from "@/lib/calendar";
 import { hours, percent, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, loadOf, openWait, oppStatus, overloads, pctOf, routeStep, staffIn, tasksIn } from "@/lib/plan";
 import { areaOf, AREAS, FAMILIES } from "@/lib/reference";
+import { can } from "@/lib/roles";
 import { programBook } from "@/lib/workbook";
 import type { Task } from "@/lib/types";
 
@@ -20,7 +21,7 @@ const VISIBLE = 2;
 
 export function Week({ initialOrder }: { initialOrder: string }) {
   const plan = usePlan();
-  const { openOpp } = useShell();
+  const { openOpp, user } = useShell();
   const downloadBook = useDownloadBook();
   const [view, setView] = useState<"area" | "pedido">("area");
   const [week, setWeek] = useState(0);
@@ -106,7 +107,7 @@ export function Week({ initialOrder }: { initialOrder: string }) {
       </PageHead>
 
       {over.map(({ area: id, day: on, load }) => (
-        <Notice key={`${id}${on}`} tone="bad" title={`${areaOf(id).name} no alcanza el ${dayLabel(on)}`} actions={<Link className="btn primary" href="/reprogramar">Ver cómo resolverlo</Link>}>
+        <Notice key={`${id}${on}`} tone="bad" title={`${areaOf(id).name} no alcanza el ${dayLabel(on)}`} actions={can(user, "produccion.editar") ? <Link className="btn primary" href="/sistema/reprogramar">Ver cómo resolverlo</Link> : null}>
           <p>Hay {hours(load.load)} de trabajo para {hours(load.capacity)} de capacidad. Faltan {hours(load.over)}.</p>
         </Notice>
       ))}

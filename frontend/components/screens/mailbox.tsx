@@ -43,9 +43,9 @@ function Inbound({ mail, busy, run }: { mail: ApiMail; busy: boolean; run: Run }
         <p className="mail-body">{mail.body || "El correo no trae texto."}</p>
       </details>
       <div className="row">
-        {mail.status === "registrado" ? <Link className="btn" href={`/programa?pedido=${encodeURIComponent(mail.order!)}`}>Ver {mail.order} en el programa</Link> : null}
+        {mail.status === "registrado" ? <Link className="btn" href={`/sistema/programa?pedido=${encodeURIComponent(mail.order!)}`}>Ver {mail.order} en el programa</Link> : null}
         {mail.status === "pendiente" ? (
-          <button type="button" className={mail.draft ? "btn primary" : "btn"} onClick={() => { openMail(user.user, mail); router.push("/pedidos"); }}>
+          <button type="button" className={mail.draft ? "btn primary" : "btn"} onClick={() => { openMail(user.user, mail); router.push("/sistema/pedidos"); }}>
             {mail.draft ? "Revisar el borrador" : "Registrar a mano"}<span className="sr"> de {mail.subject}</span>
           </button>
         ) : null}
@@ -102,7 +102,7 @@ function Connection() {
   if (!data) return null;
   if (data.state === "conectado") return <Notice tone="idle" title="Buzón conectado, solo para leer"><p>{last} El sistema no envía, mueve ni borra nada en Outlook.</p></Notice>;
   if (data.state === "falla") return <Notice tone="bad" live title="No se pudo leer el buzón"><p>{data.problem} {last}</p></Notice>;
-  if (data.state === "incompleto") return <Notice tone="warn" title="El buzón espera tus ajustes"><p>No se lee nada hasta elegir los remitentes y el plazo de borrado. <Link href="/ajustes?vista=correo">Completar los ajustes del correo</Link></p></Notice>;
+  if (data.state === "incompleto") return <Notice tone="warn" title="El buzón espera tus ajustes"><p>No se lee nada hasta elegir los remitentes y el plazo de borrado. <Link href="/sistema/ajustes?vista=correo">Completar los ajustes del correo</Link></p></Notice>;
   return <Notice tone="idle" title="Modo de prueba"><p>No hay un buzón conectado: no entra ni sale ningún correo real.</p></Notice>;
 }
 

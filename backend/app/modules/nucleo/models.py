@@ -90,13 +90,15 @@ class Setting(Base):
 
 
 class Change(Base):
-    """Registro de cambios (RNF-03). El último `id` es también la versión del programa."""
+    """Registro de cambios (RNF-03). El último `id` de producción es también la versión del programa."""
 
     __tablename__ = "changes"
     id: Mapped[int] = mapped_column(primary_key=True)
     at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.clock_timestamp())
     user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"))
     who: Mapped[str]
+    area: Mapped[str] = mapped_column(server_default="produccion")
+    """Área que lo hizo. El programa solo cambia de versión con los de producción."""
     kind: Mapped[str]
     summary: Mapped[str]
     reason: Mapped[str] = mapped_column(server_default="")

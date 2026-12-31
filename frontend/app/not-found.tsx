@@ -10,7 +10,7 @@ export default function NotFound() {
       <section className="card message">
         <h1>Esta página no existe</h1>
         <p>Puede que el enlace esté incompleto o que la página haya cambiado de sitio.</p>
-        <Link className="btn primary" href="/">Ir al inicio</Link>
+        <Link className="btn primary" href="/sistema">Ir al inicio</Link>
       </section>
     </main>
   );

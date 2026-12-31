@@ -7,6 +7,7 @@ import { dayLabel, isoLabel } from "@/lib/calendar";
 import { hours, lowerFirst, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, STATES } from "@/lib/plan";
 import { areaOf, FAMILIES } from "@/lib/reference";
+import { can } from "@/lib/roles";
 
 import { useShell } from "./shell";
 import { commit, usePlan } from "./store";
@@ -14,7 +15,8 @@ import { Modal, Pill, Route, Swatch } from "./ui";
 
 export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const plan = usePlan();
-  const { editOrder } = useShell();
+  const { editOrder, user } = useShell();
+  const edits = can(user, "produccion.editar");
   const [qty, setQty] = useState("");
   const [error, setError] = useState("");
   const opp = plan.opps.find((o) => o.id === id);
@@ -46,7 +48,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
             <p className="lead">{opp.product}, {plural(opp.qty, "unidad", "unidades")}</p>
             <p><Swatch color={order.color} />{order.id}, prioridad {order.priority}{order.customer ? `, ${order.customer}` : ""}</p>
           </div>
-          <div className="card-head"><Pill {...oppStatus(plan, opp)} /><button type="button" className="btn small" onClick={() => { close(); editOrder(order.id); }}>Corregir {order.id}</button></div>
+          <div className="card-head"><Pill {...oppStatus(plan, opp)} />{edits ? <button type="button" className="btn small" onClick={() => { close(); editOrder(order.id); }}>Corregir {order.id}</button> : null}</div>
           <section>
             <h3>{FAMILIES[opp.family].name}</h3>
             <Route opp={opp} step={routeStep(plan, opp)} />
@@ -58,7 +60,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
             <div><dt>Termina según el programa</dt><dd className={isLate(opp, finish) ? "bad-text" : undefined}>{finish === null ? "Sin actividades" : dayLabel(finish)}</dd></div>
             <div><dt>Entregado a almacén</dt><dd>{delivered(opp)} de {opp.qty}</dd></div>
           </dl>
-          {missing > 0 ? (
+          {missing > 0 && can(user, "produccion.editar", "almacen.editar") ? (
             <form className="stack tight" onSubmit={(e) => { e.preventDefault(); void register(); }} noValidate>
               <div className="field">
                 <label htmlFor="delivery">Registrar una entrega parcial de hoy</label>
@@ -86,8 +88,8 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
               })}
             </ul>
           </section>
-          {opp.state !== "entregado" && tasks.some((t) => pctOf(plan, t.id) < 100)
-            ? <Link className="btn primary" href={`/reprogramar?opp=${encodeURIComponent(id)}`} onClick={close}>Reprogramar {id}</Link>
+          {!edits ? null : opp.state !== "entregado" && tasks.some((t) => pctOf(plan, t.id) < 100)
+            ? <Link className="btn primary" href={`/sistema/reprogramar?opp=${encodeURIComponent(id)}`} onClick={close}>Reprogramar {id}</Link>
             : <p className="muted">No queda nada que reprogramar en esta O.P.P.</p>}
         </div>
       )}

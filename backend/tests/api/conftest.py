@@ -38,8 +38,8 @@ def engine():
         command.upgrade(config, "head")
     with Session(db) as session, session.begin():
         demo.seed(session, clock.now())
-        for role in ("supervision", "planificacion"):
-            cuentas.save_user(session, role, role.title(), role, "demo")
+        for role in cuentas.roles(session):
+            cuentas.save_user(session, role.code, role.code.title(), role.code, "demo")
     yield db
     db.dispose()
 
@@ -80,6 +80,12 @@ def sup(client):
 @pytest.fixture
 def pla(client):
     return enter(client, "planificacion")
+
+
+@pytest.fixture
+def as_role(client):
+    """La sesión de un cargo cualquiera, por su código."""
+    return lambda role: enter(client, role)
 
 
 @pytest.fixture

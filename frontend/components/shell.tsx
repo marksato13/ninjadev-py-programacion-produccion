@@ -11,53 +11,37 @@ import { overdue, overloads } from "@/lib/plan";
 import { fold } from "@/lib/portal";
 import type { Brand } from "@/lib/brand";
 import { areaOf } from "@/lib/reference";
-import { isSupervisor } from "@/lib/roles";
-import { ROLE_NAMES, type User } from "@/lib/session";
+import { allowed, HOME, menuFor, thumbFor, type Entry } from "@/lib/menu";
+import { can, isSupervisor } from "@/lib/roles";
+import type { User } from "@/lib/session";
 
 import { Assistant, setAssistantOn, useAssistantOn } from "./assistant";
-import { Icon, type IconName } from "./icon";
+import { Icon } from "./icon";
 import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
 import { OrderEditor } from "./order-editor";
 import { PasswordDialog } from "./password-dialog";
-import { dismiss, refresh, resetPlan, useLivePlan, usePlan, useShown, useToast, useTrouble } from "./store";
+import { dismiss, refresh, resetPlan, useLive, usePlan, useShown, useStatus, useToast, useTrouble } from "./store";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
-
-const GROUPS: { title: string; links: { href: string; label: string; short: string; icon: IconName }[] }[] = [
-  { title: "Planificar", links: [
-    { href: "/correo", label: "Correo", short: "Correo", icon: "mail" },
-    { href: "/pedidos", label: "Registro de pedido", short: "Pedidos", icon: "order" },
-    { href: "/programa", label: "Programa de la semana", short: "Programa", icon: "week" },
-    { href: "/reprogramar", label: "Reprogramar", short: "Reprogramar", icon: "shift" },
-  ] },
-  { title: "Preparar el día", links: [
-    { href: "/personas", label: "Asignación de personas", short: "Personas", icon: "people" },
-    { href: "/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet" },
-  ] },
-  { title: "Seguir", links: [{ href: "/avance", label: "Tablero de avance", short: "Avance", icon: "progress" }] },
-  { title: "Administrar", links: [{ href: "/ajustes", label: "Ajustes y registro", short: "Ajustes", icon: "settings" }] },
-];
-
-/** Lo que se consulta en planta con el teléfono en la mano; el resto queda en el menú. */
-const THUMB = [{ href: "/", short: "Inicio", icon: "home" as IconName }, ...GROUPS.flatMap((g) => g.links).filter((l) => ["/programa", "/personas", "/hoja", "/avance"].includes(l.href))];
 
 const Shell = createContext<{ user: User; brand: Brand | null; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
-  const item = (href: string, label: string, short: string, icon: IconName) => (
+  const { user } = useShell();
+  const item = ({ href, label, short, icon }: Entry) => (
     <li key={href}>
       <Link href={href} aria-current={path === href ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span className="long">{label}</span><span className="short">{short}</span></Link>
     </li>
   );
   return (
     <nav className="menu" aria-label="Principal">
-      <ul>{item("/", "Inicio", "Inicio", "home")}</ul>
-      {GROUPS.map((group) => (
+      <ul>{item(HOME)}</ul>
+      {menuFor(user).map((group) => (
         <div key={group.title}>
           <p>{group.title}</p>
-          <ul>{group.links.map((l) => item(l.href, l.label, l.short, l.icon))}</ul>
+          <ul>{group.links.map(item)}</ul>
         </div>
       ))}
     </nav>
@@ -66,14 +50,24 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
 
 function ThumbNav() {
   const path = usePathname();
+  const { user } = useShell();
+  const links = thumbFor(user);
   return (
     <nav className="thumb-nav" aria-label="Pantallas de uso diario">
-      <ul>
-        {THUMB.map((l) => <li key={l.href}><Link href={l.href} aria-current={path === l.href ? "page" : undefined}><Icon name={l.icon} />{l.short}</Link></li>)}
+      <ul style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
+        {links.map((l) => <li key={l.href}><Link href={l.href} aria-current={path === l.href ? "page" : undefined}><Icon name={l.icon} />{l.short}</Link></li>)}
       </ul>
     </nav>
   );
 }
+
+const NoAccess = () => (
+  <section className="card message">
+    <h1>Tu cargo no abre esta pantalla</h1>
+    <p>Si la necesitas para tu trabajo, pídele el permiso a quien administra las cuentas.</p>
+    <Link className="btn primary" href="/sistema">Ir al inicio</Link>
+  </section>
+);
 
 export type Alert = { id: string; tone: "bad" | "warn"; title: string; text: string; action: string; href: string };
 
@@ -86,10 +80,10 @@ export function useAlerts(): Alert[] {
       id: `${area}-${day}`, tone: "bad",
       title: `${areaOf(area).name} no alcanza el ${dayLabel(day)}`,
       text: `Tiene ${hours(load.load)} de trabajo y ${hours(load.capacity)} de capacidad${Number.isFinite(load.ratio) ? ` (${percent(load.ratio)})` : ""}.`,
-      action: "Reprogramar", href: "/reprogramar",
+      action: "Reprogramar", href: "/sistema/reprogramar",
     })),
-    ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", action: "Registrar avance", href: "/avance#registro" }] : []),
-    ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", action: "Ver las esperas", href: "/reprogramar?vista=esperas" }] : []),
+    ...(late.length ? [{ id: "late", tone: "warn" as const, title: `${plural(late.length, "actividad atrasada", "actividades atrasadas")}`, text: "Debían haber terminado y les falta avance.", action: "Registrar avance", href: "/sistema/avance#registro" }] : []),
+    ...(waits.length ? [{ id: "waits", tone: "warn" as const, title: `${plural(waits.length, "actividad en espera", "actividades en espera")}`, text: "Ciérralas cuando se resuelva el motivo.", action: "Ver las esperas", href: "/sistema/reprogramar?vista=esperas" }] : []),
   ];
 }
 
@@ -182,11 +176,17 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const path = usePathname();
+  const seesPlan = can(user, "produccion.ver");
+  const edits = can(user, "produccion.editar");
   const shown = useShown();
+  const status = useStatus();
+  const ready = seesPlan ? shown : status;
   const trouble = useTrouble();
   const assistant = useAssistantOn();
-  useLivePlan();
+  useLive(seesPlan);
   useEffect(() => {
+    if (!seesPlan) return;
     const onKey = (event: KeyboardEvent) => {
       if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k" && !document.querySelector("dialog[open]")) {
         event.preventDefault();
@@ -195,7 +195,7 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [seesPlan]);
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
@@ -204,33 +204,33 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
       <div className="app">
         <aside className="sidebar">
           <div className="hazard" aria-hidden="true" />
-          <Link href="/" className="brand">{brand ? <Logo brand={brand} on="dark" eager /> : null}<span>Programación de producción</span></Link>
+          <Link href="/sistema" className="brand">{brand ? <Logo brand={brand} on="dark" eager /> : null}<span>Programación de producción</span></Link>
           <Nav />
         </aside>
         <div className="app-main">
           <header className="topbar">
             <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
-            <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button>
-            <p className="now">{shown ? <><span className="when"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}</span>{shown.demo ? <span className="tag">Datos de ejemplo</span> : null}</> : null}</p>
-            {shown ? <AlertsButton /> : null}
+            {seesPlan ? <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button> : null}
+            <p className="now">{shown ? <><span className="when"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}</span></> : null}{ready?.demo ? <span className="tag">Datos de ejemplo</span> : null}</p>
+            {shown && edits ? <AlertsButton /> : null}
             <button type="button" className="user-btn" popoverTarget="account"><span className="avatar" aria-hidden="true">{initials}</span><span className="user-name">{user.name}</span></button>
           </header>
-          {shown ? <AlertsPanel /> : null}
+          {shown && edits ? <AlertsPanel /> : null}
           <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
-            <p><b>{user.name}</b><br />{ROLE_NAMES[user.role]}</p>
-            {shown ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
-            {shown ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setAssistantOn(!assistant); }}>{assistant ? "Desactivar el asistente" : "Activar el asistente"}</button> : null}
+            <p><b>{user.name}</b><br />{user.role_name}</p>
+            {ready ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
+            {shown && edits ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setAssistantOn(!assistant); }}>{assistant ? "Desactivar el asistente" : "Activar el asistente"}</button> : null}
             {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
           </div>
           <main id="contenido" tabIndex={-1}>
             {trouble ? (
               <Notice tone="bad" live title={trouble} actions={<button type="button" className="btn" onClick={() => void refresh()}>Reintentar ahora</button>}>
-                <p>{shown ? "Lo que ves puede no estar al día y los cambios no se guardan." : "El programa no se pudo cargar."} Se vuelve a intentar cada pocos segundos.</p>
+                <p>{ready ? "Lo que ves puede no estar al día y los cambios no se guardan." : "Los datos no se pudieron cargar."} Se vuelve a intentar cada pocos segundos.</p>
               </Notice>
             ) : null}
             {/* Al cambiar de día se montan de nuevo: sus selectores guardan posiciones del calendario. */}
-            {shown ? <Fragment key={`${DAYS[0].iso}|${DAYS[NOW.day].iso}|${DAYS.length}`}>{children}</Fragment> : trouble ? null : <Ghost />}
+            {!allowed(user, path) ? <NoAccess /> : ready ? <Fragment key={shown ? `${DAYS[0].iso}|${DAYS[NOW.day].iso}|${DAYS.length}` : "sin-programa"}>{children}</Fragment> : trouble ? null : <Ghost />}
           </main>
         </div>
       </div>
@@ -249,8 +249,8 @@ export function AppShell({ user, brand, children }: { user: User; brand: Brand |
       ) : null}
       {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
       {shown && order ? <OrderEditor key={order} id={order} onClose={() => editOrder(null)} /> : null}
-      {shown && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
-      {shown && assistant ? <Assistant /> : null}
+      {ready && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
+      {shown && edits && assistant ? <Assistant /> : null}
       <Toast />
     </Shell>
   );
