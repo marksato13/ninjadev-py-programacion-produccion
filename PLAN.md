@@ -22,7 +22,7 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 | 4 | Almacén y Compras | HECHA ([#124](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/124)) |
 | 5 | Calidad, Despacho e instalación | HECHA ([#125](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/125)) |
 | 6 | Mantenimiento y Gerencia | HECHA ([#126](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/126)) |
-| 7 | Limpieza y prueba del flujo completo | EN CURSO |
+| 7 | Limpieza y prueba del flujo completo | HECHA ([#127](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/127)). Publicado en `main` con [#128](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/128) |
 
 ## Después
 
