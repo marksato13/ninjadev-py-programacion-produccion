@@ -16,6 +16,8 @@ test("rnf03: cada quien ve en el menú solo lo que puede abrir", () => {
 test("la barra del teléfono nunca pasa de cinco", () => {
   const thumb = thumbFor({ permissions: ["produccion.ver", "produccion.editar", "produccion.aprobar"] }).map((l) => l.short);
   assert.deepEqual(thumb, ["Inicio", "Programa", "Personas", "Hoja", "Avance"]);
+  assert.deepEqual(thumbFor({ permissions: ["ventas.ver", "ventas.editar", "produccion.ver"] }).map((l) => l.short), ["Inicio", "Solicitudes", "Cotizar", "Clientes", "Programa"]);
+  assert.equal(thumbFor({ permissions: ["gerencia.ver", "produccion.ver", "ventas.ver"] })[1].short, "Indicadores");
   assert.deepEqual(thumbFor({ permissions: [] }).map((l) => l.short), ["Inicio", "Ajustes"]);
 });
 
