@@ -53,7 +53,7 @@ El criterio no es lo que el equipo ya sabe, sino lo que este sistema necesita. L
 | Prueba que impide a un módulo importar los modelos de otro | |
 | Pruebas en PostgreSQL 16 y 18 | |
 
-La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llama; conservan sus pruebas y se retiran o se aprovechan en los issues #61 a #63. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
+La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llamaba: se retiraron el 30 de diciembre de 2026 y quedan en el historial de git. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
 
 ## Cómo se suman áreas
 

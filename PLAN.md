@@ -21,8 +21,8 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 | 3 | Ventas: clientes, cotizaciones y paso a pedido | HECHA ([#123](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/123)) |
 | 4 | Almacén y Compras | HECHA ([#124](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/124)) |
 | 5 | Calidad, Despacho e instalación | HECHA ([#125](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/125)) |
-| 6 | Mantenimiento y Gerencia | EN CURSO |
-| 7 | Limpieza y prueba del flujo completo | PENDIENTE |
+| 6 | Mantenimiento y Gerencia | HECHA ([#126](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/126)) |
+| 7 | Limpieza y prueba del flujo completo | EN CURSO |
 
 ## Después
 
@@ -37,7 +37,7 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 
 ## Hecho
 
-- Motor de calendario, carga, programación y reparto, con pruebas en `backend/tests/motor/`.
+- Motor de programación, reprogramación e indicadores, con pruebas en `backend/tests/motor/`.
 - [#10](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/10) · Vista de la semana con datos inventados, en `frontend/` ([#93](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/93)).
 - [#5](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/5) y [#71](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/71) a [#75](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/75) · Modelo de datos, migraciones y API, en `backend/`, con pruebas contra PostgreSQL 16 y 18.
 - [#76](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/76) a [#81](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/81) · Pantallas conectadas a la API, con pruebas de extremo a extremo contra la base, en `frontend/`. La interfaz se adapta a teléfono, tablet y escritorio; las decisiones están en `frontend/DESIGN.md`.

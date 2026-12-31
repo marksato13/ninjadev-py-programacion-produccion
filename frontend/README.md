@@ -1,6 +1,6 @@
 # Frontend
 
-Sistema web de programación de producción: acceso, menú y siete pantallas. Todo sale de la API y se guarda en ella: el navegador no calcula el programa ni lo conserva. Los cambios de otra persona aparecen en unos cinco segundos (RNF-04). Ctrl+K busca una O.P.P. desde cualquier pantalla.
+Sistema web de programación de producción: web pública, acceso y pantallas por área. Todo sale de la API y se guarda en ella: el navegador no calcula el programa ni lo conserva. Los cambios de otra persona aparecen en unos cinco segundos (RNF-04). Ctrl+K busca una O.P.P. desde cualquier pantalla.
 
 ```bash
 cd frontend
@@ -32,7 +32,7 @@ npm run build
 npm run e2e
 ```
 
-`npm run e2e` abre la web construida en Google Chrome y la usa como una persona, contra una API y una base de verdad: acceso, los flujos de las siete pantallas, dos personas a la vez, caída del servidor, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita:
+`npm run e2e` abre la web construida en Google Chrome y la usa como una persona, contra una API y una base de verdad: acceso, los flujos de cada área y un pedido que las recorre todas, dos personas a la vez, caída del servidor, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita:
 
 - Google Chrome y un `npm run build` previo.
 - Las dependencias del servidor, en `backend/.venv` o en el Python que diga `PYTHON`.

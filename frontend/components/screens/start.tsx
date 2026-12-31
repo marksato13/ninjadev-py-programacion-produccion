@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 
-import { menuFor } from "@/lib/menu";
+import { ownFirst } from "@/lib/menu";
 import { GREETING, skyAt } from "@/lib/portal";
 import { can } from "@/lib/roles";
 
@@ -23,7 +23,7 @@ export function Start() {
         <div><h1>{clock === undefined ? "Hola" : GREETING[sky]}, {user.name}</h1><p>{user.role_name}. Esto es lo que puedes abrir.</p></div>
       </header>
       <nav aria-label="Tus pantallas" className="doors loose">
-        <ul>{menuFor(user).flatMap((group) => group.links).map((l) => <li key={l.href}><Link href={l.href}><Sign icon={l.icon} /><b>{l.label}</b></Link></li>)}</ul>
+        <ul>{ownFirst(user).map((l) => <li key={l.href}><Link href={l.href}><Sign icon={l.icon} /><b>{l.label}</b></Link></li>)}</ul>
       </nav>
     </>
   );

@@ -215,7 +215,7 @@ El motor recibe el programa, la petición y la hora, y devuelve el resultado. No
 4. Lo anterior a la fecha y hora elegidas no se toca.
 5. Una O.P.P. de prioridad normal no retrasa a una alta.
 
-La entrada que usa la API está en `motor/plan.py` y `motor/reprogramar.py`. Los archivos anteriores (`calendario.py`, `carga.py`, `programacion.py` y `reparto.py`) siguen con sus pruebas, pero la API no los llama.
+La entrada que usa la API está en `motor/plan.py` y `motor/reprogramar.py`. Las cuentas de cumplimiento están en `motor/indicadores.py`.
 
 ## De cada requisito a su prueba
 

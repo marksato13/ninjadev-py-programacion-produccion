@@ -51,11 +51,22 @@ const open = (user: Pick<User, "permissions">, entry: Entry) => !entry.needs.len
 export const menuFor = (user: Pick<User, "permissions">) =>
   MENU.map((group) => ({ ...group, links: group.links.filter((link) => open(user, link)) })).filter((group) => group.links.length);
 
+/** Las pantallas del trabajo propio: donde la persona edita, y no solo mira. */
+const isOwn = (user: Pick<User, "permissions">, entry: Entry) =>
+  entry.needs.some((need) => need === "gerencia.ver" || can(user, need.replace(/\.ver$/, ".editar") as Permission)) && open(user, entry);
+
+/** Todas las pantallas de una persona, primero las de su trabajo. */
+export const ownFirst = (user: Pick<User, "permissions">) =>
+  menuFor(user).flatMap((group) => group.links).toSorted((a, b) => Number(isOwn(user, b)) - Number(isOwn(user, a)));
+
 /** Lo que se consulta de pie con el teléfono en la mano; el resto queda en el menú. */
 const DAILY = ["/sistema/programa", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes"];
 export function thumbFor(user: Pick<User, "permissions">): Entry[] {
-  const links = menuFor(user).flatMap((group) => group.links);
-  return [HOME, ...links.toSorted((a, b) => rank(a) - rank(b)).slice(0, 4).toSorted((a, b) => links.indexOf(a) - links.indexOf(b))];
+  const links = ownFirst(user);
+  /* Quien lleva la producción tiene más de cuatro propias: valen las de uso diario. */
+  const planner = can(user, "produccion.editar");
+  const order = (entry: Entry) => (!planner && isOwn(user, entry) ? -1 : rank(entry));
+  return [HOME, ...links.toSorted((a, b) => order(a) - order(b)).slice(0, 4).toSorted((a, b) => links.indexOf(a) - links.indexOf(b))];
 }
 const rank = (entry: Entry) => { const at = DAILY.indexOf(entry.href); return at < 0 ? DAILY.length : at; };
 
