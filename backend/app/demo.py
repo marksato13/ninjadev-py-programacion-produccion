@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.demo_web import ARTICLES, PRODUCTS
 from app.errors import RuleError
 from app.modules.almacen import service as almacen
+from app.modules.almacen.models import Material, Reservation, StockMove
+from app.modules.compras.models import PurchaseLine, PurchaseOrder, PurchaseRequest, Receipt, Supplier
 from app.modules.avance import service as avance
 from app.modules.nucleo import service as nucleo
 from app.modules.nucleo.models import AreaStaffing, Setting
@@ -158,7 +160,8 @@ CLEARED = (
     "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
     "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes, "
     "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests, "
-    "customers, contacts, quotes, quote_lines"
+    "customers, contacts, quotes, quote_lines, "
+    "materials, stock_moves, reservations, suppliers, purchase_orders, purchase_lines, receipts, purchase_requests"
 )
 
 
@@ -264,6 +267,7 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
         planificacion.refresh_status(db, line_ids[l[0]])
     _seed_web(db, now)
     _seed_sales(db, now.date())
+    _seed_stock(db, now)
     nucleo.check_rules(db)
     return change
 
@@ -313,3 +317,71 @@ def _seed_sales(db: Session, today: date) -> None:
             lines=[QuoteLine(position=n, product=product, quantity=quantity, unit_price=Decimal(price)) for n, (product, quantity, price) in enumerate(lines)],
         ))
         db.flush()
+
+
+MATERIALS = [
+    # Código, nombre, unidad, lugar, mínimo y existencia inicial. Todo inventado.
+    ("ACE-01", "Plancha de acero galvanizado 1,2 mm", "plancha", "Estante A1", 10, 34),
+    ("ACE-02", "Tubo redondo de 2 pulgadas", "tubo", "Patio 1", 20, 26),
+    ("ACP-01", "Panel compuesto de aluminio", "plancha", "Estante A3", 6, 5),
+    ("FIB-01", "Plancha de fibra de vidrio", "plancha", "Estante A2", 8, 22),
+    ("LAM-01", "Lámina reflectiva blanca", "m", "Estante B1", 30, 48),
+    ("LAM-02", "Lámina reflectiva amarilla", "m", "Estante B1", 20, 12),
+    ("PIN-01", "Pintura anticorrosiva", "galón", "Cuarto de pintura", 4, 9),
+    ("PIN-02", "Esmalte blanco", "galón", "Cuarto de pintura", 4, 3),
+    ("CON-01", "Cemento", "bolsa", "Patio 2", 15, 40),
+    ("FER-01", "Perno con tuerca de 3/8", "unidad", "Estante C1", 200, 540),
+]
+NEEDS = [
+    # Material, O.P.P., cuánto necesita y cuánto ya se le entregó.
+    ("FIB-01", "OPP-0209", 12, 0), ("LAM-01", "OPP-0201", 18, 18), ("LAM-01", "OPP-0209", 24, 0), ("ACP-01", "OPP-0211", 8, 0),
+    ("ACE-02", "OPP-0213", 30, 0), ("ACE-02", "OPP-0208", 20, 20), ("FER-01", "OPP-0212", 48, 0), ("CON-01", "OPP-0206", 24, 16),
+]
+SUPPLIERS = [
+    ("Aceros del Ejemplo", "Planchas, tubos y perfiles", "Hugo Lara", "ventas@aceros.test", "000 000 101"),
+    ("Reflectivos Ficticios", "Láminas y tintas", "Nora Campos", "pedidos@reflectivos.test", "000 000 102"),
+    ("Pinturas Inventadas", "Pinturas y solventes", "", "contacto@pinturas.test", ""),
+]
+PURCHASES = [
+    # Proveedor, días desde que se emitió, días para llegar y líneas: material, cantidad, precio inventado y cuánto llegó.
+    (0, 9, 5, [("ACE-01", 20, "95.00", 20)]),
+    (0, 4, 7, [("ACE-02", 40, "38.50", 10)]),
+    (1, 6, 4, [("LAM-02", 30, "21.90", 0)]),
+]
+
+
+def _seed_stock(db: Session, now: datetime) -> None:
+    start = now - timedelta(days=20)
+    lines = {l.code: l.id for l in pedidos.lines(db)}
+    items = {code: Material(code=code, name=name, unit=unit, place=place, min_stock=low) for code, name, unit, place, low, _ in MATERIALS}
+    db.add_all(items.values())
+    db.flush()
+    for code, *_, first in MATERIALS:
+        db.add(StockMove(material_id=items[code].id, kind="conteo", quantity=first, at=start, who="Almacén", note="Conteo inicial"))
+    sellers = [Supplier(name=name, supplies=supplies, contact=contact, email=email, phone=phone) for name, supplies, contact, email, phone in SUPPLIERS]
+    db.add_all(sellers)
+    db.flush()
+    for i, (who, ago, wait, bought) in enumerate(PURCHASES, start=1):
+        made = now.date() - timedelta(days=ago)
+        order = PurchaseOrder(
+            number=f"OC-{i:04d}", supplier_id=sellers[who].id, created_on=made, expected_on=made + timedelta(days=wait),
+            status="recibida" if all(got == n for _, n, _, got in bought) else "emitida",
+            lines=[PurchaseLine(material_id=items[code].id, quantity=n, unit_price=Decimal(price)) for code, n, price, _ in bought],
+        )
+        db.add(order)
+        db.flush()
+        for line, (code, _, _, got) in zip(order.lines, bought, strict=True):
+            if got:
+                day = min(made + timedelta(days=wait), now.date() - timedelta(days=1))
+                line.receipts.append(Receipt(quantity=got, received_on=day))
+                db.add(StockMove(material_id=items[code].id, kind="entrada", quantity=got, at=datetime.combine(day, now.time()), who="Almacén", note=order.number))
+    db.flush()
+    for code, line, quantity, issued in NEEDS:
+        db.add(Reservation(material_id=items[code].id, line_id=lines[line], quantity=quantity, issued=issued))
+        if issued:
+            db.add(StockMove(material_id=items[code].id, kind="salida", quantity=-issued, line_id=lines[line], at=now - timedelta(days=1), who="Almacén"))
+    db.add_all([
+        PurchaseRequest(material_id=items["ACP-01"].id, quantity=10, needed_by=now.date() + timedelta(days=6), note="Para OPP-0211", who="Planificación", asked_at=now - timedelta(days=1)),
+        PurchaseRequest(material_id=items["PIN-02"].id, quantity=6, needed_by=None, note="Bajó del mínimo", who="Almacén", asked_at=now - timedelta(hours=5)),
+    ])
+    db.flush()

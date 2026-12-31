@@ -165,6 +165,19 @@ erDiagram
 
 Una cotización aceptada aparece en Registro de pedido, sin precios. Al guardar el pedido queda unida a él (`order_id`) en el mismo cambio: si se deshace el pedido, vuelve a esperar. Un número de cotización que no esté en la base se acepta como texto, porque puede venir de otro sistema.
 
+## Almacén y Compras
+
+| Tabla | Guarda |
+|---|---|
+| `materials` | Material, unidad, lugar y mínimo. La existencia no se guarda: es la suma de sus movimientos |
+| `stock_moves` | Entradas, salidas y conteos, con signo. No se corrigen ni se borran: un error se arregla con un conteo |
+| `reservations` | Cuánto necesita una O.P.P. de un material y cuánto se le entregó |
+| `suppliers` | Proveedores. No se anotan fila a fila, por llevar datos de una persona |
+| `purchase_requests` | Lo que un área pide y en qué línea de compra terminó |
+| `purchase_orders`, `purchase_lines`, `receipts` | La orden, sus líneas y lo que fue llegando |
+
+Lo que falta pedir es lo reservado más el mínimo, menos lo que hay y lo que viene en camino. Una reserva puede pasar de lo que hay: esa diferencia es lo que se pide a Compras. Recibir una orden mete el material en almacén en el mismo cambio.
+
 ## Decisiones
 
 | Decisión | Por qué |

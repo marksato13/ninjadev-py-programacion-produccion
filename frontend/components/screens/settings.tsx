@@ -49,7 +49,7 @@ const Loading = () => <div className="ghost" role="status"><span className="sr">
 const KINDS: Record<string, string> = {
   pedido: "Pedido nuevo", edicion: "Pedido corregido", reprogramacion: "Reprogramación", avance: "Avance", espera: "Espera", entrega: "Entrega",
   personas: "Personas", presentes: "Presentes", horas_extra: "Horas extra", plantilla: "Plantilla", feriado: "Feriado", catalogo: "Catálogo",
-  cuenta: "Cuenta", permisos: "Permisos", solicitud: "Solicitudes", cliente: "Clientes", cotizacion: "Cotizaciones", web: "Web pública", correo: "Correo", deshacer: "Deshecho", ejemplo: "Ejemplo",
+  cuenta: "Cuenta", permisos: "Permisos", solicitud: "Solicitudes", cliente: "Clientes", cotizacion: "Cotizaciones", material: "Materiales", reserva: "Reservas de material", movimiento: "Movimientos de almacén", proveedor: "Proveedores", requerimiento: "Requerimientos", orden_compra: "Órdenes de compra", recepcion: "Recepciones", web: "Web pública", correo: "Correo", deshacer: "Deshecho", ejemplo: "Ejemplo",
 };
 const when = new Intl.DateTimeFormat("es-PE", { timeZone: "America/Lima", day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 

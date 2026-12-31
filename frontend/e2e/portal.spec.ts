@@ -1,6 +1,6 @@
 import { axeProblems, enter, expect, test, toast } from "./base";
 
-const SCREENS = ["/sistema", "/sistema/correo", "/sistema/pedidos", "/sistema/programa", "/sistema/reprogramar", "/sistema/reprogramar?vista=esperas", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes", "/sistema/ajustes?vista=feriados", "/sistema/ajustes?vista=catalogo", "/sistema/ajustes?vista=correo", "/sistema/ajustes?vista=cuentas", "/sistema/ajustes?vista=permisos", "/sistema/solicitudes", "/sistema/cotizaciones", "/sistema/cotizaciones/2", "/sistema/clientes"];
+const SCREENS = ["/sistema", "/sistema/correo", "/sistema/pedidos", "/sistema/programa", "/sistema/reprogramar", "/sistema/reprogramar?vista=esperas", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes", "/sistema/ajustes?vista=feriados", "/sistema/ajustes?vista=catalogo", "/sistema/ajustes?vista=correo", "/sistema/ajustes?vista=cuentas", "/sistema/ajustes?vista=permisos", "/sistema/solicitudes", "/sistema/cotizaciones", "/sistema/cotizaciones/2", "/sistema/clientes", "/sistema/almacen", "/sistema/almacen/2", "/sistema/compras", "/sistema/compras/2", "/sistema/proveedores"];
 
 test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
   await enter(page);

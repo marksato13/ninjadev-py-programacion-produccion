@@ -815,6 +815,218 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/stock/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Materials */
+        get: operations["materials_stock_materials_get"];
+        put?: never;
+        /** Add Material */
+        post: operations["add_material_stock_materials_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Lines
+         * @description Las O.P.P. a las que todavía puede ir material.
+         */
+        get: operations["open_lines_stock_lines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock/materials/{material}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Material */
+        put: operations["edit_material_stock_materials__material__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock/materials/{material}/needs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Set Need */
+        put: operations["set_need_stock_materials__material__needs_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/stock/materials/{material}/moves": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Moves */
+        get: operations["moves_stock_materials__material__moves_get"];
+        put?: never;
+        /** Add Move */
+        post: operations["add_move_stock_materials__material__moves_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/suppliers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Suppliers */
+        get: operations["suppliers_purchases_suppliers_get"];
+        put?: never;
+        /** Add Supplier */
+        post: operations["add_supplier_purchases_suppliers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/suppliers/{supplier}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Supplier */
+        put: operations["edit_supplier_purchases_suppliers__supplier__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Requests */
+        get: operations["requests_purchases_requests_get"];
+        put?: never;
+        /** Ask */
+        post: operations["ask_purchases_requests_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/requests/{request}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Answer */
+        put: operations["answer_purchases_requests__request__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders */
+        get: operations["orders_purchases_orders_get"];
+        put?: never;
+        /** Issue */
+        post: operations["issue_purchases_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/orders/{order}/receipts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Receive */
+        post: operations["receive_purchases_orders__order__receipts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/purchases/orders/{order}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Finish */
+        put: operations["finish_purchases_orders__order__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/products": {
         parameters: {
             query?: never;
@@ -1040,6 +1252,19 @@ export interface components {
              */
             kind: "por_unidad" | "por_lote";
         };
+        /** AnswerIn */
+        AnswerIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendiente" | "rechazado";
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
+        };
         /** AreaOut */
         AreaOut: {
             /** Code */
@@ -1048,6 +1273,13 @@ export interface components {
             name: string;
             /** People */
             people: number;
+        };
+        /** ArrivalIn */
+        ArrivalIn: {
+            /** Line */
+            line: number;
+            /** Quantity */
+            quantity: number | string;
         };
         /** ArticleIn */
         ArticleIn: {
@@ -1170,6 +1402,16 @@ export interface components {
             area: string;
             /** Kind */
             kind: string;
+        };
+        /** CloseIn */
+        CloseIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "anulada" | "recibida";
+            /** Reason */
+            reason: string;
         };
         /** ConfirmIn */
         ConfirmIn: {
@@ -1560,6 +1802,57 @@ export interface components {
             /** Week At */
             week_at: number;
         };
+        /** MaterialIn */
+        MaterialIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /**
+             * Place
+             * @default
+             */
+            place: string;
+            /**
+             * Min Stock
+             * @default 0
+             */
+            min_stock: number | string;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** MaterialOut */
+        MaterialOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Unit */
+            unit: string;
+            /** Place */
+            place: string;
+            /** Min Stock */
+            min_stock: number;
+            /** Active */
+            active: boolean;
+            /** Stock */
+            stock: number;
+            /** Reserved */
+            reserved: number;
+            /** Incoming */
+            incoming: number;
+            /** Missing */
+            missing: number;
+            /** Needs */
+            needs: components["schemas"]["NeedOut"][];
+        };
         /** MinutesIn */
         MinutesIn: {
             /** Minutes */
@@ -1583,6 +1876,31 @@ export interface components {
             pieces: components["schemas"]["PieceOut"][];
             /** Overdue */
             overdue: boolean;
+        };
+        /** NeedIn */
+        NeedIn: {
+            /** Line */
+            line: string;
+            /** Quantity */
+            quantity: number | string;
+        };
+        /** NeedOut */
+        NeedOut: {
+            /** Line */
+            line: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: number;
+            /** Issued */
+            issued: number;
+        };
+        /** OpenLineOut */
+        OpenLineOut: {
+            /** Code */
+            code: string;
+            /** Product */
+            product: string;
         };
         /**
          * OrderEditIn
@@ -1812,6 +2130,137 @@ export interface components {
             /** Minutes */
             minutes: number | null;
         };
+        /** PurchaseIn */
+        PurchaseIn: {
+            /** Supplier */
+            supplier: number;
+            /**
+             * Expected On
+             * Format: date
+             */
+            expected_on: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Lines */
+            lines: components["schemas"]["PurchaseLineIn"][];
+            /**
+             * Requests
+             * @default []
+             */
+            requests: number[];
+        };
+        /** PurchaseLineIn */
+        PurchaseLineIn: {
+            /** Material */
+            material: number;
+            /** Quantity */
+            quantity: number | string;
+            /** Unit Price */
+            unit_price: number | string;
+        };
+        /** PurchaseLineOut */
+        PurchaseLineOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Material */
+            material: string;
+            /** Unit */
+            unit: string;
+            /** Quantity */
+            quantity: number;
+            /** Received */
+            received: number;
+            /** Unit Price */
+            unit_price: number;
+        };
+        /** PurchaseOut */
+        PurchaseOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Supplier */
+            supplier: string;
+            /**
+             * Created On
+             * Format: date
+             */
+            created_on: string;
+            /**
+             * Expected On
+             * Format: date
+             */
+            expected_on: string;
+            /** Late */
+            late: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "emitida" | "parcial" | "recibida" | "anulada";
+            /** Reason */
+            reason: string;
+            /** Notes */
+            notes: string;
+            /** Total */
+            total: number;
+            /** Lines */
+            lines: components["schemas"]["PurchaseLineOut"][];
+        };
+        /** PurchaseRequestIn */
+        PurchaseRequestIn: {
+            /** Material */
+            material: number;
+            /** Quantity */
+            quantity: number | string;
+            /** Needed By */
+            needed_by?: string | null;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** PurchaseRequestOut */
+        PurchaseRequestOut: {
+            /** Id */
+            id: number;
+            /** Material Id */
+            material_id: number;
+            /** Code */
+            code: string;
+            /** Material */
+            material: string;
+            /** Unit */
+            unit: string;
+            /** Quantity */
+            quantity: number;
+            /** Needed By */
+            needed_by: string | null;
+            /** Note */
+            note: string;
+            /** Who */
+            who: string;
+            /**
+             * Asked At
+             * Format: date-time
+             */
+            asked_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendiente" | "en_orden" | "atendido" | "rechazado";
+            /** Reason */
+            reason: string;
+            /** Order */
+            order: string | null;
+        };
         /** QuoteIn */
         QuoteIn: {
             /** Customer */
@@ -1948,6 +2397,16 @@ export interface components {
             name: string;
             /** Needs Detail */
             needs_detail: boolean;
+        };
+        /** ReceiptIn */
+        ReceiptIn: {
+            /** Lines */
+            lines: components["schemas"]["ArrivalIn"][];
+            /**
+             * Note
+             * @default
+             */
+            note: string;
         };
         /** ReceivedOut */
         ReceivedOut: {
@@ -2150,6 +2609,96 @@ export interface components {
              * @default
              */
             reason: string;
+        };
+        /** StockMoveIn */
+        StockMoveIn: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "entrada" | "salida" | "conteo";
+            /** Quantity */
+            quantity: number | string;
+            /**
+             * Line
+             * @default
+             */
+            line: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** StockMoveOut */
+        StockMoveOut: {
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "entrada" | "salida" | "conteo";
+            /** Quantity */
+            quantity: number;
+            /** Line */
+            line: string | null;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Who */
+            who: string;
+            /** Note */
+            note: string;
+        };
+        /** SupplierIn */
+        SupplierIn: {
+            /** Name */
+            name: string;
+            /**
+             * Supplies
+             * @default
+             */
+            supplies: string;
+            /**
+             * Contact
+             * @default
+             */
+            contact: string;
+            /**
+             * Email
+             * @default
+             */
+            email: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** SupplierOut */
+        SupplierOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Supplies */
+            supplies: string;
+            /** Contact */
+            contact: string;
+            /** Email */
+            email: string;
+            /** Phone */
+            phone: string;
+            /** Active */
+            active: boolean;
         };
         /** TypeIn */
         TypeIn: {
@@ -3894,6 +4443,514 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReadyOut"][];
+                };
+            };
+        };
+    };
+    materials_stock_materials_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaterialOut"][];
+                };
+            };
+        };
+    };
+    add_material_stock_materials_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    open_lines_stock_lines_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OpenLineOut"][];
+                };
+            };
+        };
+    };
+    edit_material_stock_materials__material__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaterialIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    set_need_stock_materials__material__needs_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NeedIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    moves_stock_materials__material__moves_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StockMoveOut"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    add_move_stock_materials__material__moves_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                material: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StockMoveIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    suppliers_purchases_suppliers_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SupplierOut"][];
+                };
+            };
+        };
+    };
+    add_supplier_purchases_suppliers_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_supplier_purchases_suppliers__supplier__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                supplier: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SupplierIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    requests_purchases_requests_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseRequestOut"][];
+                };
+            };
+        };
+    };
+    ask_purchases_requests_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseRequestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    answer_purchases_requests__request__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                request: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orders_purchases_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PurchaseOut"][];
+                };
+            };
+        };
+    };
+    issue_purchases_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PurchaseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    receive_purchases_orders__order__receipts_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReceiptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    finish_purchases_orders__order__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
