@@ -19,6 +19,11 @@ export const MENU: { title: string; links: Entry[] }[] = [
     { href: "/sistema/programa", label: "Programa de la semana", short: "Programa", icon: "week", needs: ["produccion.ver"] },
     { href: "/sistema/reprogramar", label: "Reprogramar", short: "Reprogramar", icon: "shift", needs: ["produccion.editar"] },
   ] },
+  { title: "Abastecer", links: [
+    { href: "/sistema/almacen", label: "Almacén", short: "Almacén", icon: "box", needs: ["almacen.ver"] },
+    { href: "/sistema/compras", label: "Compras", short: "Compras", icon: "cart", needs: ["compras.ver"] },
+    { href: "/sistema/proveedores", label: "Proveedores", short: "Proveedores", icon: "truck", needs: ["compras.ver"] },
+  ] },
   { title: "Preparar el día", links: [
     { href: "/sistema/personas", label: "Asignación de personas", short: "Personas", icon: "people", needs: ["produccion.editar"] },
     { href: "/sistema/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet", needs: ["produccion.ver"] },

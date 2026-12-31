@@ -33,3 +33,7 @@ export const money = (value: number) => `S/\u00a0${ratio.format(value)}`;
 export const shortDate = (iso: string) => iso.split("-").reverse().join("/");
 /** Un día, tantos días después. */
 export const plusDays = (iso: string, days: number) => new Date(Date.parse(iso) + days * 86_400_000).toISOString().slice(0, 10);
+const loose = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2, useGrouping: "always" });
+const units = (unit: string) => (unit.length < 3 || !/^\p{L}+$/u.test(unit) || unit.endsWith("s") ? unit : /[aeiou]$/.test(unit) ? `${unit}s` : unit.endsWith("ón") ? `${unit.slice(0, -2)}ones` : `${unit}es`);
+/** Una cantidad de material con su unidad: «12,5 kg», «1 bolsa», «3 galones». */
+export const amount = (value: number, unit = "") => `${loose.format(value)}${unit ? `\u00a0${value === 1 ? unit : units(unit)}` : ""}`;

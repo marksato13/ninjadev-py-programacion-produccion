@@ -18,8 +18,8 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 |---|---|---|
 | 1 | Cargos, permisos y sistema interno en `/sistema` | HECHA ([#121](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/121)) |
 | 2 | Marca ficticia, web pública y solicitudes a Ventas | HECHA ([#122](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/122)) |
-| 3 | Ventas: clientes, cotizaciones y paso a pedido | EN CURSO |
-| 4 | Almacén y Compras | PENDIENTE |
+| 3 | Ventas: clientes, cotizaciones y paso a pedido | HECHA ([#123](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/123)) |
+| 4 | Almacén y Compras | EN CURSO |
 | 5 | Calidad, Despacho e instalación | PENDIENTE |
 | 6 | Mantenimiento y Gerencia | PENDIENTE |
 | 7 | Limpieza y prueba del flujo completo | PENDIENTE |

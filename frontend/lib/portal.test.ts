@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import { amount } from "./format.ts";
 import { fold, plantClock, safeReturn, skyAt } from "./portal.ts";
 
 test("el cielo cambia con la hora de la planta", () => {
@@ -15,3 +16,8 @@ test("tras entrar solo se vuelve a una pantalla propia", () => {
 });
 
 test("buscar no distingue tildes ni mayúsculas", () => assert.equal(fold("Señal en FIBRA"), "senal en fibra"));
+
+test("la unidad va en su número y los símbolos no cambian", () => {
+  const text = (value: number, unit: string) => amount(value, unit).replace("\u00a0", " ");
+  assert.deepEqual([text(1, "bolsa"), text(24, "bolsa"), text(3, "galón"), text(540, "unidad"), text(12.5, "kg"), text(0, "m²")], ["1 bolsa", "24 bolsas", "3 galones", "540 unidades", "12,5 kg", "0 m²"]);
+});

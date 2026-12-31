@@ -3,7 +3,8 @@ import { existsSync } from "node:fs";
 import { defineConfig } from "@playwright/test";
 
 /** Cada proceso prueba contra su propia web, su propia API y su propia base: nadie pisa los datos de otro. */
-const WORKERS = process.env.CI ? 2 : 3;
+/* `E2E_WORKERS=1` sirve cuando al equipo le queda poca memoria. */
+const WORKERS = Number(process.env.E2E_WORKERS) || (process.env.CI ? 2 : 3);
 export const webPort = (worker: number) => 3110 + worker;
 export const apiPort = (worker: number) => 8130 + worker;
 

@@ -2216,6 +2216,712 @@
     }
    }
   },
+  "/stock/materials": {
+   "get": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Materials",
+    "operationId": "materials_stock_materials_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MaterialOut"
+         },
+         "type": "array",
+         "title": "Response Materials Stock Materials Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Add Material",
+    "operationId": "add_material_stock_materials_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stock/lines": {
+   "get": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Open Lines",
+    "description": "Las O.P.P. a las que todavía puede ir material.",
+    "operationId": "open_lines_stock_lines_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/OpenLineOut"
+         },
+         "type": "array",
+         "title": "Response Open Lines Stock Lines Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stock/materials/{material}": {
+   "put": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Edit Material",
+    "operationId": "edit_material_stock_materials__material__put",
+    "parameters": [
+     {
+      "name": "material",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Material"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaterialIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stock/materials/{material}/needs": {
+   "put": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Set Need",
+    "operationId": "set_need_stock_materials__material__needs_put",
+    "parameters": [
+     {
+      "name": "material",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Material"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NeedIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/stock/materials/{material}/moves": {
+   "get": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Moves",
+    "operationId": "moves_stock_materials__material__moves_get",
+    "parameters": [
+     {
+      "name": "material",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Material"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "array",
+         "items": {
+          "$ref": "#/components/schemas/StockMoveOut"
+         },
+         "title": "Response Moves Stock Materials  Material  Moves Get"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "almacén"
+    ],
+    "summary": "Add Move",
+    "operationId": "add_move_stock_materials__material__moves_post",
+    "parameters": [
+     {
+      "name": "material",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Material"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StockMoveIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/suppliers": {
+   "get": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Suppliers",
+    "operationId": "suppliers_purchases_suppliers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/SupplierOut"
+         },
+         "type": "array",
+         "title": "Response Suppliers Purchases Suppliers Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Add Supplier",
+    "operationId": "add_supplier_purchases_suppliers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SupplierIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/suppliers/{supplier}": {
+   "put": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Edit Supplier",
+    "operationId": "edit_supplier_purchases_suppliers__supplier__put",
+    "parameters": [
+     {
+      "name": "supplier",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Supplier"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/SupplierIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/requests": {
+   "get": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Requests",
+    "operationId": "requests_purchases_requests_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PurchaseRequestOut"
+         },
+         "type": "array",
+         "title": "Response Requests Purchases Requests Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Ask",
+    "operationId": "ask_purchases_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PurchaseRequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/requests/{request}/status": {
+   "put": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Answer",
+    "operationId": "answer_purchases_requests__request__status_put",
+    "parameters": [
+     {
+      "name": "request",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Request"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/AnswerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/orders": {
+   "get": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Orders",
+    "operationId": "orders_purchases_orders_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/PurchaseOut"
+         },
+         "type": "array",
+         "title": "Response Orders Purchases Orders Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Issue",
+    "operationId": "issue_purchases_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PurchaseIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/orders/{order}/receipts": {
+   "post": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Receive",
+    "operationId": "receive_purchases_orders__order__receipts_post",
+    "parameters": [
+     {
+      "name": "order",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Order"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReceiptIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/purchases/orders/{order}/status": {
+   "put": {
+    "tags": [
+     "compras"
+    ],
+    "summary": "Finish",
+    "operationId": "finish_purchases_orders__order__status_put",
+    "parameters": [
+     {
+      "name": "order",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Order"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CloseIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/public/products": {
    "get": {
     "tags": [
@@ -2756,6 +3462,30 @@
     ],
     "title": "ActivityIn"
    },
+   "AnswerIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "pendiente",
+       "rechazado"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "AnswerIn"
+   },
    "AreaOut": {
     "properties": {
      "code": {
@@ -2778,6 +3508,36 @@
      "people"
     ],
     "title": "AreaOut"
+   },
+   "ArrivalIn": {
+    "properties": {
+     "line": {
+      "type": "integer",
+      "exclusiveMaximum": 2147483648.0,
+      "minimum": 1.0,
+      "title": "Line"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "line",
+     "quantity"
+    ],
+    "title": "ArrivalIn"
    },
    "ArticleIn": {
     "properties": {
@@ -3125,6 +3885,31 @@
      "kind"
     ],
     "title": "ChangeRowOut"
+   },
+   "CloseIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "anulada",
+       "recibida"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status",
+     "reason"
+    ],
+    "title": "CloseIn"
    },
    "ConfirmIn": {
     "properties": {
@@ -4079,6 +4864,132 @@
     ],
     "title": "MailsOut"
    },
+   "MaterialIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 30,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "unit": {
+      "type": "string",
+      "maxLength": 20,
+      "minLength": 1,
+      "title": "Unit"
+     },
+     "place": {
+      "type": "string",
+      "maxLength": 60,
+      "title": "Place",
+      "default": ""
+     },
+     "min_stock": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Min Stock",
+      "default": "0"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "unit"
+    ],
+    "title": "MaterialIn"
+   },
+   "MaterialOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "place": {
+      "type": "string",
+      "title": "Place"
+     },
+     "min_stock": {
+      "type": "number",
+      "title": "Min Stock"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "stock": {
+      "type": "number",
+      "title": "Stock"
+     },
+     "reserved": {
+      "type": "number",
+      "title": "Reserved"
+     },
+     "incoming": {
+      "type": "number",
+      "title": "Incoming"
+     },
+     "missing": {
+      "type": "number",
+      "title": "Missing"
+     },
+     "needs": {
+      "items": {
+       "$ref": "#/components/schemas/NeedOut"
+      },
+      "type": "array",
+      "title": "Needs"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "name",
+     "unit",
+     "place",
+     "min_stock",
+     "active",
+     "stock",
+     "reserved",
+     "incoming",
+     "missing",
+     "needs"
+    ],
+    "title": "MaterialOut"
+   },
    "MinutesIn": {
     "properties": {
      "minutes": {
@@ -4139,6 +5050,82 @@
      "overdue"
     ],
     "title": "MoveOut"
+   },
+   "NeedIn": {
+    "properties": {
+     "line": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Line"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "line",
+     "quantity"
+    ],
+    "title": "NeedIn"
+   },
+   "NeedOut": {
+    "properties": {
+     "line": {
+      "type": "string",
+      "title": "Line"
+     },
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "number",
+      "title": "Quantity"
+     },
+     "issued": {
+      "type": "number",
+      "title": "Issued"
+     }
+    },
+    "type": "object",
+    "required": [
+     "line",
+     "product",
+     "quantity",
+     "issued"
+    ],
+    "title": "NeedOut"
+   },
+   "OpenLineOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "product": {
+      "type": "string",
+      "title": "Product"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "product"
+    ],
+    "title": "OpenLineOut"
    },
    "OrderEditIn": {
     "properties": {
@@ -4805,6 +5792,359 @@
     ],
     "title": "ProgressOut"
    },
+   "PurchaseIn": {
+    "properties": {
+     "supplier": {
+      "type": "integer",
+      "exclusiveMaximum": 2147483648.0,
+      "minimum": 1.0,
+      "title": "Supplier"
+     },
+     "expected_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Expected On"
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Notes",
+      "default": ""
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/PurchaseLineIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Lines"
+     },
+     "requests": {
+      "items": {
+       "type": "integer",
+       "exclusiveMaximum": 2147483648.0,
+       "minimum": 1.0
+      },
+      "type": "array",
+      "maxItems": 200,
+      "title": "Requests",
+      "default": []
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "supplier",
+     "expected_on",
+     "lines"
+    ],
+    "title": "PurchaseIn"
+   },
+   "PurchaseLineIn": {
+    "properties": {
+     "material": {
+      "type": "integer",
+      "exclusiveMaximum": 2147483648.0,
+      "minimum": 1.0,
+      "title": "Material"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Unit Price"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "material",
+     "quantity",
+     "unit_price"
+    ],
+    "title": "PurchaseLineIn"
+   },
+   "PurchaseLineOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "material": {
+      "type": "string",
+      "title": "Material"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "quantity": {
+      "type": "number",
+      "title": "Quantity"
+     },
+     "received": {
+      "type": "number",
+      "title": "Received"
+     },
+     "unit_price": {
+      "type": "number",
+      "title": "Unit Price"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "material",
+     "unit",
+     "quantity",
+     "received",
+     "unit_price"
+    ],
+    "title": "PurchaseLineOut"
+   },
+   "PurchaseOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "supplier": {
+      "type": "string",
+      "title": "Supplier"
+     },
+     "created_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Created On"
+     },
+     "expected_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Expected On"
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "emitida",
+       "parcial",
+       "recibida",
+       "anulada"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes"
+     },
+     "total": {
+      "type": "number",
+      "title": "Total"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/PurchaseLineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "supplier",
+     "created_on",
+     "expected_on",
+     "late",
+     "status",
+     "reason",
+     "notes",
+     "total",
+     "lines"
+    ],
+    "title": "PurchaseOut"
+   },
+   "PurchaseRequestIn": {
+    "properties": {
+     "material": {
+      "type": "integer",
+      "exclusiveMaximum": 2147483648.0,
+      "minimum": 1.0,
+      "title": "Material"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "exclusiveMinimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "needed_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Needed By"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "material",
+     "quantity"
+    ],
+    "title": "PurchaseRequestIn"
+   },
+   "PurchaseRequestOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "material_id": {
+      "type": "integer",
+      "title": "Material Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "material": {
+      "type": "string",
+      "title": "Material"
+     },
+     "unit": {
+      "type": "string",
+      "title": "Unit"
+     },
+     "quantity": {
+      "type": "number",
+      "title": "Quantity"
+     },
+     "needed_by": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Needed By"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     },
+     "who": {
+      "type": "string",
+      "title": "Who"
+     },
+     "asked_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Asked At"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pendiente",
+       "en_orden",
+       "atendido",
+       "rechazado"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "order": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "material_id",
+     "code",
+     "material",
+     "unit",
+     "quantity",
+     "needed_by",
+     "note",
+     "who",
+     "asked_at",
+     "status",
+     "reason",
+     "order"
+    ],
+    "title": "PurchaseRequestOut"
+   },
    "QuoteIn": {
     "properties": {
      "customer": {
@@ -5182,6 +6522,31 @@
      "needs_detail"
     ],
     "title": "ReasonOut"
+   },
+   "ReceiptIn": {
+    "properties": {
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/ArrivalIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Lines"
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "lines"
+    ],
+    "title": "ReceiptIn"
    },
    "ReceivedOut": {
     "properties": {
@@ -5670,6 +7035,197 @@
      "status"
     ],
     "title": "StatusIn"
+   },
+   "StockMoveIn": {
+    "properties": {
+     "kind": {
+      "type": "string",
+      "enum": [
+       "entrada",
+       "salida",
+       "conteo"
+      ],
+      "title": "Kind"
+     },
+     "quantity": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Quantity"
+     },
+     "line": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Line",
+      "default": ""
+     },
+     "note": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Note",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "kind",
+     "quantity"
+    ],
+    "title": "StockMoveIn"
+   },
+   "StockMoveOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "entrada",
+       "salida",
+       "conteo"
+      ],
+      "title": "Kind"
+     },
+     "quantity": {
+      "type": "number",
+      "title": "Quantity"
+     },
+     "line": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Line"
+     },
+     "at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "At"
+     },
+     "who": {
+      "type": "string",
+      "title": "Who"
+     },
+     "note": {
+      "type": "string",
+      "title": "Note"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "kind",
+     "quantity",
+     "line",
+     "at",
+     "who",
+     "note"
+    ],
+    "title": "StockMoveOut"
+   },
+   "SupplierIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "supplies": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Supplies",
+      "default": ""
+     },
+     "contact": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Contact",
+      "default": ""
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+      "title": "Email",
+      "default": ""
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 30,
+      "pattern": "^[0-9+() -]*$",
+      "title": "Phone",
+      "default": ""
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "SupplierIn"
+   },
+   "SupplierOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "supplies": {
+      "type": "string",
+      "title": "Supplies"
+     },
+     "contact": {
+      "type": "string",
+      "title": "Contact"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "supplies",
+     "contact",
+     "email",
+     "phone",
+     "active"
+    ],
+    "title": "SupplierOut"
    },
    "TypeIn": {
     "properties": {

@@ -102,6 +102,7 @@ textarea.prose, .ask textarea { font-size: 1rem; white-space: pre-wrap; }
 .quote-doc .totals div:last-child { border: 0; font-size: 1.25rem; }
 .cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
 a.link { display: inline-flex; align-items: center; }
+.link.wrap { white-space: normal; overflow-wrap: anywhere; }
 .ticket { display: grid; gap: 8px; }
 .ticket-text { max-width: 75ch; white-space: pre-line; }
 @media (width >= 700px) { .span-2 { grid-column: span 2; } }
