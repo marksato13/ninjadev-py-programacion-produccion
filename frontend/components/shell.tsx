@@ -29,6 +29,9 @@ export const useShell = () => useContext(Shell)!;
 /** El detalle de algo cuenta como su lista: «/sistema/cotizaciones/2» marca Cotizaciones. */
 const isHere = (path: string, href: string) => path === href || (href !== "/sistema" && path.startsWith(`${href}/`));
 
+/** El menú es largo: al abrirlo, la pantalla actual queda a la vista. */
+const showCurrent = (menu: HTMLElement | null) => menu?.querySelector("[aria-current]")?.scrollIntoView({ block: "nearest" });
+
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   const { user } = useShell();
@@ -38,7 +41,7 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
     </li>
   );
   return (
-    <nav className="menu" aria-label="Principal">
+    <nav className="menu" aria-label="Principal" ref={showCurrent}>
       <ul>{item(HOME)}</ul>
       {menuFor(user).map((group) => (
         <div key={group.title}>

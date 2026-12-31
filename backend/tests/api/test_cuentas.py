@@ -17,6 +17,8 @@ ROUTES = [
     ("POST", "/sales/customers/1/contacts"), ("PUT", "/sales/customers/1/contacts/1"), ("DELETE", "/sales/customers/1/contacts/1"),
     ("GET", "/stock/materials"), ("GET", "/stock/lines"), ("POST", "/stock/materials"), ("PUT", "/stock/materials/1"), ("PUT", "/stock/materials/1/needs"),
     ("GET", "/stock/materials/1/moves"), ("POST", "/stock/materials/1/moves"),
+    ("GET", "/maintenance/machines"), ("POST", "/maintenance/machines"), ("PUT", "/maintenance/machines/1"), ("GET", "/maintenance/orders"), ("POST", "/maintenance/orders"),
+    ("PUT", "/maintenance/orders/1/status"), ("GET", "/management/summary"),
     ("GET", "/quality/checklist"), ("POST", "/quality/checklist"), ("PUT", "/quality/checklist/1"), ("GET", "/quality/lines"), ("GET", "/quality/inspections"),
     ("POST", "/quality/inspections"), ("GET", "/quality/issues"), ("PUT", "/quality/issues/1/outcome"), ("GET", "/shipping/ready"), ("GET", "/shipping/dispatches"),
     ("POST", "/shipping/dispatches"), ("PUT", "/shipping/dispatches/1"), ("PUT", "/shipping/dispatches/1/status"), ("GET", "/shipping/crews"), ("POST", "/shipping/crews"),

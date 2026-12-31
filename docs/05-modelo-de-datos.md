@@ -190,6 +190,15 @@ Lo que falta pedir es lo reservado más el mínimo, menos lo que hay y lo que vi
 
 Puede salir lo que aprobó Calidad y ya está en almacén (RF-14), menos lo que llevan los despachos sin anular. Se comprueba al programar y otra vez al salir. Una cuadrilla no tiene dos instalaciones en los mismos días. `dispatches`, `crews` e `installations` no se anotan fila a fila, por llevar datos de una persona.
 
+## Mantenimiento y Gerencia
+
+| Tabla | Guarda |
+|---|---|
+| `machines` | Máquinas, su área y cada cuántos días les toca preventivo, contado desde el último |
+| `maintenance_orders` | Fallas y preventivos: qué pasa, si la máquina queda parada y qué se hizo |
+
+Una máquina está parada si tiene abierta una orden que la para: no se guarda aparte. Que esté parada no cambia el programa de producción. Gerencia no tiene tablas: sus indicadores se calculan al consultarlos con las cuentas de cada área.
+
 ## Decisiones
 
 | Decisión | Por qué |

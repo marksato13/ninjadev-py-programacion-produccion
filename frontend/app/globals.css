@@ -713,3 +713,10 @@ html:has(.bot) main#contenido { padding-block-end: 112px; }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before { transition: none !important; } }
+
+/* Indicadores por área: cifras más pequeñas, porque hay muchas a la vez. */
+.kpis.tight { grid-template-columns: repeat(auto-fit, minmax(124px, 1fr)); gap: 12px 16px; }
+.kpis.tight dd:not(.note) { font-size: 1.625rem; }
+.kpis.tight .note { margin-top: 0; color: var(--ink-2); }
+.kpis .bad-text { color: var(--red); }
+.bar-text.units { grid-template-columns: minmax(32px, 120px) max-content; }

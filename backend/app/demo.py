@@ -16,6 +16,7 @@ from app.modules.compras.models import PurchaseLine, PurchaseOrder, PurchaseRequ
 from app.modules.avance import service as avance
 from app.modules.calidad.models import CheckItem, Inspection, InspectionResult, Nonconformity
 from app.modules.despacho.models import Crew, Dispatch, DispatchLine, Installation
+from app.modules.mantenimiento.models import Machine, MaintenanceOrder
 from app.modules.nucleo import service as nucleo
 from app.modules.nucleo.models import AreaStaffing, Setting
 from app.modules.pedidos import service as pedidos
@@ -29,6 +30,7 @@ from app.motor import plan as motor
 PEOPLE = {"con": 4, "met": 3, "mad": 2, "fib": 2, "pin": 2, "imp": 1, "ens": 3, "gen": 2}
 ORDERS = ["PV-0407", "PV-0409", "PV-0410", "PV-0411", "PV-0412", "PV-0413", "PV-0414"]
 HIGH = "PV-0412"
+BUYERS = {"PV-0407": "Constructora Ejemplo", "PV-0409": "Municipalidad de Ejemplo", "PV-0412": "Minera Ficticia del Sur", "PV-0413": "Constructora Ejemplo"}
 # O.P.P., pedido, producto, cantidad, familia, fecha comercial y planeada en días desde el lunes, ya entregadas.
 LINES = [
     ("OPP-0198", "PV-0407", "Hito de concreto", 100, "concreto", 2, 1, 60),
@@ -164,7 +166,8 @@ CLEARED = (
     "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests, "
     "customers, contacts, quotes, quote_lines, "
     "materials, stock_moves, reservations, suppliers, purchase_orders, purchase_lines, receipts, purchase_requests, "
-    "check_items, inspections, inspection_results, nonconformities, crews, dispatches, dispatch_lines, installations"
+    "check_items, inspections, inspection_results, nonconformities, crews, dispatches, dispatch_lines, installations, "
+    "machines, maintenance_orders"
 )
 
 
@@ -210,7 +213,7 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
         own = [l for l in LINES if l[1] == number]
         commercial, planned = max(l[5] for l in own), max(l[6] for l in own)
         ids = pedidos.register(
-            db, number=number, quote="", customer="", priority="alta" if number == HIGH else "normal",
+            db, number=number, quote="", customer=BUYERS.get(number, ""), priority="alta" if number == HIGH else "normal",
             commercial=monday + timedelta(days=commercial), planned=monday + timedelta(days=planned),
             new_lines=[pedidos.NewLine(l[0], l[2], l[3], families[l[4]].id) for l in own],
         )
@@ -273,6 +276,7 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     _seed_stock(db, now)
     _seed_quality(db, now)
     _seed_shipping(db, now.date())
+    _seed_machines(db, now)
     nucleo.check_rules(db)
     return change
 
@@ -448,3 +452,30 @@ def _seed_shipping(db: Session, today: date) -> None:
     db.flush()
     db.add(Installation(number="INS-0001", dispatch_id=sent.id, crew_id=teams[0].id, starts_on=today, ends_on=today + timedelta(days=2), status="en_curso"))
     db.flush()
+
+
+MACHINES = [
+    # Código, nombre, área, cada cuántos días le toca y hace cuántos fue el último.
+    ("MAQ-01", "Cortadora de plancha", "met", 90, 95), ("MAQ-02", "Soldadora 1", "met", 60, 20), ("MAQ-03", "Mezcladora de concreto", "con", 30, 24),
+    ("MAQ-04", "Impresora de lámina", "imp", 45, 10), ("MAQ-05", "Compresora de pintura", "pin", 60, 41), ("MAQ-06", "Sierra de banco", "mad", None, None),
+]
+
+
+def _seed_machines(db: Session, now: datetime) -> None:
+    today = now.date()
+    areas = {a.code: a.id for a in nucleo.areas(db)}
+    items = {
+        code: Machine(code=code, name=name, area_id=areas[area], every_days=every, due_from=today - timedelta(days=ago) if ago is not None else None)
+        for code, name, area, every, ago in MACHINES
+    }
+    db.add_all(items.values())
+    db.flush()
+    done = now - timedelta(days=20)
+    for i, order in enumerate([
+        MaintenanceOrder(machine_id=items["MAQ-02"].id, kind="preventivo", problem="Revisión general y cambio de cables", stops=True, planned_on=done.date(), status="cerrada", solution="Se cambiaron los cables y se probó", opened_at=done - timedelta(days=2), opened_by="Mantenimiento", closed_at=done, closed_by="Mantenimiento"),
+        MaintenanceOrder(machine_id=items["MAQ-05"].id, kind="correctivo", problem="Pierde presión por la manguera", stops=False, planned_on=today + timedelta(days=1), opened_at=now - timedelta(hours=6), opened_by="Supervisión"),
+        MaintenanceOrder(machine_id=items["MAQ-06"].id, kind="correctivo", problem="El motor no arranca", stops=True, planned_on=today, status="en_curso", opened_at=now - timedelta(hours=26), opened_by="Supervisión"),
+    ], start=1):
+        order.number = f"OM-{i:04d}"
+        db.add(order)
+        db.flush()

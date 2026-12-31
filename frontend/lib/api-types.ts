@@ -1290,6 +1290,93 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/maintenance/machines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Machines */
+        get: operations["machines_maintenance_machines_get"];
+        put?: never;
+        /** Add Machine */
+        post: operations["add_machine_maintenance_machines_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maintenance/machines/{machine}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Machine */
+        put: operations["edit_machine_maintenance_machines__machine__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maintenance/orders": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Orders */
+        get: operations["orders_maintenance_orders_get"];
+        put?: never;
+        /** Open Order */
+        post: operations["open_order_maintenance_orders_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/maintenance/orders/{order}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Advance */
+        put: operations["advance_maintenance_orders__order__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/management/summary": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Summary */
+        get: operations["summary_management_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/products": {
         parameters: {
             query?: never;
@@ -1697,6 +1784,15 @@ export interface components {
             families: components["schemas"]["QualityFamilyOut"][];
             /** Items */
             items: components["schemas"]["CheckItemOut"][];
+        };
+        /** ChecksOut */
+        ChecksOut: {
+            /** Reviewed */
+            reviewed: number;
+            /** Passed */
+            passed: number;
+            /** Issues Open */
+            issues_open: number;
         };
         /** CloseIn */
         CloseIn: {
@@ -2338,6 +2434,28 @@ export interface components {
             /** Closed By */
             closed_by: string;
         };
+        /** JourneyOut */
+        JourneyOut: {
+            /** Order */
+            order: string;
+            /** Customer */
+            customer: string;
+            /**
+             * Commercial
+             * Format: date
+             */
+            commercial: string;
+            /** Units */
+            units: number;
+            /** Approved */
+            approved: number;
+            /** Stored */
+            stored: number;
+            /** Delivered */
+            delivered: number;
+            /** Late */
+            late: boolean;
+        };
         /** KeepIn */
         KeepIn: {
             /** Days */
@@ -2414,6 +2532,63 @@ export interface components {
             /** Reason */
             reason: string;
         };
+        /** MachineCountOut */
+        MachineCountOut: {
+            /** Total */
+            total: number;
+            /** Stopped */
+            stopped: number;
+            /** Overdue */
+            overdue: number;
+        };
+        /** MachineIn */
+        MachineIn: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Area */
+            area?: string | null;
+            /** Every Days */
+            every_days?: number | null;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** MachineOut */
+        MachineOut: {
+            /** Id */
+            id: number;
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
+            /** Area */
+            area: string | null;
+            /** Area Name */
+            area_name: string | null;
+            /** Every Days */
+            every_days: number | null;
+            /** Due On */
+            due_on: string | null;
+            /** Overdue */
+            overdue: boolean;
+            /** Stopped */
+            stopped: boolean;
+            /** Planned */
+            planned: string | null;
+            /** Active */
+            active: boolean;
+        };
+        /** MachinesOut */
+        MachinesOut: {
+            /** Areas */
+            areas: components["schemas"]["PlantAreaOut"][];
+            /** Machines */
+            machines: components["schemas"]["MachineOut"][];
+        };
         /** MailIn */
         MailIn: {
             /** Discarded */
@@ -2447,6 +2622,83 @@ export interface components {
             risks_at: number;
             /** Week At */
             week_at: number;
+        };
+        /** MaintenanceIn */
+        MaintenanceIn: {
+            /** Machine */
+            machine: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preventivo" | "correctivo";
+            /** Problem */
+            problem: string;
+            /** Stops */
+            stops: boolean;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+        };
+        /** MaintenanceOut */
+        MaintenanceOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Machine */
+            machine: string;
+            /** Machine Name */
+            machine_name: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "preventivo" | "correctivo";
+            /** Problem */
+            problem: string;
+            /** Stops */
+            stops: boolean;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Late */
+            late: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendiente" | "en_curso" | "cerrada" | "anulada";
+            /** Solution */
+            solution: string;
+            /**
+             * Opened At
+             * Format: date-time
+             */
+            opened_at: string;
+            /** Opened By */
+            opened_by: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string;
+        };
+        /** MaintenanceStatusIn */
+        MaintenanceStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "en_curso" | "cerrada" | "anulada";
+            /**
+             * Solution
+             * @default
+             */
+            solution: string;
         };
         /** MaterialIn */
         MaterialIn: {
@@ -2709,6 +2961,13 @@ export interface components {
             overtime: components["schemas"]["CellOut"][];
             /** Log */
             log: components["schemas"]["LogOut"][];
+        };
+        /** PlantAreaOut */
+        PlantAreaOut: {
+            /** Code */
+            code: string;
+            /** Name */
+            name: string;
         };
         /** PrepareIn */
         PrepareIn: {
@@ -3198,6 +3457,19 @@ export interface components {
             /** Permissions */
             permissions: components["schemas"]["PermissionOut"][];
         };
+        /** SalesOut */
+        SalesOut: {
+            /** Requests New */
+            requests_new: number;
+            /** Quotes Waiting */
+            quotes_waiting: number;
+            /** Quotes Amount */
+            quotes_amount: number;
+            /** Won */
+            won: number;
+            /** Lost */
+            lost: number;
+        };
         /** SenderIn */
         SenderIn: {
             /** Address */
@@ -3263,6 +3535,19 @@ export interface components {
             /** Lines */
             lines: components["schemas"]["ShippableLineOut"][];
         };
+        /** ShippingCountOut */
+        ShippingCountOut: {
+            /** Open */
+            open: number;
+            /** Late */
+            late: number;
+            /** Delivered */
+            delivered: number;
+            /** On Time */
+            on_time: number;
+            /** Installations Open */
+            installations_open: number;
+        };
         /** SignIn */
         SignIn: {
             /** User */
@@ -3313,6 +3598,17 @@ export interface components {
              * Format: date
              */
             valid_from: string;
+        };
+        /** StandingOut */
+        StandingOut: {
+            /** Spi */
+            spi: number | null;
+            /** Late */
+            late: number;
+            /** At Risk */
+            at_risk: number;
+            /** Open Lines */
+            open_lines: number;
         };
         /** StatusIn */
         StatusIn: {
@@ -3370,6 +3666,17 @@ export interface components {
             /** Note */
             note: string;
         };
+        /** SummaryOut */
+        SummaryOut: {
+            sales: components["schemas"]["SalesOut"];
+            production: components["schemas"]["StandingOut"];
+            supply: components["schemas"]["SupplyOut"];
+            quality: components["schemas"]["ChecksOut"];
+            shipping: components["schemas"]["ShippingCountOut"];
+            maintenance: components["schemas"]["MachineCountOut"];
+            /** Orders */
+            orders: components["schemas"]["JourneyOut"][];
+        };
         /** SupplierIn */
         SupplierIn: {
             /** Name */
@@ -3416,6 +3723,19 @@ export interface components {
             phone: string;
             /** Active */
             active: boolean;
+        };
+        /** SupplyOut */
+        SupplyOut: {
+            /** Missing */
+            missing: number;
+            /** Requests Pending */
+            requests_pending: number;
+            /** Orders Open */
+            orders_open: number;
+            /** Orders Amount */
+            orders_amount: number;
+            /** Orders Late */
+            orders_late: number;
         };
         /** TypeIn */
         TypeIn: {
@@ -6229,6 +6549,213 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    machines_maintenance_machines_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MachinesOut"];
+                };
+            };
+        };
+    };
+    add_machine_maintenance_machines_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_machine_maintenance_machines__machine__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                machine: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MachineIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    orders_maintenance_orders_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceOut"][];
+                };
+            };
+        };
+    };
+    open_order_maintenance_orders_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advance_maintenance_orders__order__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                order: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["MaintenanceStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    summary_management_summary_get: {
+        parameters: {
+            query?: {
+                days?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SummaryOut"];
                 };
             };
             /** @description Validation Error */
