@@ -91,6 +91,8 @@ erDiagram
   areas ||--o{ family_steps : "es paso de"
   product_families ||--|{ family_steps : "ruta"
   work_schedules ||--|{ work_periods : "tramos"
+  roles ||--o{ users : "tiene"
+  roles ||--o{ role_permissions : "permite"
   users ||--o{ sessions : "abre"
   users ||--o{ changes : "hace"
   changes ||--o{ change_rows : "modifica"

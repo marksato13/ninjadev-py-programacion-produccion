@@ -10,8 +10,8 @@ test("el cielo cambia con la hora de la planta", () => {
 });
 
 test("tras entrar solo se vuelve a una pantalla propia", () => {
-  assert.equal(safeReturn("/reprogramar?opp=OPP-0208"), "/reprogramar?opp=OPP-0208");
-  for (const bad of ["//otra.web/", "/\\otra.web", "https://otra.web/", "/no-existe", "javascript:alert(1)", "", null, ["/hoja"]]) assert.equal(safeReturn(bad), "/");
+  assert.equal(safeReturn("/sistema/reprogramar?opp=OPP-0208"), "/sistema/reprogramar?opp=OPP-0208");
+  for (const bad of ["//otra.web/", "/\\otra.web", "https://otra.web/", "/no-existe", "javascript:alert(1)", "/sistema/../acceso", "/sistemas", "", null, ["/sistema/hoja"]]) assert.equal(safeReturn(bad), "/sistema");
 });
 
 test("buscar no distingue tildes ni mayúsculas", () => assert.equal(fold("Señal en FIBRA"), "senal en fibra"));

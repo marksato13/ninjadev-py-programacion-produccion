@@ -78,6 +78,238 @@
     }
    }
   },
+  "/users": {
+   "get": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Users",
+    "operationId": "users_users_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/AccountOut"
+         },
+         "type": "array",
+         "title": "Response Users Users Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Add User",
+    "operationId": "add_user_users_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserNewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/{account}": {
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Edit User",
+    "operationId": "edit_user_users__account__put",
+    "parameters": [
+     {
+      "name": "account",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Account"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/UserEditIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/session/password": {
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Change Password",
+    "operationId": "change_password_session_password_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/roles": {
+   "get": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Roles",
+    "operationId": "roles_roles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RolesOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/roles/{role}/permissions": {
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Set Permissions",
+    "operationId": "set_permissions_roles__role__permissions_put",
+    "parameters": [
+     {
+      "name": "role",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Role"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/PermissionsIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/plan": {
    "get": {
     "tags": [
@@ -760,391 +992,6 @@
     }
    }
   },
-  "/holidays": {
-   "get": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Holidays",
-    "operationId": "holidays_holidays_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/HolidayOut"
-         },
-         "type": "array",
-         "title": "Response Holidays Holidays Get"
-        }
-       }
-      }
-     }
-    }
-   },
-   "post": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Add Holiday",
-    "operationId": "add_holiday_holidays_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/HolidayIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/holidays/{holiday}": {
-   "delete": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Remove Holiday",
-    "operationId": "remove_holiday_holidays__holiday__delete",
-    "parameters": [
-     {
-      "name": "holiday",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "minimum": 1,
-       "exclusiveMaximum": 2147483648,
-       "title": "Holiday"
-      }
-     }
-    ],
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/catalog": {
-   "get": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Catalog",
-    "operationId": "catalog_catalog_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/TypeOut"
-         },
-         "type": "array",
-         "title": "Response Catalog Catalog Get"
-        }
-       }
-      }
-     }
-    }
-   },
-   "post": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Add Type",
-    "operationId": "add_type_catalog_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TypeNewIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/catalog/{kind}": {
-   "put": {
-    "tags": [
-     "ajustes"
-    ],
-    "summary": "Edit Type",
-    "operationId": "edit_type_catalog__kind__put",
-    "parameters": [
-     {
-      "name": "kind",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "minimum": 1,
-       "exclusiveMaximum": 2147483648,
-       "title": "Kind"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/TypeIn"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/users": {
-   "get": {
-    "tags": [
-     "cuentas"
-    ],
-    "summary": "Users",
-    "operationId": "users_users_get",
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "items": {
-          "$ref": "#/components/schemas/AccountOut"
-         },
-         "type": "array",
-         "title": "Response Users Users Get"
-        }
-       }
-      }
-     }
-    }
-   },
-   "post": {
-    "tags": [
-     "cuentas"
-    ],
-    "summary": "Add User",
-    "operationId": "add_user_users_post",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/UserNewIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "201": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/users/{account}": {
-   "put": {
-    "tags": [
-     "cuentas"
-    ],
-    "summary": "Edit User",
-    "operationId": "edit_user_users__account__put",
-    "parameters": [
-     {
-      "name": "account",
-      "in": "path",
-      "required": true,
-      "schema": {
-       "type": "integer",
-       "minimum": 1,
-       "exclusiveMaximum": 2147483648,
-       "title": "Account"
-      }
-     }
-    ],
-    "requestBody": {
-     "required": true,
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/UserEditIn"
-       }
-      }
-     }
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
-  "/session/password": {
-   "put": {
-    "tags": [
-     "cuentas"
-    ],
-    "summary": "Change Password",
-    "operationId": "change_password_session_password_put",
-    "requestBody": {
-     "content": {
-      "application/json": {
-       "schema": {
-        "$ref": "#/components/schemas/PasswordIn"
-       }
-      }
-     },
-     "required": true
-    },
-    "responses": {
-     "200": {
-      "description": "Successful Response",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/ChangeOut"
-        }
-       }
-      }
-     },
-     "422": {
-      "description": "Validation Error",
-      "content": {
-       "application/json": {
-        "schema": {
-         "$ref": "#/components/schemas/HTTPValidationError"
-        }
-       }
-      }
-     }
-    }
-   }
-  },
   "/mails": {
    "get": {
     "tags": [
@@ -1431,6 +1278,232 @@
     }
    }
   },
+  "/holidays": {
+   "get": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Holidays",
+    "operationId": "holidays_holidays_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/HolidayOut"
+         },
+         "type": "array",
+         "title": "Response Holidays Holidays Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Add Holiday",
+    "operationId": "add_holiday_holidays_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/HolidayIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/holidays/{holiday}": {
+   "delete": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Remove Holiday",
+    "operationId": "remove_holiday_holidays__holiday__delete",
+    "parameters": [
+     {
+      "name": "holiday",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Holiday"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/catalog": {
+   "get": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Catalog",
+    "operationId": "catalog_catalog_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/TypeOut"
+         },
+         "type": "array",
+         "title": "Response Catalog Catalog Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Add Type",
+    "operationId": "add_type_catalog_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TypeNewIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/catalog/{kind}": {
+   "put": {
+    "tags": [
+     "ajustes"
+    ],
+    "summary": "Edit Type",
+    "operationId": "edit_type_catalog__kind__put",
+    "parameters": [
+     {
+      "name": "kind",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Kind"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/TypeIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/changes": {
    "get": {
     "tags": [
@@ -1618,10 +1691,6 @@
      },
      "role": {
       "type": "string",
-      "enum": [
-       "supervision",
-       "planificacion"
-      ],
       "title": "Role"
      },
      "active": {
@@ -1857,7 +1926,14 @@
       "title": "Change"
      },
      "plan": {
-      "$ref": "#/components/schemas/PlanOut"
+      "anyOf": [
+       {
+        "$ref": "#/components/schemas/PlanOut"
+       },
+       {
+        "type": "null"
+       }
+      ]
      }
     },
     "type": "object",
@@ -1865,8 +1941,7 @@
      "change",
      "plan"
     ],
-    "title": "ChangeOut",
-    "description": "Todo cambio devuelve el programa ya actualizado."
+    "title": "ChangeOut"
    },
    "ChangeRowOut": {
     "properties": {
@@ -1891,6 +1966,10 @@
       "type": "string",
       "title": "Reason"
      },
+     "area": {
+      "type": "string",
+      "title": "Area"
+     },
      "kind": {
       "type": "string",
       "title": "Kind"
@@ -1903,6 +1982,7 @@
      "who",
      "summary",
      "reason",
+     "area",
      "kind"
     ],
     "title": "ChangeRowOut"
@@ -3003,6 +3083,50 @@
     ],
     "title": "PeopleIn"
    },
+   "PermissionOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "area": {
+      "type": "string",
+      "title": "Area"
+     },
+     "label": {
+      "type": "string",
+      "title": "Label"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "area",
+     "label"
+    ],
+    "title": "PermissionOut"
+   },
+   "PermissionsIn": {
+    "properties": {
+     "permissions": {
+      "items": {
+       "type": "string",
+       "maxLength": 40,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 60,
+      "uniqueItems": true,
+      "title": "Permissions"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "permissions"
+    ],
+    "title": "PermissionsIn"
+   },
    "PieceOut": {
     "properties": {
      "day": {
@@ -3312,6 +3436,56 @@
      "overtime_per_person"
     ],
     "title": "RescheduleIn"
+   },
+   "RoleOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Permissions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "permissions"
+    ],
+    "title": "RoleOut"
+   },
+   "RolesOut": {
+    "properties": {
+     "roles": {
+      "items": {
+       "$ref": "#/components/schemas/RoleOut"
+      },
+      "type": "array",
+      "title": "Roles"
+     },
+     "permissions": {
+      "items": {
+       "$ref": "#/components/schemas/PermissionOut"
+      },
+      "type": "array",
+      "title": "Permissions"
+     }
+    },
+    "type": "object",
+    "required": [
+     "roles",
+     "permissions"
+    ],
+    "title": "RolesOut"
    },
    "SenderIn": {
     "properties": {
@@ -3650,10 +3824,8 @@
      },
      "role": {
       "type": "string",
-      "enum": [
-       "supervision",
-       "planificacion"
-      ],
+      "maxLength": 40,
+      "minLength": 1,
       "title": "Role"
      },
      "active": {
@@ -3697,10 +3869,8 @@
      },
      "role": {
       "type": "string",
-      "enum": [
-       "supervision",
-       "planificacion"
-      ],
+      "maxLength": 40,
+      "minLength": 1,
       "title": "Role"
      },
      "password": {
@@ -3731,18 +3901,27 @@
      },
      "role": {
       "type": "string",
-      "enum": [
-       "supervision",
-       "planificacion"
-      ],
       "title": "Role"
+     },
+     "role_name": {
+      "type": "string",
+      "title": "Role Name"
+     },
+     "permissions": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Permissions"
      }
     },
     "type": "object",
     "required": [
      "user",
      "name",
-     "role"
+     "role",
+     "role_name",
+     "permissions"
     ],
     "title": "UserOut"
    },
@@ -3792,6 +3971,14 @@
       "type": "integer",
       "title": "Version"
      },
+     "pulse": {
+      "type": "integer",
+      "title": "Pulse"
+     },
+     "demo": {
+      "type": "boolean",
+      "title": "Demo"
+     },
      "now": {
       "$ref": "#/components/schemas/MomentOut"
      }
@@ -3799,6 +3986,8 @@
     "type": "object",
     "required": [
      "version",
+     "pulse",
+     "demo",
      "now"
     ],
     "title": "VersionOut"

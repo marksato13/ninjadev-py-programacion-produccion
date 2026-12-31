@@ -42,7 +42,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <div className="hazard" aria-hidden="true" />
         <div className="gate-body">
           <h1>{GREETING[sky]}</h1>
-          <p className="gate-lead">{back === "/" ? "Entra y mira qué toca hoy en la planta." : "Entra para seguir donde lo dejaste."}</p>
+          <p className="gate-lead">{back === "/sistema" ? "Entra y mira qué toca hoy en la planta." : "Entra para seguir donde lo dejaste."}</p>
           <SignInForm demo={isDemo(process.env)} back={back} />
         </div>
       </section>

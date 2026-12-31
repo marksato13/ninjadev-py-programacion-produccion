@@ -25,6 +25,10 @@ def test_la_migracion_baja_entera_y_los_modelos_coinciden_con_ella(engine):
             command.downgrade(config(connection), "0001")
         assert connection.execute(text("SELECT count(*) FROM order_lines")).scalar_one() > 0
         connection.execute(text(f"TRUNCATE {demo.CLEARED}"))
+        # Con cuentas de otros cargos tampoco baja: antes hay que decidir qué hacer con ellas.
+        with pytest.raises(IntegrityError), connection.begin_nested():
+            command.downgrade(config(connection), "0005")
+        connection.execute(text("DELETE FROM users WHERE role NOT IN ('supervision', 'planificacion')"))
         command.downgrade(config(connection), "base")
         left = connection.execute(text(
             "SELECT relname FROM pg_class WHERE relnamespace = 'public'::regnamespace AND relkind = 'r' "

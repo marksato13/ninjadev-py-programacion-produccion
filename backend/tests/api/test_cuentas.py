@@ -11,7 +11,7 @@ ROUTES = [
     ("PUT", "/blocks/1/progress"), ("POST", "/waits"), ("POST", "/waits/1/close"), ("POST", "/changes/1/undo"), ("POST", "/demo/reset"),
     ("PUT", "/orders/PV-0409"), ("GET", "/holidays"), ("POST", "/holidays"), ("DELETE", "/holidays/1"), ("GET", "/catalog"),
     ("POST", "/catalog"), ("PUT", "/catalog/1"), ("GET", "/users"), ("POST", "/users"), ("PUT", "/users/1"),
-    ("PUT", "/session/password"), ("GET", "/changes"),
+    ("PUT", "/session/password"), ("GET", "/changes"), ("GET", "/roles"), ("PUT", "/roles/ventas/permissions"),
 ]
 
 
@@ -31,7 +31,8 @@ def test_la_lista_de_rutas_protegidas_esta_completa(client):
 
 def test_entrar_y_salir(client, sql):
     data = ok(client.post("/session", json={"user": " Supervision ", "password": "demo"}))
-    assert data["user"] == {"user": "supervision", "name": "Supervision", "role": "supervision"}
+    assert data["user"] | {"permissions": []} == {"user": "supervision", "name": "Supervision", "role": "supervision", "role_name": "Supervisión", "permissions": []}
+    assert "produccion.aprobar" in data["user"]["permissions"]
     assert sql("SELECT count(*) FROM sessions WHERE token_hash = :t", t=data["token"]).scalar_one() == 0, "el testigo no se guarda"
     client.cookies.set("sesion", data["token"])
     ok(client.get("/session"))

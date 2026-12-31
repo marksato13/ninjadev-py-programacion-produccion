@@ -2,7 +2,7 @@ import { enter, expect, test, toast, undo } from "./base";
 import { excelRows } from "./excel";
 
 test("rf02 y rf03: registrar un pedido con pegado, corregir los errores y verlo en la semana", async ({ page }) => {
-  await enter(page, "/pedidos", "Planificación");
+  await enter(page, "/sistema/pedidos", "Planificación");
   await expect(page.getByLabel("Prioridad")).toBeDisabled();
   await page.getByRole("button", { name: "Guardar y programar" }).click();
   await expect(page.getByText("Falta corregir algo antes de guardar")).toBeVisible();
@@ -41,7 +41,7 @@ test("rf02 y rf03: registrar un pedido con pegado, corregir los errores y verlo 
 });
 
 test("rf01: filtros de la semana, vista por pedido y ficha", async ({ page }) => {
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   await page.locator("#f-order").selectOption("PV-0412");
   const tasks = page.locator(".week .task");
   for (const text of await tasks.allTextContents()) expect(text).toContain("OPP-0208");
@@ -60,7 +60,7 @@ test("rf01: filtros de la semana, vista por pedido y ficha", async ({ page }) =>
 });
 
 test("si lo filtrado está en la otra semana, lo dice y lleva allí", async ({ page }) => {
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   await page.getByRole("button", { name: "Semana siguiente" }).click();
   await page.locator("#f-order").selectOption("PV-0412");
   await page.getByRole("button", { name: "Ver la semana del 30 nov" }).click();
@@ -68,7 +68,7 @@ test("si lo filtrado está en la otra semana, lo dice y lleva allí", async ({ p
 });
 
 test("rn04 y rn13: reprogramar pide motivo, confirma, deja registro y se deshace", async ({ page }) => {
-  await enter(page, "/reprogramar");
+  await enter(page, "/sistema/reprogramar");
   await expect(page.getByRole("heading", { name: "Pintura no alcanza el jue 3 dic" })).toBeVisible();
   await page.getByRole("button", { name: "Confirmar los cambios" }).click();
   await expect(page.getByLabel("Motivo")).toBeFocused();
@@ -82,7 +82,7 @@ test("rn04 y rn13: reprogramar pide motivo, confirma, deja registro y se deshace
 });
 
 test("rn11: planificación no puede dar prioridad, pero sí correr la fecha", async ({ page }) => {
-  await enter(page, "/reprogramar", "Planificación");
+  await enter(page, "/sistema/reprogramar", "Planificación");
   const confirm = page.getByRole("button", { name: "Confirmar los cambios" });
   await expect(confirm).toBeDisabled();
   await page.getByRole("radio", { name: /Correr su fecha/ }).check();
@@ -90,7 +90,7 @@ test("rn11: planificación no puede dar prioridad, pero sí correr la fecha", as
 });
 
 test("rf05: poner en espera y cerrar la espera", async ({ page }) => {
-  await enter(page, "/reprogramar?vista=esperas");
+  await enter(page, "/sistema/reprogramar?vista=esperas");
   await page.getByRole("button", { name: "Poner en espera" }).click();
   await expect(page.getByText("Elige la actividad.")).toBeVisible();
   await page.getByLabel("Actividad", { exact: true }).selectOption({ index: 1 });
@@ -106,7 +106,7 @@ test("rf05: poner en espera y cerrar la espera", async ({ page }) => {
 
 test("rf06, rf07 y rf17: lo asignado llega igual a la hoja, al texto y al archivo", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const row = page.getByRole("row", { name: /OPP-0207.*Vaciado, segundo lote/ });
   await expect(row).toContainText("4,5");
   await row.getByRole("button", { name: /^Añadir/ }).click();
@@ -124,7 +124,7 @@ test("rf06, rf07 y rf17: lo asignado llega igual a la hoja, al texto y al archiv
 });
 
 test("rn09: las horas extra cubren lo que falta y un valor imposible no se guarda", async ({ page }) => {
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   await page.getByRole("button", { name: "jue 3 dic" }).click();
   const field = page.getByLabel("Horas extra en Pintura");
   await field.fill("30");
@@ -136,7 +136,7 @@ test("rn09: las horas extra cubren lo que falta y un valor imposible no se guard
 });
 
 test("la hoja se imprime en A4 sin menú", async ({ page }) => {
-  await enter(page, "/hoja");
+  await enter(page, "/sistema/hoja");
   await expect(page.getByRole("heading", { name: "Hoja de trabajo" })).toBeVisible();
   await page.emulateMedia({ media: "print" });
   await expect(page.locator(".sidebar")).toBeHidden();
@@ -146,7 +146,7 @@ test("la hoja se imprime en A4 sin menú", async ({ page }) => {
 });
 
 test("rf16 y rf19: registrar avance, tiempo ilegible y cierre de la espera al 100 %", async ({ page }) => {
-  await enter(page, "/avance");
+  await enter(page, "/sistema/avance");
   const row = page.getByRole("row", { name: /OPP-0205 Laminado de piezas/ });
   await row.getByLabel(/^Minutos reales/).fill("dos horas");
   await row.getByLabel(/^Motivo de espera/).selectOption("Falta de material");
@@ -161,14 +161,14 @@ test("rf16 y rf19: registrar avance, tiempo ilegible y cierre de la espera al 10
   await expect(row.getByLabel(/^Avance/)).toHaveValue("100");
   await row.getByRole("button", { name: /^Guardar/ }).click();
   await expect(page.getByRole("button", { name: "Atrasadas (4)" })).toBeVisible();
-  await page.goto("/reprogramar?vista=esperas");
+  await page.goto("/sistema/reprogramar?vista=esperas");
   await expect(page.getByRole("heading", { name: "En espera ahora (2)" })).toBeVisible();
 });
 
 test("rnf04: lo que guarda una persona lo ve la otra sin recargar", async ({ page, browser, baseURL }) => {
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const other = await (await browser.newContext({ baseURL })).newPage();
-  await enter(other, "/hoja", "Planificación");
+  await enter(other, "/sistema/hoja", "Planificación");
   const line = other.getByRole("row", { name: /OPP-0207.*Vaciado, segundo lote/ });
   await expect(line).toContainText("270");
   await page.getByRole("group", { name: "Personas en Vaciado, segundo lote de OPP-0207" }).getByRole("button", { name: /^Añadir/ }).click();
@@ -178,7 +178,7 @@ test("rnf04: lo que guarda una persona lo ve la otra sin recargar", async ({ pag
 
 test("rn13: confirmar sobre un programa que otra persona cambió se rechaza y no guarda nada", async ({ page, api, expected }) => {
   expected.errors.push(/409/);
-  await enter(page, "/reprogramar");
+  await enter(page, "/sistema/reprogramar");
   await page.getByLabel("Motivo").fill("Choque");
   await expect(page.getByText(/actividades se mueven/)).toBeVisible();
   /* La web no se entera hasta la siguiente consulta: se retiene para que confirme con lo que estaba mirando. */
@@ -192,7 +192,7 @@ test("rn13: confirmar sobre un programa que otra persona cambió se rechaza y no
 });
 
 test("rf18: la plantilla cambia desde una fecha y solo la mueve supervisión", async ({ page, browser, baseURL }) => {
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   await page.getByRole("button", { name: "Cambiar la plantilla" }).click();
   await expect(page.getByText("Escribe un número entero, de 0 a 500.")).toBeVisible();
   await page.getByLabel("Área que cambia").selectOption({ label: "Pintura, hoy 2" });
@@ -207,14 +207,14 @@ test("rf18: la plantilla cambia desde una fecha y solo la mueve supervisión", a
   await expect(page.getByText("Pintura: faltan")).toHaveCount(0);
 
   const other = await (await browser.newContext({ baseURL })).newPage();
-  await enter(other, "/personas", "Planificación");
+  await enter(other, "/sistema/personas", "Planificación");
   await expect(other.getByText("La plantilla de cada área la cambia supervisión.")).toBeVisible();
   await expect(other.getByRole("button", { name: "Cambiar la plantilla" })).toHaveCount(0);
   await other.context().close();
 });
 
 test("rn08 y rf14: entregar lo que falta deja la O.P.P. entregada", async ({ page }) => {
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   await page.getByRole("button", { name: "Por pedido" }).click();
   await page.getByRole("button", { name: "OPP-0201" }).click();
   const panel = page.getByRole("dialog", { name: "OPP-0201" });
@@ -226,7 +226,7 @@ test("rn08 y rf14: entregar lo que falta deja la O.P.P. entregada", async ({ pag
 });
 
 test("lo guardado sobrevive a recargar y el ejemplo se restaura con confirmación", async ({ page }) => {
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const present = page.getByRole("group", { name: "Presentes en Concreto" });
   await present.getByRole("button", { name: /^Quitar/ }).click();
   await page.reload();
@@ -246,7 +246,7 @@ test("reprogramar aguanta que desaparezca la O.P.P. que se estaba mirando", asyn
   });
   expect(saved.status).toBe(201);
   const { change } = (await saved.json()) as { change: number };
-  await enter(page, "/reprogramar?opp=0215%2F26");
+  await enter(page, "/sistema/reprogramar?opp=0215%2F26");
   await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible();
   await page.route("**/api/reschedule/preview", (route) => setTimeout(() => void route.continue().catch(() => null), 1500));
   expect((await api("POST", `/changes/${change}/undo`)).status).toBe(200);
@@ -257,7 +257,7 @@ test("reprogramar aguanta que desaparezca la O.P.P. que se estaba mirando", asyn
 test("rf05: si el cálculo falla por un corte, se repite solo", async ({ page, expected }) => {
   expected.errors.push(/Failed to load resource/);
   await page.route("**/api/reschedule/preview", (route) => route.abort());
-  await enter(page, "/reprogramar");
+  await enter(page, "/sistema/reprogramar");
   await expect(page.getByText("No se pudo calcular el cambio")).toBeVisible();
   await page.unroute("**/api/reschedule/preview");
   await expect(page.getByRole("heading", { name: "Resultado" })).toBeVisible({ timeout: 10_000 });
@@ -265,7 +265,7 @@ test("rf05: si el cálculo falla por un corte, se repite solo", async ({ page, e
 
 test("rf14: si la entrega entró pero la respuesta se perdió, repetirla no la duplica", async ({ page, expected }) => {
   expected.errors.push(/Failed to load resource/);
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   await page.getByRole("button", { name: "Por pedido" }).click();
   await page.getByRole("button", { name: "OPP-0201" }).click();
   const panel = page.getByRole("dialog", { name: "OPP-0201" });
@@ -279,7 +279,7 @@ test("rf14: si la entrega entró pero la respuesta se perdió, repetirla no la d
 test("rnf02: al volver a una copia anterior, la pantalla abierta se pone al día", async ({ page, api }) => {
   const old = await (await api("GET", "/plan")).json();
   expect((await api("PUT", "/areas/con/days/2026-12-02/present", { people: 1 })).status).toBe(200);
-  await enter(page, "/personas");
+  await enter(page, "/sistema/personas");
   const present = page.getByRole("group", { name: "Presentes en Concreto" }).locator("output");
   await expect(present).toHaveText("1");
   await page.route("**/api/plan", (route) => route.fulfill({ json: old }));

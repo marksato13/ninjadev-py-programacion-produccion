@@ -5,16 +5,15 @@ import secrets
 import threading
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Literal
 
 from sqlalchemy import delete, func, select
 from sqlalchemy.orm import Session
 
 from app.errors import RuleError, not_found
 
-from .models import User, UserSession
+from .models import Role, RolePermission, User, UserSession
+from .permisos import PERMISSIONS
 
-Role = Literal["supervision", "planificacion"]
 SESSION_HOURS = 8
 MIN_PASSWORD = 12
 
@@ -24,7 +23,13 @@ class Account:
     id: int
     username: str
     name: str
-    role: Role
+    role: str
+    role_name: str = ""
+    permissions: frozenset[str] = frozenset()
+
+    def can(self, *permissions: str) -> bool:
+        """Si tiene alguno de esos permisos."""
+        return not self.permissions.isdisjoint(permissions)
 
 
 def hash_password(password: str, salt: str | None = None) -> str:
@@ -67,8 +72,9 @@ def _digest(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 
 
-def _account(user: User) -> Account:
-    return Account(user.id, user.username, user.name, user.role)  # type: ignore[arg-type]
+def _account(db: Session, user: User) -> Account:
+    granted = db.scalars(select(RolePermission.permission).join(Role, Role.id == RolePermission.role_id).where(Role.code == user.role))
+    return Account(user.id, user.username, user.name, user.role, _role(db, user.role).name, frozenset(granted) & PERMISSIONS.keys())
 
 
 def sign_in(db: Session, username: str, password: str, address: str) -> tuple[str, Account]:
@@ -88,7 +94,7 @@ def sign_in(db: Session, username: str, password: str, address: str) -> tuple[st
     db.execute(delete(UserSession).where(UserSession.expires_at <= now))
     token = secrets.token_urlsafe(32)
     db.add(UserSession(token_hash=_digest(token), user_id=user.id, expires_at=now + timedelta(hours=SESSION_HOURS)))
-    return token, _account(user)
+    return token, _account(db, user)
 
 
 def account_of(db: Session, token: str) -> Account | None:
@@ -96,15 +102,16 @@ def account_of(db: Session, token: str) -> Account | None:
         select(User).join(UserSession, UserSession.user_id == User.id)
         .where(UserSession.token_hash == _digest(token), UserSession.expires_at > datetime.now(UTC), User.active)
     )
-    return _account(user) if user else None
+    return _account(db, user) if user else None
 
 
 def sign_out(db: Session, token: str) -> None:
     db.execute(delete(UserSession).where(UserSession.token_hash == _digest(token)))
 
 
-def save_user(db: Session, username: str, name: str, role: Role, password: str) -> None:
+def save_user(db: Session, username: str, name: str, role: str, password: str) -> None:
     """Crea la cuenta o la actualiza. Al cambiarla se cierran sus sesiones."""
+    _role(db, role)
     username = username.strip().lower()
     user = db.scalar(select(User).where(User.username == username))
     if user is None:
@@ -128,12 +135,55 @@ def users(db: Session) -> list[User]:
     return list(db.scalars(select(User).order_by(User.active.desc(), User.username)))
 
 
+def role_name(db: Session, code: str) -> str:
+    return _role(db, code).name
+
+
+def _role(db: Session, code: str) -> Role:
+    role = db.scalar(select(Role).where(Role.code == code))
+    if role is None:
+        raise not_found(f"el cargo «{code}»")
+    return role
+
+
+@dataclass(frozen=True)
+class RoleInfo:
+    code: str
+    name: str
+    permissions: tuple[str, ...]
+
+
+def roles(db: Session) -> list[RoleInfo]:
+    granted: dict[int, set[str]] = {}
+    for role_id, permission in db.execute(select(RolePermission.role_id, RolePermission.permission)):
+        granted.setdefault(role_id, set()).add(permission)
+    found = db.scalars(select(Role).order_by(Role.position))
+    return [RoleInfo(r.code, r.name, tuple(p for p in PERMISSIONS if p in granted.get(r.id, ()))) for r in found]
+
+
+def set_permissions(db: Session, actor: Account, code: str, permissions: set[str]) -> None:
+    """Cambia lo que puede hacer un cargo. Vale desde la siguiente petición de cada persona."""
+    role = _role(db, code)
+    if unknown := permissions - PERMISSIONS.keys():
+        raise RuleError(422, f"No existe el permiso «{sorted(unknown)[0]}».")
+    for permission in permissions:
+        area, _, action = permission.partition(".")
+        if action != "ver" and f"{area}.ver" in PERMISSIONS and f"{area}.ver" not in permissions:
+            raise RuleError(422, f"Para «{PERMISSIONS[permission][1]}» hace falta también «{PERMISSIONS[f'{area}.ver'][1]}».")
+    if actor.role == code and "cuentas.editar" not in permissions:
+        raise RuleError(409, "Tu propio cargo no puede quedarse sin administrar las cuentas.")
+    db.execute(delete(RolePermission).where(RolePermission.role_id == role.id, RolePermission.permission.not_in(permissions)))
+    have = set(db.scalars(select(RolePermission.permission).where(RolePermission.role_id == role.id)))
+    db.add_all(RolePermission(role_id=role.id, permission=p) for p in sorted(permissions - have))
+    db.flush()
+
+
 def _strong(password: str) -> None:
     if len(password) < MIN_PASSWORD:
         raise RuleError(422, f"La contraseña necesita {MIN_PASSWORD} caracteres o más.")
 
 
-def create_user(db: Session, username: str, name: str, role: Role, password: str) -> None:
+def create_user(db: Session, username: str, name: str, role: str, password: str) -> None:
     username = username.strip().lower()
     if not re.fullmatch(r"[a-z0-9._-]{2,40}", username):
         raise RuleError(422, "El usuario lleva de 2 a 40 letras sin tilde, números, puntos o guiones, sin espacios.")
@@ -143,13 +193,14 @@ def create_user(db: Session, username: str, name: str, role: Role, password: str
     save_user(db, username, name, role, password)
 
 
-def edit_user(db: Session, actor: Account, user_id: int, *, name: str, role: Role, active: bool, password: str | None) -> str:
+def edit_user(db: Session, actor: Account, user_id: int, *, name: str, role: str, active: bool, password: str | None) -> str:
     """Devuelve el usuario. Si cambia el cargo, la contraseña o la baja, se cierran sus sesiones."""
     user = db.get(User, user_id)
     if user is None:
         raise not_found("esa cuenta")
+    _role(db, role)
     if user.id == actor.id and (not active or role != user.role or password):
-        # Así siempre queda al menos una cuenta de supervisión: la de quien está cambiando las demás.
+        # Así siempre queda alguien que administre las cuentas: quien está cambiando las demás.
         raise RuleError(409, "Tu propia cuenta no se da de baja ni cambia de cargo aquí. Tu contraseña se cambia desde tu nombre, arriba.")
     if password:
         _strong(password)

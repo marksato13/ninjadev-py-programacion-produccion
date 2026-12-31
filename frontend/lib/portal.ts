@@ -11,16 +11,14 @@ export function plantClock(now = new Date()): number {
   return read("hour") * 60 + read("minute");
 }
 
-export const ROUTES = ["/", "/correo", "/pedidos", "/programa", "/reprogramar", "/personas", "/hoja", "/avance", "/ajustes"];
-
-/** Solo se vuelve a una pantalla propia: un enlace preparado por otra persona no puede sacar de la web. */
+/** Solo se vuelve a una pantalla propia: un enlace preparado por otra persona no puede sacar del sistema. */
 export function safeReturn(value: unknown): string {
-  if (typeof value !== "string" || !value.startsWith("/")) return "/";
+  if (typeof value !== "string" || !value.startsWith("/")) return "/sistema";
   try {
     const url = new URL(value, "http://interno");
-    return url.origin === "http://interno" && ROUTES.includes(url.pathname) ? url.pathname + url.search : "/";
+    return url.origin === "http://interno" && /^\/sistema(\/|$)/.test(url.pathname) ? url.pathname + url.search : "/sistema";
   } catch {
-    return "/";
+    return "/sistema";
   }
 }
 

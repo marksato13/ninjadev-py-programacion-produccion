@@ -1,9 +1,8 @@
 import type { ApiUser } from "./api.ts";
 
-export type User = { user: string; name: string; role: ApiUser["role"] };
+export type User = Omit<ApiUser, "permissions"> & { permissions: readonly string[] };
 
 export const COOKIE = "sesion";
-export const ROLE_NAMES: Record<User["role"], string> = { supervision: "Supervisión", planificacion: "Planificación" };
 
 /** El servidor exige lo mismo. */
 export const MIN_PASSWORD = 12;

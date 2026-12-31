@@ -33,7 +33,7 @@ En otra terminal, la primera vez, llena la base con el ejemplo inventado:
 docker compose exec backend python -m app.cli ejemplo
 ```
 
-Abre `http://localhost:3030` y entra con `supervision` o `planificacion`, contraseña `demo`. Los puertos se cambian con `WEB_PORT` y `API_PORT`.
+Abre `http://localhost:3030` y entra con `supervision`, `planificacion` u otro cargo (`ventas`, `almacen`, `compras`, `calidad`, `instalaciones`, `mantenimiento`, `gerencia`, `administracion`), contraseña `demo`. Los puertos se cambian con `WEB_PORT` y `API_PORT`.
 
 Para programar y probar cada parte: [servidor](backend/README.md) y [pantallas](frontend/README.md).
 

@@ -22,7 +22,7 @@ class SignIn(Input):
     password: Annotated[str, StringConstraints(max_length=200)]
 
 
-Role = Literal["supervision", "planificacion"]
+Role = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 Password = Annotated[str, StringConstraints(max_length=200)]
 
 
@@ -46,6 +46,10 @@ class UserNewIn(Input):
     password: Password
 
 
+class PermissionsIn(Input):
+    permissions: Annotated[set[Role], Field(max_length=60)]
+
+
 class HolidayIn(Input):
     day: date
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
@@ -63,7 +67,9 @@ class TypeNewIn(TypeIn):
 class UserOut(BaseModel):
     user: str
     name: str
-    role: Literal["supervision", "planificacion"]
+    role: str
+    role_name: str
+    permissions: list[str]
 
 
 class SessionOut(BaseModel):

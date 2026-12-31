@@ -1,3 +1,4 @@
+from collections.abc import Callable
 from typing import Annotated
 
 from fastapi import Depends, Request
@@ -31,13 +32,20 @@ def current_user(db: Db, value: Token) -> cuentas.Account:
 User = Annotated[cuentas.Account, Depends(current_user)]
 
 
-def supervision(user: User) -> cuentas.Account:
-    if user.role != "supervision":
-        raise RuleError(403, "Esto lo decide supervisión.")
-    return user
+def allow(*permissions: str, says: str = "Tu cargo no tiene permiso para esto.") -> Callable[[cuentas.Account], cuentas.Account]:
+    """Deja pasar a quien tenga alguno de esos permisos."""
+    def check(user: User) -> cuentas.Account:
+        if not user.can(*permissions):
+            raise RuleError(403, says)
+        return user
+
+    return check
 
 
-Supervisor = Annotated[cuentas.Account, Depends(supervision)]
+Planner = Annotated[cuentas.Account, Depends(allow("produccion.editar"))]
+Viewer = Annotated[cuentas.Account, Depends(allow("produccion.ver"))]
+Supervisor = Annotated[cuentas.Account, Depends(allow("produccion.aprobar", says="Esto lo decide supervisión."))]
+Administrator = Annotated[cuentas.Account, Depends(allow("cuentas.editar", says="Las cuentas las lleva quien administra el sistema."))]
 
 
 def writer(db: Db, user: User, value: Token) -> Session:

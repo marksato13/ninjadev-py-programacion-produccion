@@ -16,6 +16,7 @@ export type OrderEdit = Schemas["OrderEditIn"];
 export type ApiHoliday = Schemas["HolidayOut"];
 export type ApiType = Schemas["TypeOut"];
 export type ApiAccount = Schemas["AccountOut"];
+export type ApiRoles = Schemas["RolesOut"];
 export type ApiHistory = Schemas["HistoryOut"];
 export type ApiMails = Schemas["MailsOut"];
 export type ApiMail = Schemas["InboundOut"];

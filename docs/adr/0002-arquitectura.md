@@ -80,7 +80,7 @@ Cada módulo tiene su carpeta en `backend/app/modules/<nombre>/`, sus tablas, su
 - Las escrituras hacen cola con un cerrojo de PostgreSQL. Con dos cuentas y decenas de O.P.P. es lo más simple que evita que dos personas se pisen. Las lecturas del programa comparten ese cerrojo, así nadie ve un cambio a medias.
 - Las pantallas no usan TanStack Query, que estaba previsto: hay una sola lectura (`GET /plan`) y cada escritura devuelve el programa nuevo. Basta un archivo, `frontend/components/store.ts`. Se reconsidera si aparecen varias lecturas independientes.
 
-Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
+Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. El [ADR 0003](0003-areas-y-web-publica.md) lo desarrolla con datos inventados. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
 
 ## Una base por empresa
 

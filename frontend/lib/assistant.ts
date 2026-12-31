@@ -150,9 +150,9 @@ function space(plan: Plan, area: AreaId | null): Reply {
   const days = DAYS.filter((d) => d.id >= NEXT && d.week === DAYS[NEXT].week);
   const free = (a: AreaId, day: number) => { const l = loadOf(plan, a, day); return Math.max(0, l.capacity - l.load); };
   const when = days.length > 1 ? `del ${dayLabel(days[0].id)} al ${dayLabel(days.at(-1)!.id)}` : `el ${dayLabel(days[0].id)}`;
-  if (area) return { text: `Horas de una persona libres en ${areaOf(area).name}, ${when}:`, items: days.map((d) => ({ title: dayLabel(d.id), text: free(area, d.id) ? `${hours(free(area, d.id))} libres` : "Sin espacio" })), links: [{ label: "Ver la asignación de personas", href: "/personas" }] };
+  if (area) return { text: `Horas de una persona libres en ${areaOf(area).name}, ${when}:`, items: days.map((d) => ({ title: dayLabel(d.id), text: free(area, d.id) ? `${hours(free(area, d.id))} libres` : "Sin espacio" })), links: [{ label: "Ver la asignación de personas", href: "/sistema/personas" }] };
   const items = AREAS.map((a) => ({ a, total: days.reduce((n, d) => n + free(a.id, d.id), 0) })).toSorted((x, y) => y.total - x.total);
-  return { text: `Horas de una persona libres ${when}, de más a menos:`, items: items.map(({ a, total }) => ({ title: a.name, text: total ? `${hours(total)} libres` : "Sin espacio" })), links: [{ label: "Ver la asignación de personas", href: "/personas" }] };
+  return { text: `Horas de una persona libres ${when}, de más a menos:`, items: items.map(({ a, total }) => ({ title: a.name, text: total ? `${hours(total)} libres` : "Sin espacio" })), links: [{ label: "Ver la asignación de personas", href: "/sistema/personas" }] };
 }
 
 export function reply(intent: Intent, plan: Plan): Reply {
@@ -164,7 +164,7 @@ export function reply(intent: Intent, plan: Plan): Reply {
       return {
         text: `Hay ${list.length} O.P.P. por atender${late ? ` y ${plural(late, "actividad atrasada", "actividades atrasadas")}` : ""}.`,
         items: list.map(({ opp, status }) => ({ title: opp.id, text: `${status.text}. ${opp.product}.`, opp: opp.id })),
-        links: [...(overloads(plan).length ? [{ label: "Reprogramar", href: "/reprogramar" }] : []), ...(late ? [{ label: "Registrar avance", href: "/avance#registro" }] : [])],
+        links: [...(overloads(plan).length ? [{ label: "Reprogramar", href: "/sistema/reprogramar" }] : []), ...(late ? [{ label: "Registrar avance", href: "/sistema/avance#registro" }] : [])],
         next: [{ label: "Preparar el aviso", intent: { kind: "preparar", paper: "riesgos" } }],
       };
     }
@@ -177,7 +177,7 @@ export function reply(intent: Intent, plan: Plan): Reply {
       const stopped = waiting(plan, intent.opps);
       return {
         text: items.length === 1 ? "Así va:" : `Ese pedido tiene ${items.length} O.P.P.:`, items: [...items, ...waitItems(stopped).map((w) => ({ ...w, text: `En espera: ${w.text}` }))],
-        links: [{ label: "Reprogramar", href: items.length === 1 ? `/reprogramar?opp=${encodeURIComponent(intent.opps[0])}` : "/reprogramar" }],
+        links: [{ label: "Reprogramar", href: items.length === 1 ? `/sistema/reprogramar?opp=${encodeURIComponent(intent.opps[0])}` : "/sistema/reprogramar" }],
       };
     }
     case "no-existe": return { text: `No encuentro ${intent.code} en el programa. Revisa el número: puede que no esté registrado o que ya se haya entregado.` };
@@ -197,7 +197,7 @@ export function reply(intent: Intent, plan: Plan): Reply {
       const late = overdue(plan).length;
       return {
         text: week.spi === null ? "Esta semana todavía no tocaba terminar nada." : `Cumplimiento ${index(week.spi)}, ${spiStatus(week.spi).text.toLowerCase()}. Hecho el ${percent(week.done)}; tocaba el ${percent(week.due)}. ${late ? `Hay ${plural(late, "actividad atrasada", "actividades atrasadas")}.` : "Nada atrasado."}`,
-        links: [{ label: "Ver el tablero", href: "/avance" }], next: [{ label: "Preparar el resumen", intent: { kind: "preparar", paper: "semana" } }],
+        links: [{ label: "Ver el tablero", href: "/sistema/avance" }], next: [{ label: "Preparar el resumen", intent: { kind: "preparar", paper: "semana" } }],
       };
     }
     case "trabajo": {
@@ -210,17 +210,17 @@ export function reply(intent: Intent, plan: Plan): Reply {
       const areas = AREAS.map((a) => ({ a, n: tasksIn(plan.tasks, a.id, day).length })).filter(({ n }) => n);
       return {
         text: areas.length ? `${name} (${dayLabel(day)}) hay trabajo en ${plural(areas.length, "área")}.` : `${name} no hay actividades programadas.`,
-        next: areas.map(({ a, n }) => ({ label: `${a.name} (${n})`, intent: { kind: "trabajo", day: intent.day, area: a.id } })), links: [{ label: "Ver la hoja del día", href: "/hoja" }],
+        next: areas.map(({ a, n }) => ({ label: `${a.name} (${n})`, intent: { kind: "trabajo", day: intent.day, area: a.id } })), links: [{ label: "Ver la hoja del día", href: "/sistema/hoja" }],
       };
     }
     case "preparar":
       return {
-        text: `Preparo ${PAPERS[intent.paper]} con el programa actual. Si ya había una versión, se reemplaza. No se envía.`, links: [{ label: "Ver en Correo", href: "/correo" }],
+        text: `Preparo ${PAPERS[intent.paper]} con el programa actual. Si ya había una versión, se reemplaza. No se envía.`, links: [{ label: "Ver en Correo", href: "/sistema/correo" }],
         actions: [{ label: `Preparar ${PAPERS[intent.paper]}`, done: "Preparado. No se envió.", undoable: false, send: { method: "POST", path: "/mails/prepare", body: { kind: intent.paper } } }],
       };
     case "avance": return progress(plan, intent);
     case "avance-incompleto": return { text: "Para anotar avance dime una O.P.P., la actividad y el porcentaje. Por ejemplo: «anota 80 % en corte de OPP-0205»." };
-    case "pedido-nuevo": return { text: "Los pedidos se registran en su pantalla: ahí puedes pegar el desglose desde Excel.", links: [{ label: "Registrar un pedido", href: "/pedidos" }] };
+    case "pedido-nuevo": return { text: "Los pedidos se registran en su pantalla: ahí puedes pegar el desglose desde Excel.", links: [{ label: "Registrar un pedido", href: "/sistema/pedidos" }] };
     case "ayuda": return { text: `Busco en el programa y preparo cambios que tú confirmas. ${EXAMPLES}`, next: STARTERS };
     case "nada": return { text: `No entendí. Reconozco frases sencillas sobre el programa. ${EXAMPLES}`, next: STARTERS };
   }

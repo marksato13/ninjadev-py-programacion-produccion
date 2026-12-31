@@ -22,7 +22,7 @@ export const test = base.extend<{ clean: void; expected: { errors: RegExp[] } },
   expected: async ({}, provide) => provide({ errors: [] }),
   clean: [async ({ page, api, state, expected }, use) => {
     /* Cada prueba empieza con el ejemplo intacto; solo se rehace si la anterior guardó algo. */
-    const version = async () => ((await (await api("GET", "/plan/version")).json()) as { version: number }).version;
+    const version = async () => ((await (await api("GET", "/plan/version")).json()) as { pulse: number }).pulse;
     if ((await version()) !== state.version) {
       expect((await api("POST", "/demo/reset")).status).toBe(200);
       state.version = await version();
@@ -36,8 +36,9 @@ export const test = base.extend<{ clean: void; expected: { errors: RegExp[] } },
 });
 export { expect };
 
-export async function enter(page: Page, path = "/", role: "Supervisión" | "Planificación" = "Supervisión") {
+export async function enter(page: Page, path = "/sistema", role = "Supervisión") {
   await page.goto(path);
+  if (!["Supervisión", "Planificación"].includes(role)) await page.getByText("Entrar con otro cargo").click();
   await page.getByRole("button", { name: `Entrar como ${role}` }).click();
   await page.waitForURL((url) => url.pathname + url.search === path);
 }

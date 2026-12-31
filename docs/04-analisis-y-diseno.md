@@ -146,7 +146,7 @@ Solo desde mañana. El trabajo que ya tenía ese día no se mueve solo: aparece 
 
 ### CU-15 · Cuentas
 
-Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda una cuenta de supervisión. Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
+Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda alguien que administre las cuentas. Lo que puede hacer cada cargo se cambia en Ajustes ([ADR 0003](adr/0003-areas-y-web-publica.md)). Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
 
 ## Estados de una O.P.P.
 
@@ -188,7 +188,7 @@ flowchart TB
 | Módulo | Es dueño de |
 |---|---|
 | Núcleo | Áreas, plantilla, horario, feriados, familias, valores y registro de cambios |
-| Cuentas | Usuarios y sesiones |
+| Cuentas | Usuarios, sesiones, cargos y permisos |
 | Pedidos | Pedidos y O.P.P., con su estado |
 | Planificación | Actividades, programa, plan original, presentes, horas extra y esperas |
 | Avance | Porcentaje y minutos reales |

@@ -1,11 +1,11 @@
 import { enter, expect, test } from "./base";
 
 test("sin sesión, cada pantalla lleva al acceso y al entrar se vuelve a ella", async ({ page }) => {
-  for (const path of ["/", "/pedidos", "/programa", "/personas", "/hoja", "/avance"]) {
+  for (const path of ["/sistema", "/sistema/pedidos", "/sistema/programa", "/sistema/personas", "/sistema/hoja", "/sistema/avance"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/acceso/);
   }
-  await enter(page, "/reprogramar?opp=OPP-0206");
+  await enter(page, "/sistema/reprogramar?opp=OPP-0206");
   await expect(page.getByLabel("O.P.P.", { exact: true })).toHaveValue("OPP-0206");
 });
 
@@ -18,7 +18,7 @@ test("un enlace preparado no saca de la web al entrar", async ({ page }) => {
 
 test("una sesión falsificada no entra", async ({ page, context, baseURL }) => {
   await context.addCookies([{ name: "sesion", value: "eyJ1c2VyIjoic3VwZXJ2aXNpb24ifQ.falsa", url: baseURL! }]);
-  await page.goto("/avance");
+  await page.goto("/sistema/avance");
   await expect(page).toHaveURL(/\/acceso/);
 });
 
@@ -57,6 +57,6 @@ test("cerrar sesión corta el acceso", async ({ page }) => {
   await page.getByRole("button", { name: "Supervisión" }).click();
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(page).toHaveURL(/\/acceso/);
-  await page.goto("/avance");
+  await page.goto("/sistema/avance");
   await expect(page).toHaveURL(/\/acceso\?volver=/);
 });

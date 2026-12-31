@@ -174,9 +174,9 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     """
     if {o.number for o in pedidos.orders(db)} - set(ORDERS) and not (discard and enabled(db)):
         raise RuleError(409, "La base tiene pedidos que no son de ejemplo. No se tocó nada.")
-    if not enabled(db) and (nucleo.version(db) or db.scalar(select(AreaStaffing.id).limit(1))):
+    if not enabled(db) and (nucleo.pulse(db) or db.scalar(select(AreaStaffing.id).limit(1))):
         raise RuleError(409, "La base ya tiene datos propios. El ejemplo solo entra en una base vacía. No se tocó nada.")
-    last = nucleo.version(db)
+    last = nucleo.pulse(db)
     db.execute(text(f"TRUNCATE {CLEARED} RESTART IDENTITY"))
     # La versión sigue creciendo: quien tenga la pantalla abierta se entera del cambio.
     db.execute(text("SELECT setval('changes_id_seq', :last)"), {"last": last + 1})
