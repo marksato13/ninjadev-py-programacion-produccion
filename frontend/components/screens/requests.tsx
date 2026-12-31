@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 
 import type { ApiRequest } from "@/lib/api";
@@ -49,6 +50,7 @@ function List({ all }: { all: ApiRequest[] }) {
                 {r.email ? <a className="btn small" href={`mailto:${r.email}`}>{r.email}</a> : null}
                 {r.phone ? <a className="btn small" href={`tel:${r.phone.replace(/[^0-9+]/g, "")}`}>{r.phone}</a> : null}
                 {!sells ? null : r.status === "nueva" ? <button type="button" className="btn small primary" onClick={() => move(r, "en_curso", `La solicitud de ${r.name} está en atención.`)}>Atender<span className="sr"> a {r.name}</span></button> : null}
+                {sells && OPEN(r) ? <Link className={`btn small${r.status === "en_curso" ? " primary" : ""}`} href={`/sistema/cotizaciones?solicitud=${r.id}`}>Cotizar<span className="sr"> a {r.name}</span></Link> : null}
                 {sells && OPEN(r) ? <button type="button" className="btn small quiet" onClick={() => setDropping(r)}>Descartar<span className="sr"> la de {r.name}</span></button> : null}
                 {sells && r.status === "descartada" ? <button type="button" className="btn small" onClick={() => move(r, "nueva", `La solicitud de ${r.name} vuelve a estar por atender.`)}>Recuperar<span className="sr"> la de {r.name}</span></button> : null}
               </div>

@@ -1729,6 +1729,493 @@
     }
    }
   },
+  "/sales/customers": {
+   "get": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Customers",
+    "operationId": "customers_sales_customers_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/CustomerOut"
+         },
+         "type": "array",
+         "title": "Response Customers Sales Customers Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Add Customer",
+    "operationId": "add_customer_sales_customers_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CustomerIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/customers/{customer}": {
+   "put": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Edit Customer",
+    "operationId": "edit_customer_sales_customers__customer__put",
+    "parameters": [
+     {
+      "name": "customer",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Customer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CustomerIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/customers/{customer}/contacts": {
+   "post": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Add Contact",
+    "operationId": "add_contact_sales_customers__customer__contacts_post",
+    "parameters": [
+     {
+      "name": "customer",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Customer"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/customers/{customer}/contacts/{contact}": {
+   "put": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Edit Contact",
+    "operationId": "edit_contact_sales_customers__customer__contacts__contact__put",
+    "parameters": [
+     {
+      "name": "customer",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Customer"
+      }
+     },
+     {
+      "name": "contact",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Contact"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ContactIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Delete Contact",
+    "operationId": "delete_contact_sales_customers__customer__contacts__contact__delete",
+    "parameters": [
+     {
+      "name": "customer",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Customer"
+      }
+     },
+     {
+      "name": "contact",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Contact"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/quotes": {
+   "get": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Quotes",
+    "operationId": "quotes_sales_quotes_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/QuoteOut"
+         },
+         "type": "array",
+         "title": "Response Quotes Sales Quotes Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Add Quote",
+    "operationId": "add_quote_sales_quotes_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuoteIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/quotes/{quote}": {
+   "put": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Edit Quote",
+    "operationId": "edit_quote_sales_quotes__quote__put",
+    "parameters": [
+     {
+      "name": "quote",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Quote"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuoteIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/quotes/{quote}/status": {
+   "put": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Set Quote Status",
+    "operationId": "set_quote_status_sales_quotes__quote__status_put",
+    "parameters": [
+     {
+      "name": "quote",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Quote"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/QuoteStatusIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/ready": {
+   "get": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Ready",
+    "operationId": "ready_sales_ready_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ReadyOut"
+         },
+         "type": "array",
+         "title": "Response Ready Sales Ready Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/public/products": {
    "get": {
     "tags": [
@@ -2697,6 +3184,75 @@
     ],
     "title": "ConfirmIn"
    },
+   "ContactIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "job": {
+      "type": "string",
+      "maxLength": 80,
+      "title": "Job",
+      "default": ""
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+      "title": "Email",
+      "default": ""
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 30,
+      "pattern": "^[0-9+() -]*$",
+      "title": "Phone",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "ContactIn"
+   },
+   "ContactOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "job": {
+      "type": "string",
+      "title": "Job"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "job",
+     "email",
+     "phone"
+    ],
+    "title": "ContactOut"
+   },
    "ContentOut": {
     "properties": {
      "categories": {
@@ -2728,6 +3284,80 @@
      "articles"
     ],
     "title": "ContentOut"
+   },
+   "CustomerIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "address": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Address",
+      "default": ""
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Notes",
+      "default": ""
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name"
+    ],
+    "title": "CustomerIn"
+   },
+   "CustomerOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "address": {
+      "type": "string",
+      "title": "Address"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     },
+     "contacts": {
+      "items": {
+       "$ref": "#/components/schemas/ContactOut"
+      },
+      "type": "array",
+      "title": "Contacts"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "address",
+     "notes",
+     "active",
+     "contacts"
+    ],
+    "title": "CustomerOut"
    },
    "DayOut": {
     "properties": {
@@ -4174,6 +4804,361 @@
      "minutes"
     ],
     "title": "ProgressOut"
+   },
+   "QuoteIn": {
+    "properties": {
+     "customer": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "exclusiveMaximum": 2147483648.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Customer"
+     },
+     "new_customer": {
+      "type": "string",
+      "maxLength": 160,
+      "title": "New Customer",
+      "default": ""
+     },
+     "request": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "exclusiveMaximum": 2147483648.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid Until"
+     },
+     "delivery_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 365.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Days"
+     },
+     "notes": {
+      "type": "string",
+      "maxLength": 1000,
+      "title": "Notes",
+      "default": ""
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/QuoteLineIn"
+      },
+      "type": "array",
+      "maxItems": 100,
+      "minItems": 1,
+      "title": "Lines"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "valid_until",
+     "lines"
+    ],
+    "title": "QuoteIn"
+   },
+   "QuoteLineIn": {
+    "properties": {
+     "product": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "integer",
+      "exclusiveMaximum": 1000000.0,
+      "exclusiveMinimum": 0.0,
+      "title": "Quantity"
+     },
+     "unit_price": {
+      "anyOf": [
+       {
+        "type": "number",
+        "exclusiveMaximum": 10000000.0,
+        "minimum": 0.0
+       },
+       {
+        "type": "string"
+       }
+      ],
+      "title": "Unit Price"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "product",
+     "quantity",
+     "unit_price"
+    ],
+    "title": "QuoteLineIn"
+   },
+   "QuoteLineOut": {
+    "properties": {
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     },
+     "unit_price": {
+      "type": "number",
+      "title": "Unit Price"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product",
+     "quantity",
+     "unit_price"
+    ],
+    "title": "QuoteLineOut"
+   },
+   "QuoteOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "customer": {
+      "type": "string",
+      "title": "Customer"
+     },
+     "customer_id": {
+      "type": "integer",
+      "title": "Customer Id"
+     },
+     "request_id": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Request Id"
+     },
+     "created_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Created On"
+     },
+     "valid_until": {
+      "type": "string",
+      "format": "date",
+      "title": "Valid Until"
+     },
+     "expired": {
+      "type": "boolean",
+      "title": "Expired"
+     },
+     "delivery_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Days"
+     },
+     "tax_pct": {
+      "type": "number",
+      "title": "Tax Pct"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "borrador",
+       "enviada",
+       "aceptada",
+       "rechazada",
+       "pedido"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes"
+     },
+     "order": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Order"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/QuoteLineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     },
+     "subtotal": {
+      "type": "number",
+      "title": "Subtotal"
+     },
+     "tax": {
+      "type": "number",
+      "title": "Tax"
+     },
+     "total": {
+      "type": "number",
+      "title": "Total"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "customer",
+     "customer_id",
+     "request_id",
+     "created_on",
+     "valid_until",
+     "expired",
+     "delivery_days",
+     "tax_pct",
+     "status",
+     "reason",
+     "notes",
+     "order",
+     "lines",
+     "subtotal",
+     "tax",
+     "total"
+    ],
+    "title": "QuoteOut"
+   },
+   "QuoteStatusIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "borrador",
+       "enviada",
+       "aceptada",
+       "rechazada"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "QuoteStatusIn"
+   },
+   "ReadyLineOut": {
+    "properties": {
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "quantity": {
+      "type": "integer",
+      "title": "Quantity"
+     }
+    },
+    "type": "object",
+    "required": [
+     "product",
+     "quantity"
+    ],
+    "title": "ReadyLineOut"
+   },
+   "ReadyOut": {
+    "properties": {
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "customer": {
+      "type": "string",
+      "title": "Customer"
+     },
+     "delivery_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Delivery Days"
+     },
+     "notes": {
+      "type": "string",
+      "title": "Notes"
+     },
+     "lines": {
+      "items": {
+       "$ref": "#/components/schemas/ReadyLineOut"
+      },
+      "type": "array",
+      "title": "Lines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "number",
+     "customer",
+     "delivery_days",
+     "notes",
+     "lines"
+    ],
+    "title": "ReadyOut",
+    "description": "Lo que planificación necesita de una cotización aceptada: sin precios."
    },
    "ReasonOut": {
     "properties": {

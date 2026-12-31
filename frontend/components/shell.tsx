@@ -26,12 +26,15 @@ import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 const Shell = createContext<{ user: User; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
+/** El detalle de algo cuenta como su lista: «/sistema/cotizaciones/2» marca Cotizaciones. */
+const isHere = (path: string, href: string) => path === href || (href !== "/sistema" && path.startsWith(`${href}/`));
+
 function Nav({ onNavigate }: { onNavigate?: () => void }) {
   const path = usePathname();
   const { user } = useShell();
   const item = ({ href, label, short, icon }: Entry) => (
     <li key={href}>
-      <Link href={href} aria-current={path === href ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span className="long">{label}</span><span className="short">{short}</span></Link>
+      <Link href={href} aria-current={isHere(path, href) ? "page" : undefined} onClick={onNavigate}><Icon name={icon} /><span className="long">{label}</span><span className="short">{short}</span></Link>
     </li>
   );
   return (
@@ -54,7 +57,7 @@ function ThumbNav() {
   return (
     <nav className="thumb-nav" aria-label="Pantallas de uso diario">
       <ul style={{ gridTemplateColumns: `repeat(${links.length}, minmax(0, 1fr))` }}>
-        {links.map((l) => <li key={l.href}><Link href={l.href} aria-current={path === l.href ? "page" : undefined}><Icon name={l.icon} />{l.short}</Link></li>)}
+        {links.map((l) => <li key={l.href}><Link href={l.href} aria-current={isHere(path, l.href) ? "page" : undefined}><Icon name={l.icon} />{l.short}</Link></li>)}
       </ul>
     </nav>
   );

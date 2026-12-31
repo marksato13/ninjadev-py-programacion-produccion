@@ -91,6 +91,17 @@ input[type="checkbox"], input[type="radio"] { flex: none; width: 20px; height: 2
 textarea.prose, .ask textarea { font-size: 1rem; white-space: pre-wrap; }
 .drawing { display: block; width: 100%; height: auto; }
 .drawing-preview { width: 160px; padding: 10px; border-radius: var(--radius); background: #e9efec; }
+.rows { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lines .field.span-all { flex-basis: 100%; }
+.rows legend { font-weight: 600; }
+.rows .lines { margin-block-start: 8px; }
+.quote-doc { display: grid; gap: 20px; }
+.quote-doc .table .num { white-space: nowrap; }
+.quote-doc .doc-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px 32px; }
+.quote-doc .totals { width: min(340px, 100%); margin-inline-start: auto; }
+.quote-doc .totals div:last-child { border: 0; font-size: 1.25rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+a.link { display: inline-flex; align-items: center; }
 .ticket { display: grid; gap: 8px; }
 .ticket-text { max-width: 75ch; white-space: pre-line; }
 @media (width >= 700px) { .span-2 { grid-column: span 2; } }
@@ -675,11 +686,13 @@ html:has(.bot) main#contenido { padding-block-end: 112px; }
 @media print {
   @page { size: A4; margin: 10mm; }
   body { background: #fff; font-size: 9.5pt; }
-  .sidebar, .topbar, .thumb-nav, .page-head, .toolbar, .toast-region, .assistant, .skip { display: none !important; }
+  .sidebar, .topbar, .thumb-nav, .page-head, .no-print, .toolbar, .toast-region, .assistant, .skip { display: none !important; }
   .app { display: block !important; }
   main#contenido { display: block; max-width: none; padding: 0; }
   .sheet { padding: 0; border: 0; }
   .sheet .hazard { display: none; }
+  .quote-doc { padding: 0; border: 0; }
+  .quote-doc tr { break-inside: avoid; }
   .sheet .table-wrap { container-type: normal; }
   .sheet .table { font-size: 9pt; }
   .sheet .table th, .sheet .table td { padding: 5px 6px; border: 1px solid #999; color: #000; }

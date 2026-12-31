@@ -16,6 +16,7 @@ from app.modules.pedidos import service as pedidos
 from app.modules.planificacion import service as planificacion
 from app.modules.tablero import schemas as out
 from app.modules.tablero import service as tablero
+from app.modules.ventas import service as ventas
 from app.motor.plan import Moment
 
 from .. import schemas as body
@@ -66,10 +67,13 @@ def create_order(data: body.OrderIn, db: Writer, user: Planner) -> out.ChangeOut
     lines, activities = _lines(db, data)
     if data.mail is not None:
         correo.link(db, data.mail, data.number)
-    return done(db, user, planificacion.register_order(
+    change = planificacion.register_order(
         db, user, clock.now(), number=data.number, quote=data.quote, customer=data.customer, priority=data.priority,
         commercial=data.commercial, planned=data.planned, new_lines=lines, activities=activities,
-    ))
+    )
+    # Dentro del mismo cambio: si se deshace el pedido, la cotización vuelve a estar por registrar.
+    ventas.link_order(db, data.quote, next(o.id for o in pedidos.orders(db) if o.number == data.number))
+    return done(db, user, change)
 
 
 # `path`: el número de un pedido y el código de una O.P.P. pueden llevar «/».

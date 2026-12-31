@@ -40,6 +40,8 @@ export const test = base.extend<{ clean: void; expected: { errors: RegExp[] } },
 export { expect };
 
 export async function enter(page: Page, path = "/sistema", role = "Supervisión") {
+  /* Una prueba puede pasar de un cargo a otro. */
+  await page.context().clearCookies();
   await page.goto(path);
   if (!["Supervisión", "Planificación"].includes(role)) await page.getByText("Entrar con otro cargo").click();
   await page.getByRole("button", { name: `Entrar como ${role}` }).click();

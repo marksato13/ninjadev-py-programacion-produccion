@@ -13,7 +13,9 @@ ROUTES = [
     ("POST", "/catalog"), ("PUT", "/catalog/1"), ("GET", "/users"), ("POST", "/users"), ("PUT", "/users/1"),
     ("PUT", "/session/password"), ("GET", "/changes"), ("GET", "/roles"), ("PUT", "/roles/ventas/permissions"),
     ("GET", "/web"), ("POST", "/web/products"), ("PUT", "/web/products/1"), ("POST", "/web/articles"), ("PUT", "/web/articles/1"), ("DELETE", "/web/articles/1"),
-    ("GET", "/sales/requests"), ("PUT", "/sales/requests/1/status"),
+    ("GET", "/sales/requests"), ("PUT", "/sales/requests/1/status"), ("GET", "/sales/customers"), ("POST", "/sales/customers"), ("PUT", "/sales/customers/1"),
+    ("POST", "/sales/customers/1/contacts"), ("PUT", "/sales/customers/1/contacts/1"), ("DELETE", "/sales/customers/1/contacts/1"),
+    ("GET", "/sales/quotes"), ("POST", "/sales/quotes"), ("PUT", "/sales/quotes/1"), ("PUT", "/sales/quotes/1/status"), ("GET", "/sales/ready"),
 ]
 
 

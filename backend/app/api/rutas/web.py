@@ -15,7 +15,7 @@ from app.modules.web import service as web
 
 from ..comun import Id, done
 from ..deps import Db, Writer, allow
-from ..schemas import Input, Line
+from ..schemas import Email, Input, Line, Phone
 
 router = APIRouter()
 Editor = Annotated[Account, Depends(allow("web.editar"))]
@@ -84,8 +84,8 @@ class ArticleIn(Input):
 class RequestIn(Input):
     name: Annotated[Line, Field(min_length=1, max_length=120)]
     company: Annotated[Line, Field(max_length=120)] = ""
-    email: Annotated[Line, Field(max_length=200, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")] = ""
-    phone: Annotated[Line, Field(max_length=30, pattern=r"^[0-9+() -]*$")] = ""
+    email: Email = ""
+    phone: Phone = ""
     product: Annotated[Line, Field(max_length=120)] = ""
     message: Annotated[Line, Field(min_length=1, max_length=2000)]
     website: Annotated[str, Field(max_length=200)] = ""
