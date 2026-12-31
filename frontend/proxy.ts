@@ -8,8 +8,8 @@ export function proxy(request: NextRequest) {
   if (pathname.startsWith("/api/")) return NextResponse.rewrite(new URL(pathname.slice(4) + search, apiUrl(process.env)));
   if (request.method !== "GET" || request.cookies.has(COOKIE)) return NextResponse.next();
   const url = new URL("/acceso", request.url);
-  if (pathname !== "/") url.searchParams.set("volver", pathname + search);
+  if (pathname !== "/sistema") url.searchParams.set("volver", pathname + search);
   return NextResponse.redirect(url);
 }
 
-export const config = { matcher: ["/api/:path*", "/", "/correo", "/pedidos", "/programa", "/reprogramar", "/personas", "/hoja", "/avance", "/ajustes"] };
+export const config = { matcher: ["/api/:path*", "/sistema/:path*"] };

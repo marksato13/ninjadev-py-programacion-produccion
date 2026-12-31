@@ -3,14 +3,14 @@ import { enter, expect, test, toast, undo } from "./base";
 const mail = (page: import("@playwright/test").Page, subject: string) => page.locator(".mail").filter({ has: page.getByRole("heading", { name: subject }) });
 
 test("rf02: el pedido de un correo se revisa, se completa y queda programado", async ({ page }) => {
-  await enter(page, "/correo", "Planificación");
+  await enter(page, "/sistema/correo", "Planificación");
   await expect(page.getByText("no entra ni sale ningún correo real")).toBeVisible();
   await page.getByRole("button", { name: "Traer correos de ejemplo" }).click();
   const excel = mail(page, "Pedido PV-0501 con desglose");
   await expect(excel.getByText("Se leyó el desglose: 2 líneas.")).toBeVisible();
   await excel.getByRole("button", { name: /^Revisar el borrador/ }).click();
 
-  await expect(page).toHaveURL(/\/pedidos$/);
+  await expect(page).toHaveURL(/\/sistema\/pedidos$/);
   await expect(page.getByLabel("Pedido de venta")).toHaveValue("PV-0501");
   await expect(page.getByText("4 correctas")).toBeVisible();
   await page.getByRole("button", { name: "Guardar y programar" }).click();
@@ -20,7 +20,7 @@ test("rf02: el pedido de un correo se revisa, se completa y queda programado", a
   await page.getByLabel("Familia").nth(1).selectOption("poste");
   await expect(page.getByText("Todo listo para programar.")).toBeVisible();
   await page.getByRole("button", { name: "Guardar y programar" }).click();
-  await expect(page).toHaveURL(/\/programa\?pedido=PV-0501$/);
+  await expect(page).toHaveURL(/\/sistema\/programa\?pedido=PV-0501$/);
 
   await page.getByRole("link", { name: "Correo" }).first().click();
   await expect(mail(page, "Pedido PV-0501 con desglose").getByText("Registrado", { exact: true })).toBeVisible();
@@ -28,7 +28,7 @@ test("rf02: el pedido de un correo se revisa, se completa y queda programado", a
 });
 
 test("lo que lee la IA de prueba se avisa, no reemplaza en silencio y no guarda nada", async ({ page, api }) => {
-  await enter(page, "/pedidos");
+  await enter(page, "/sistema/pedidos");
   await page.getByLabel("Pedido de venta").fill("PV-0999");
   await page.getByRole("link", { name: "Correo" }).first().click();
   await page.getByRole("button", { name: "Traer correos de ejemplo" }).click();
@@ -43,7 +43,7 @@ test("lo que lee la IA de prueba se avisa, no reemplaza en silencio y no guarda 
 });
 
 test("rf17: la hoja del día siguiente se prepara y un correo se descarta y se recupera", async ({ page }) => {
-  await enter(page, "/correo");
+  await enter(page, "/sistema/correo");
   await page.getByRole("button", { name: "Preparar ahora Hoja del día siguiente" }).click();
   await expect(page.getByRole("heading", { name: "Trabajo del miércoles 02/12/2026" })).toBeVisible();
   await page.getByText("Leer el texto de Trabajo del miércoles").click();
@@ -58,7 +58,7 @@ test("rf17: la hoja del día siguiente se prepara y un correo se descarta y se r
 });
 
 test("los remitentes y el plazo del correo los pone supervisión, y el buzón sigue apagado", async ({ page }) => {
-  await enter(page, "/ajustes?vista=correo");
+  await enter(page, "/sistema/ajustes?vista=correo");
   await expect(page.getByText("Buzón sin conectar")).toBeVisible();
   await expect(page.getByText("No hay remitentes.")).toBeVisible();
   const address = page.getByLabel("Remitente autorizado");
@@ -87,13 +87,13 @@ test("los remitentes y el plazo del correo los pone supervisión, y el buzón si
   await expect(row).toHaveCount(0);
   await undo(page);
   await expect(row).toBeVisible();
-  await page.goto("/correo");
+  await page.goto("/sistema/correo");
   await expect(page.getByText("no entra ni sale ningún correo real")).toBeVisible();
 });
 
 test("planificación ve los remitentes, pero no los cambia", async ({ page, api }) => {
   await api("POST", "/mailbox/senders", { address: "@cliente.example" });
-  await enter(page, "/ajustes?vista=correo", "Planificación");
+  await enter(page, "/sistema/ajustes?vista=correo", "Planificación");
   await expect(page.getByRole("row", { name: /@cliente\.example/ })).toContainText("Todas las direcciones de ese dominio");
   await expect(page.getByText("Los remitentes y el plazo los pone supervisión.")).toBeVisible();
   await expect(page.getByRole("button", { name: "Quitar" })).toHaveCount(0);
@@ -101,7 +101,7 @@ test("planificación ve los remitentes, pero no los cambia", async ({ page, api 
 });
 
 test("rf09 y rf16: el aviso y el resumen se preparan sin enviar y se rehacen con el programa actual", async ({ page }) => {
-  await enter(page, "/correo", "Planificación");
+  await enter(page, "/sistema/correo", "Planificación");
   await page.getByRole("button", { name: "Preparar ahora Aviso de O.P.P. en riesgo" }).click();
   const risks = mail(page, "7 O.P.P. por atender, martes 01/12");
   await expect(risks.getByText("No se envió.")).toBeVisible();

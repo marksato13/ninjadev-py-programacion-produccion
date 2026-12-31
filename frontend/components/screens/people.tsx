@@ -66,14 +66,14 @@ export function People() {
 
   return (
     <>
-      <PageHead icon="people" title="Asignación de personas" actions={<Link className="btn primary" href="/hoja">Abrir la hoja del día</Link>}>
+      <PageHead icon="people" title="Asignación de personas" actions={<Link className="btn primary" href="/sistema/hoja">Abrir la hoja del día</Link>}>
         Cuántas personas hace cada actividad. Los cambios se guardan al momento.
       </PageHead>
 
       <Segmented label="Día" value={day} onChange={setDay} options={weekDays(DAYS[NEXT].week).filter((d) => d.id >= NEXT).map((d) => ({ value: d.id, label: d.id === NEXT ? `${nextName()}, ${dayLabel(d.id)}` : dayLabel(d.id) }))} />
 
       {over.map(({ a, load }) => (
-        <Notice key={a.id} tone="bad" title={`${a.name}: faltan ${hours(load.over)}`} actions={<Link className="btn primary" href="/reprogramar">Reprogramar</Link>}>
+        <Notice key={a.id} tone="bad" title={`${a.name}: faltan ${hours(load.over)}`} actions={<Link className="btn primary" href="/sistema/reprogramar">Reprogramar</Link>}>
           <p>Repartir mejor a la gente no alcanza: hay {hours(load.load)} de trabajo y {hours(load.capacity)} de capacidad. Reprograma, o aprueba horas extra en su fila.</p>
         </Notice>
       ))}

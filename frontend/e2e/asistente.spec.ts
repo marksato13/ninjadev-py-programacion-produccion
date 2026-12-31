@@ -81,7 +81,7 @@ test("se desactiva, se recuerda en el equipo y se vuelve a activar desde la cuen
 for (const width of [360, 1440]) {
   test(`el asistente abierto cabe y cumple accesibilidad a ${width} px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 800 });
-    await enter(page, "/pedidos");
+    await enter(page, "/sistema/pedidos");
     /* Cerrado no tapa el botón de guardar cuando la barra está fija. */
     const button = (await page.locator(".bot").boundingBox())!;
     if (width > 700) expect(button.y + button.height).toBeLessThan((await page.locator(".confirm-bar").boundingBox())!.y);

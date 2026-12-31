@@ -11,6 +11,11 @@ logger = logging.getLogger("uvicorn.error")
 CONSTRAINTS = {
     "uq_customer_orders_number": "Ese número de pedido ya está registrado.",
     "uq_order_lines_code": "Una de las O.P.P. ya existe en otro pedido.",
+    "fk_reservations_line_id": "Una de esas O.P.P. ya tiene materiales reservados. Quita la reserva en Almacén.",
+    "fk_stock_moves_line_id": "A una de esas O.P.P. ya se le entregó material.",
+    "fk_inspections_line_id": "Una de esas O.P.P. ya pasó por Calidad.",
+    "fk_dispatches_order_id": "Ese pedido ya tiene despachos.",
+    "fk_dispatch_lines_line_id": "Una de esas O.P.P. ya está en un despacho.",
     "delivered_quantity": "No se puede entregar más de lo que falta.",
 }
 

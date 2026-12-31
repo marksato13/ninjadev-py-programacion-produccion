@@ -10,14 +10,12 @@ import { sheetRows, sheetText } from "@/lib/sheet";
 import { dayBook } from "@/lib/workbook";
 
 import { Logo } from "../logo";
-import { useShell } from "../shell";
 import { notify, usePlan } from "../store";
 import { Empty, PageHead } from "../ui";
 import { useDownloadBook } from "../use-download-book";
 
 export function DaySheet() {
   const plan = usePlan();
-  const { brand } = useShell();
   const downloadBook = useDownloadBook();
   const [day, setDay] = useState(NEXT);
   const [area, setArea] = useState("");
@@ -61,7 +59,7 @@ export function DaySheet() {
         <article className={`sheet${split ? " split" : ""}`}>
           <header>
             <div className="hazard" aria-hidden="true" />
-            {brand ? <Logo brand={brand} on="light" width={150} eager /> : null}
+            <Logo on="light" size={34} />
             <h2>Hoja de trabajo</h2>
             <p><b>{DAYS[day].name} {DAYS[day].date}</b>, {shiftText(day)}</p>
             <p>Motivos de espera: {WAIT_REASONS.map((r, i) => `${i + 1}: ${r.name}`).join("; ")}. Los minutos son de reloj.</p>

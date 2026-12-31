@@ -6,6 +6,7 @@ import { clockAt, DAYS, dayLabel, hhmm, inThisWeek, NOW, weekDays, workedUntil }
 import { hours, index, parseMinutes, percent, plural } from "@/lib/format";
 import { earned, finishDay, loadOf, openWait, oppStatus, overdue, pctOf, score, spiStatus, tasksIn, weekScore, worst } from "@/lib/plan";
 import { areaOf, AREAS, reasonId, SETTINGS, WAIT_REASONS } from "@/lib/reference";
+import { can } from "@/lib/roles";
 import type { Against, AreaId, Measure, Task } from "@/lib/types";
 
 import { Icon } from "../icon";
@@ -21,7 +22,8 @@ export function Board() {
   const [open, setOpen] = useState<string | null>(null);
   const [cell, setCell] = useState<{ area: AreaId; day: number } | null>(null);
   const [list, setList] = useState<"atrasadas" | "hoy">("atrasadas");
-  const { openOpp } = useShell();
+  const { openOpp, user } = useShell();
+  const edits = can(user, "produccion.editar");
 
   const week = weekScore(plan, against, measure);
   const days = weekDays(0);
@@ -40,7 +42,7 @@ export function Board() {
 
   return (
     <>
-      <PageHead icon="progress" title="Tablero de avance" actions={<a className="btn primary" href="#registro">Registrar avance</a>}>Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
+      <PageHead icon="progress" title="Tablero de avance" actions={edits ? <a className="btn primary" href="#registro">Registrar avance</a> : null}>Corte: {DAYS[NOW.day].name.toLowerCase()} {DAYS[NOW.day].date} a las {hhmm(NOW.clock)}</PageHead>
       <div className="toolbar card">
         <div className="field"><label htmlFor="b-against">Comparar con</label><select id="b-against" value={against} onChange={(e) => setAgainst(e.target.value as Against)}><option value="original">El plan original</option><option value="vigente">El plan vigente</option></select></div>
         <div className="field"><label htmlFor="b-measure">Medir con</label><select id="b-measure" value={measure} onChange={(e) => setMeasure(e.target.value as Measure)}><option value="avance">El avance anotado</option><option value="minutos">Los minutos reales</option></select></div>
@@ -105,7 +107,7 @@ export function Board() {
         </section>
       </div>
 
-      <section className="card table-card" id="registro">
+      {edits ? <section className="card table-card" id="registro">
         <div className="card-head"><h2>Registrar avance</h2><Segmented label="Qué actividades" value={list} onChange={setList} options={[{ value: "atrasadas", label: `Atrasadas (${late.length})` }, { value: "hoy", label: `Todas las de hoy (${today.length})` }]} /></div>
         {rows.length ? (
           <div className="table-wrap"><table className="table register">
@@ -113,7 +115,7 @@ export function Board() {
             <tbody>{rows.map((t) => <RegisterRow key={t.id} task={t} end={late.find((o) => o.task.id === t.id)?.end} />)}</tbody>
           </table></div>
         ) : <Empty>No hay actividades atrasadas en este corte.</Empty>}
-      </section>
+      </section> : null}
 
       {cell ? (
         <Modal title={`${areaOf(cell.area).name}, ${dayLabel(cell.day)}`} onClose={() => setCell(null)}>

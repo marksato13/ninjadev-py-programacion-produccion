@@ -8,8 +8,8 @@ const body = Barlow({ subsets: ["latin"], weight: ["400", "500", "600", "700"], 
 const title = Barlow_Condensed({ subsets: ["latin"], weight: ["600", "700"], variable: "--font-title" });
 
 export const metadata: Metadata = {
-  title: { default: "Programación de producción", template: "%s | Programación de producción" },
-  description: "Programa de la semana, reparto del trabajo del día y avance.",
+  title: { default: "Nortevía", template: "%s | Nortevía" },
+  description: "Señalización vial, industrial y de seguridad. Empresa ficticia: sitio de demostración.",
   robots: { index: false, follow: false },
 };
 

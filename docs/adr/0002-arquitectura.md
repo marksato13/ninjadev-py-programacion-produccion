@@ -53,7 +53,7 @@ El criterio no es lo que el equipo ya sabe, sino lo que este sistema necesita. L
 | Prueba que impide a un módulo importar los modelos de otro | |
 | Pruebas en PostgreSQL 16 y 18 | |
 
-La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llama; conservan sus pruebas y se retiran o se aprovechan en los issues #61 a #63. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
+La API programa por **una sola entrada**: recibe un `Plan` y una petición, y devuelve el resultado, sin base ni reloj. Está en `motor/plan.py` y `motor/reprogramar.py`. Las primeras funciones (calendario, carga, programación y reparto) no encajaban entre sí y la API no las llamaba: se retiraron el 30 de diciembre de 2026 y quedan en el historial de git. Un optimizador futuro sustituye esa entrada y debe pasar las mismas pruebas.
 
 ## Cómo se suman áreas
 
@@ -80,7 +80,7 @@ Cada módulo tiene su carpeta en `backend/app/modules/<nombre>/`, sus tablas, su
 - Las escrituras hacen cola con un cerrojo de PostgreSQL. Con dos cuentas y decenas de O.P.P. es lo más simple que evita que dos personas se pisen. Las lecturas del programa comparten ese cerrojo, así nadie ve un cambio a medias.
 - Las pantallas no usan TanStack Query, que estaba previsto: hay una sola lectura (`GET /plan`) y cada escritura devuelve el programa nuevo. Basta un archivo, `frontend/components/store.ts`. Se reconsidera si aparecen varias lecturas independientes.
 
-Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
+Orden propuesto, por dependencia: pedidos y planificación, avance, almacén y entregas, horas reales, costos. Compras, calidad y mantenimiento, cuando se pidan. Nada de esto amplía el alcance del borrador, que falta aprobar. El [ADR 0003](0003-areas-y-web-publica.md) lo desarrolla con datos inventados. Costos, conexión con el ERP y registro desde el teléfono siguen fuera (FA-01 a FA-03) y se acuerdan aparte.
 
 ## Una base por empresa
 

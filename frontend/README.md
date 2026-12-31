@@ -1,6 +1,6 @@
 # Frontend
 
-Sistema web de programación de producción: acceso, menú y siete pantallas. Todo sale de la API y se guarda en ella: el navegador no calcula el programa ni lo conserva. Los cambios de otra persona aparecen en unos cinco segundos (RNF-04). Ctrl+K busca una O.P.P. desde cualquier pantalla.
+Sistema web de programación de producción: web pública, acceso y pantallas por área. Todo sale de la API y se guarda en ella: el navegador no calcula el programa ni lo conserva. Los cambios de otra persona aparecen en unos cinco segundos (RNF-04). Ctrl+K busca una O.P.P. desde cualquier pantalla.
 
 ```bash
 cd frontend
@@ -32,7 +32,7 @@ npm run build
 npm run e2e
 ```
 
-`npm run e2e` abre la web construida en Google Chrome y la usa como una persona, contra una API y una base de verdad: acceso, los flujos de las siete pantallas, dos personas a la vez, caída del servidor, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita:
+`npm run e2e` abre la web construida en Google Chrome y la usa como una persona, contra una API y una base de verdad: acceso, los flujos de cada área y un pedido que las recorre todas, dos personas a la vez, caída del servidor, impresión, accesibilidad automática y desborde de 360 a 1440 px. Necesita:
 
 - Google Chrome y un `npm run build` previo.
 - Las dependencias del servidor, en `backend/.venv` o en el Python que diga `PYTHON`.
@@ -51,18 +51,15 @@ Los tipos de la API están en `lib/api-types.ts` y salen de `backend/openapi.jso
 
 Las cuentas se crean en el servidor de la API, con `python -m app.cli usuario`. La sesión va en una cookie `Secure`: fuera de `localhost` hace falta HTTPS para entrar.
 
-## Logotipo de la empresa
+## Marca
 
-No está en el repositorio: falta el permiso escrito (#56). Para verlo en tu máquina, pon en `public/marca/` estos archivos y recarga:
-
-- `logo-color.png`, para fondos claros.
-- `logo-blanco.png`, para fondos oscuros.
-- `nombre.txt`, con el nombre de la empresa. Es el texto alternativo del logotipo.
-
-Git ignora esa carpeta. No la fuerces con `git add -f`.
+«Nortevía» es ficticia y su escudo está dibujado en `components/logo.tsx`. La marca de la empresa no se usa: falta el permiso escrito (#56).
 
 ## Dónde está cada cosa
 
+- `app/(web)/`, `components/site/`: web pública. Lee en el servidor con `lib/site-data.ts` y funciona sin JavaScript, salvo el formulario de contacto.
+- `app/sistema/`: sistema interno, con sesión.
+- `components/kit.tsx`: tabla y formulario comunes de las áreas.
 - `lib/api.ts`: peticiones y paso de la respuesta de la API a lo que usan las pantallas.
 - `lib/plan.ts`, `sheet.ts`: carga, cumplimiento, estados y hoja, sin React. Solo presentan; programar lo hace `backend/app/motor/`.
 - `components/screens/`: una pantalla por archivo.

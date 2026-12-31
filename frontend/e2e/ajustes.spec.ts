@@ -2,7 +2,7 @@ import { enter, expect, test, toast, undo } from "./base";
 import { excelRows } from "./excel";
 
 test("rn07: corregir un pedido desde su ficha queda guardado y se puede deshacer", async ({ page }) => {
-  await enter(page, "/programa?pedido=PV-0409");
+  await enter(page, "/sistema/programa?pedido=PV-0409");
   await page.getByRole("button", { name: "Por pedido" }).click();
   await page.getByRole("button", { name: "OPP-0202" }).click();
   await page.getByRole("button", { name: "Corregir PV-0409" }).click();
@@ -32,18 +32,18 @@ test("rn07: corregir un pedido desde su ficha queda guardado y se puede deshacer
   await save.click();
   await undo(page);
   await expect(toast(page)).toHaveCount(0);
-  await page.goto("/ajustes");
+  await page.goto("/sistema/ajustes");
   await expect(page.getByRole("row").nth(1)).toContainText("Se deshizo: PV-0409 corregido: cliente.");
 });
 
 test("rn11: planificación corrige un pedido, pero la prioridad no", async ({ page }) => {
-  await enter(page, "/programa", "Planificación");
+  await enter(page, "/sistema/programa", "Planificación");
   await page.getByRole("button", { name: "Por pedido" }).click();
   await page.getByRole("button", { name: "OPP-0202" }).click();
   await page.getByRole("button", { name: "Corregir PV-0409" }).click();
   await expect(page.getByLabel("Prioridad", { exact: true })).toBeDisabled();
   await page.keyboard.press("Escape");
-  await page.goto("/ajustes?vista=cuentas");
+  await page.goto("/sistema/ajustes?vista=cuentas");
   await expect(page.getByRole("button", { name: "Registro de cambios" })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByRole("button", { name: "Cuentas" })).toHaveCount(0);
   await page.getByRole("button", { name: "Feriados" }).click();
@@ -51,7 +51,7 @@ test("rn11: planificación corrige un pedido, pero la prioridad no", async ({ pa
 });
 
 test("rn09: un feriado con trabajo avisa, bloquea el día y se puede quitar", async ({ page }) => {
-  await enter(page, "/ajustes?vista=feriados");
+  await enter(page, "/sistema/ajustes?vista=feriados");
   await expect(page.getByText(/No hay feriados/)).toBeVisible();
   await page.getByRole("button", { name: "Añadir feriado" }).click();
   await expect(page.getByText("Elige un día desde mañana.")).toBeVisible();
@@ -61,19 +61,19 @@ test("rn09: un feriado con trabajo avisa, bloquea el día y se puede quitar", as
   await expect(toast(page)).toContainText("El mar 8 dic no se trabaja.");
   await expect(page.getByRole("link", { name: /^Reprogramar \d+ actividades$/ })).toBeVisible();
 
-  await page.goto("/programa");
+  await page.goto("/sistema/programa");
   await page.getByRole("button", { name: "Semana siguiente" }).click();
   await expect(page.getByRole("columnheader", { name: /mar 8 dic/i })).toContainText("Sin turno");
   await expect(page.getByRole("heading", { name: "Pintura no alcanza el mar 8 dic" })).toBeVisible();
 
-  await page.goto("/ajustes?vista=feriados");
+  await page.goto("/sistema/ajustes?vista=feriados");
   await page.getByRole("button", { name: "Quitar el mar 8 dic" }).click();
   await expect(page.getByText(/No hay feriados/)).toBeVisible();
 });
 
 test("rf15: el catálogo busca, corrige con código y no admite repetidos", async ({ page, expected }) => {
   expected.errors.push(/409/);
-  await enter(page, "/ajustes?vista=catalogo", "Planificación");
+  await enter(page, "/sistema/ajustes?vista=catalogo", "Planificación");
   await page.getByLabel("Buscar por nombre o código").fill("embalaje");
   await page.getByRole("button", { name: "Corregir Embalaje, Generales" }).click();
   await page.getByLabel("Código (opcional)").fill("GEN-01");
@@ -94,7 +94,7 @@ test("rf15: el catálogo busca, corrige con código y no admite repetidos", asyn
 test("rnf03: crear una cuenta, entrar con ella, cambiar su contraseña y darla de baja", async ({ page, browser, baseURL, expected }) => {
   expected.errors.push(/4\d\d/);
   const user = `prueba.${Date.now()}`;
-  await enter(page, "/ajustes?vista=cuentas");
+  await enter(page, "/sistema/ajustes?vista=cuentas");
   await page.getByRole("button", { name: "Crear cuenta" }).click();
   await page.getByLabel("Usuario").fill(user);
   await page.getByLabel("Nombre").fill("Turno inventado");
@@ -136,7 +136,7 @@ test("rnf03: crear una cuenta, entrar con ella, cambiar su contraseña y darla d
 
 test("rnf03: el registro se filtra, recibe lo de otra persona y carga lo antiguo", async ({ page, api }) => {
   for (let i = 1; i <= 52; i++) await api("PUT", "/areas/pin/days/2026-12-03/overtime", { minutes: i });
-  await enter(page, "/ajustes");
+  await enter(page, "/sistema/ajustes");
   const rows = page.locator("tbody tr");
   await expect(rows).toHaveCount(50);
   await page.getByRole("button", { name: "Ver cambios más antiguos" }).click();
@@ -150,7 +150,7 @@ test("rnf03: el registro se filtra, recibe lo de otra persona y carga lo antiguo
 });
 
 test("rf20: la semana se descarga con lo planificado y lo real", async ({ page }) => {
-  await enter(page, "/programa");
+  await enter(page, "/sistema/programa");
   const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Descargar Excel" }).click()]);
   expect(file.suggestedFilename()).toBe("programa-2026-11-30.xlsx");
   const rows = excelRows((await file.path())!);

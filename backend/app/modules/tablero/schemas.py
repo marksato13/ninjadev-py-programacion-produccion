@@ -18,6 +18,9 @@ class MomentOut(BaseModel):
 
 class VersionOut(BaseModel):
     version: int
+    pulse: int
+    """Sube con lo que guarde cualquier área; `version`, solo con lo de producción."""
+    demo: bool
     now: MomentOut
 
 
@@ -153,10 +156,9 @@ class PlanOut(BaseModel):
 
 
 class ChangeOut(BaseModel):
-    """Todo cambio devuelve el programa ya actualizado."""
-
     change: int
-    plan: PlanOut
+    plan: PlanOut | None
+    """El programa ya actualizado, si el cambio es de producción y quien lo hizo puede verlo."""
 
 
 class PieceOut(BaseModel):
@@ -196,7 +198,25 @@ class SimulationsOut(BaseModel):
 
 
 class ChangeRowOut(LogOut):
+    area: str
     kind: str
+
+
+class PermissionOut(BaseModel):
+    code: str
+    area: str
+    label: str
+
+
+class RoleOut(BaseModel):
+    code: str
+    name: str
+    permissions: list[str]
+
+
+class RolesOut(BaseModel):
+    roles: list[RoleOut]
+    permissions: list[PermissionOut]
 
 
 class HistoryOut(BaseModel):
@@ -225,7 +245,7 @@ class AccountOut(BaseModel):
     id: int
     user: str
     name: str
-    role: Literal["supervision", "planificacion"]
+    role: str
     active: bool
 
 

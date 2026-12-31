@@ -10,6 +10,10 @@ from app.modules.correo.service import MAX_DAYS, MIN_DAYS
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Line = Annotated[str, StringConstraints(strip_whitespace=True)]
+"""Sin límite propio: lo pone cada campo."""
+Email = Annotated[Line, Field(max_length=200, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")]
+Phone = Annotated[Line, Field(max_length=30, pattern=r"^[0-9+() -]*$")]
 Clock = Annotated[int, Field(ge=0, lt=24 * 60)]
 
 
@@ -22,7 +26,7 @@ class SignIn(Input):
     password: Annotated[str, StringConstraints(max_length=200)]
 
 
-Role = Literal["supervision", "planificacion"]
+Role = Annotated[str, StringConstraints(min_length=1, max_length=40)]
 Password = Annotated[str, StringConstraints(max_length=200)]
 
 
@@ -46,6 +50,10 @@ class UserNewIn(Input):
     password: Password
 
 
+class PermissionsIn(Input):
+    permissions: Annotated[set[Role], Field(max_length=60)]
+
+
 class HolidayIn(Input):
     day: date
     name: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=80)]
@@ -63,7 +71,9 @@ class TypeNewIn(TypeIn):
 class UserOut(BaseModel):
     user: str
     name: str
-    role: Literal["supervision", "planificacion"]
+    role: str
+    role_name: str
+    permissions: list[str]
 
 
 class SessionOut(BaseModel):

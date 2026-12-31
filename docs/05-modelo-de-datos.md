@@ -91,6 +91,8 @@ erDiagram
   areas ||--o{ family_steps : "es paso de"
   product_families ||--|{ family_steps : "ruta"
   work_schedules ||--|{ work_periods : "tramos"
+  roles ||--o{ users : "tiene"
+  roles ||--o{ role_permissions : "permite"
   users ||--o{ sessions : "abre"
   users ||--o{ changes : "hace"
   changes ||--o{ change_rows : "modifica"
@@ -142,6 +144,60 @@ erDiagram
     jsonb new
   }
 ```
+
+## Web pública y solicitudes
+
+| Tabla | Qué guarda |
+|---|---|
+| `web_categories` | Las seis categorías de productos y su orden |
+| `web_products` | Producto, categoría, dibujo, textos, usos y si está publicado |
+| `web_articles` | Artículos del blog. Sin fecha es un borrador; con fecha futura sale ese día |
+| `sales_requests` | Lo que llega por el formulario de contacto, su estado y el motivo si se descarta |
+
+`sales_requests` tiene datos personales: el registro de cambios anota que cambió su estado, nunca el nombre ni el contenido.
+
+## Ventas
+
+| Tabla | Guarda |
+|---|---|
+| `customers`, `contacts` | A quién se vende y con quién se habla. Tampoco se anotan fila a fila, por ser datos personales |
+| `quotes`, `quote_lines` | Cotización con su impuesto del día, vigencia, estado y precios |
+
+Una cotización aceptada aparece en Registro de pedido, sin precios. Al guardar el pedido queda unida a él (`order_id`) en el mismo cambio: si se deshace el pedido, vuelve a esperar. Un número de cotización que no esté en la base se acepta como texto, porque puede venir de otro sistema.
+
+## Almacén y Compras
+
+| Tabla | Guarda |
+|---|---|
+| `materials` | Material, unidad, lugar y mínimo. La existencia no se guarda: es la suma de sus movimientos |
+| `stock_moves` | Entradas, salidas y conteos, con signo. No se corrigen ni se borran: un error se arregla con un conteo |
+| `reservations` | Cuánto necesita una O.P.P. de un material y cuánto se le entregó |
+| `suppliers` | Proveedores. No se anotan fila a fila, por llevar datos de una persona |
+| `purchase_requests` | Lo que un área pide y en qué línea de compra terminó |
+| `purchase_orders`, `purchase_lines`, `receipts` | La orden, sus líneas y lo que fue llegando |
+
+Lo que falta pedir es lo reservado más el mínimo, menos lo que hay y lo que viene en camino. Una reserva puede pasar de lo que hay: esa diferencia es lo que se pide a Compras. Recibir una orden mete el material en almacén en el mismo cambio.
+
+## Calidad, despacho e instalación
+
+| Tabla | Guarda |
+|---|---|
+| `check_items` | Qué se revisa, en todos los productos o en una familia |
+| `inspections`, `inspection_results` | Unidades revisadas y aprobadas de una O.P.P., con el texto de cada punto como estaba ese día |
+| `nonconformities` | Unidades que no pasaron y qué se hizo: reparar y descartar las devuelve a revisión, aceptar las aprueba |
+| `dispatches`, `dispatch_lines` | Cada salida hacia un cliente, de un solo pedido |
+| `crews`, `installations` | Cuadrillas y trabajos en obra. Un despacho tiene como mucho una instalación sin anular |
+
+Puede salir lo que aprobó Calidad y ya está en almacén (RF-14), menos lo que llevan los despachos sin anular. Se comprueba al programar y otra vez al salir. Una cuadrilla no tiene dos instalaciones en los mismos días. `dispatches`, `crews` e `installations` no se anotan fila a fila, por llevar datos de una persona.
+
+## Mantenimiento y Gerencia
+
+| Tabla | Guarda |
+|---|---|
+| `machines` | Máquinas, su área y cada cuántos días les toca preventivo, contado desde el último |
+| `maintenance_orders` | Fallas y preventivos: qué pasa, si la máquina queda parada y qué se hizo |
+
+Una máquina está parada si tiene abierta una orden que la para: no se guarda aparte. Que esté parada no cambia el programa de producción. Gerencia no tiene tablas: sus indicadores se calculan al consultarlos con las cuentas de cada área.
 
 ## Decisiones
 

@@ -28,6 +28,14 @@ function createStore<T>(initial: T) {
 
 /* ---------- Plan ---------- */
 
+/** Lo que sabe cualquiera con sesión, aunque no pueda ver el programa. `pulse` sube con lo que guarde cualquier área. */
+export type Status = { pulse: number; demo: boolean; day: string; clock: number };
+const status = createStore<Status | null>(null);
+const beat = (change: number) => {
+  const now = status.get();
+  if (now && change > now.pulse) status.set({ ...now, pulse: change });
+};
+
 type Shown = { version: number; demo: boolean; plan: Plan };
 const shown = createStore<Shown | null>(null);
 /** Vacío mientras hay conexión. */
@@ -38,6 +46,7 @@ let queue: Promise<unknown> = Promise.resolve();
 let sending = 0;
 /** Cuántos cambios se han mandado desde aquí. */
 let sent = 0;
+let seesPlan = false;
 
 /** El calendario y las áreas se fijan antes de avisar, para que cada pantalla lea todo del mismo plan. */
 function show(snapshot: Snapshot) {
@@ -68,10 +77,13 @@ async function load() {
 export async function refresh() {
   if (sending) return;
   try {
-    if (!confirmed) await load();
-    else {
-      const { version, now } = await request<ApiVersion>("GET", "/plan/version");
-      if (sending) return;
+    const planned = seesPlan && !confirmed ? load() : null;
+    const { version, pulse, demo, now } = await request<ApiVersion>("GET", "/plan/version").finally(() => planned?.catch(() => null));
+    await planned;
+    if (sending) return;
+    const old = status.get();
+    if (!old || old.pulse !== pulse || old.day !== now.day || old.clock !== now.clock || old.demo !== demo) status.set({ pulse, demo, day: now.day, clock: now.clock });
+    if (seesPlan && confirmed && !planned) {
       if (version !== confirmed.version || now.day !== DAYS[NOW.day].iso) await load();
       else if (now.clock !== NOW.clock) show({ ...confirmed, plan: { ...confirmed.plan }, calendar: { days: DAYS, now: { day: NOW.day, clock: now.clock } } });
     }
@@ -81,9 +93,10 @@ export async function refresh() {
   }
 }
 
-/** Mantiene el plan al día mientras la ventana está a la vista. */
-export function useLivePlan() {
+/** Mantiene los datos al día mientras la ventana está a la vista. El programa, solo si la persona puede verlo. */
+export function useLive(plan: boolean) {
   useEffect(() => {
+    seesPlan = plan;
     let timer: ReturnType<typeof setTimeout>;
     let stopped = false;
     const tick = async () => {
@@ -99,10 +112,11 @@ export function useLivePlan() {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", wake);
     };
-  }, []);
+  }, [plan]);
 }
 
 export const useShown = () => useSyncExternalStore(shown.subscribe, shown.get, () => null);
+export const useStatus = () => useSyncExternalStore(status.subscribe, status.get, () => null);
 export const useTrouble = () => useSyncExternalStore(trouble.subscribe, trouble.get, () => "");
 /** Las pantallas se montan cuando ya hay plan: lo garantiza `AppShell`. */
 export const usePlan = () => useShown()!.plan;
@@ -129,9 +143,10 @@ export function commit({ method = "POST", path, body, message, undoable = true, 
   const result = queue.then(async () => {
     try {
       const done = await request<ApiChange>(method, path, body);
-      confirmed = toSnapshot(done.plan);
+      if (done.plan) confirmed = toSnapshot(done.plan);
       sending--;
-      if (sending === 0) show(confirmed);
+      if (sending === 0 && confirmed) show(confirmed);
+      beat(done.change);
       if (message) notify(message, undoable ? () => void commit({ path: `/changes/${done.change}/undo` }) : undefined);
       return true;
     } catch (error) {
@@ -192,7 +207,7 @@ export function usePreview<T>(path: string, body: unknown, convert: (api: never)
 
 /** Lee una lista del servidor y la vuelve a leer cuando alguien guarda algo. */
 export function useRemote<T>(path: string): { data: T | null; error: string } {
-  const version = useShown()!.version;
+  const pulse = useStatus()?.pulse;
   const [answer, setAnswer] = useState<{ path: string; data: T | null; error: string }>({ path, data: null, error: "" });
   useEffect(() => {
     const control = new AbortController();
@@ -212,7 +227,7 @@ export function useRemote<T>(path: string): { data: T | null; error: string } {
       clearTimeout(timer);
       control.abort();
     };
-  }, [path, version]);
+  }, [path, pulse]);
   return answer.path === path ? answer : { data: null, error: "" };
 }
 

@@ -67,11 +67,12 @@ No es purismo. Es que las reglas de programación de producción solo se pueden
 probar si puedes fijar la fecha; con `date.today()` dentro, la misma prueba
 pasa hoy y falla el lunes.
 
-## 6. Cada caso del motor se prueba con un archivo
+## 6. Cada regla del motor tiene su prueba
 
-Los casos viven en `backend/tests/motor/casos/*.json`, uno por regla, con la
-salida esperada escrita **antes** de implementar. Si escribes la salida esperada
-después de ver lo que sale, no estás probando: estás describiendo.
+Las pruebas viven en `backend/tests/motor/`, con el código de la regla en el
+nombre y la salida esperada escrita **antes** de implementar. Si escribes la
+salida esperada después de ver lo que sale, no estás probando: estás
+describiendo.
 
 ## 7. Cómo se informa que algo funciona
 

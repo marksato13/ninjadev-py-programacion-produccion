@@ -3,7 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-import { toFit, type ApiMail, type BreakdownInput } from "@/lib/api";
+import { toFit, type ApiMail, type ApiReady, type BreakdownInput } from "@/lib/api";
 import { DAYS, dayLabel, isoLabel, NOW } from "@/lib/calendar";
 import { hours, plural } from "@/lib/format";
 import { checkRows, parseRows, type Problem } from "@/lib/paste";
@@ -14,7 +14,7 @@ import type { FamilyId, Priority } from "@/lib/types";
 
 import { Icon } from "../icon";
 import { useShell } from "../shell";
-import { commit, notify, usePlan, usePreview } from "../store";
+import { commit, notify, usePlan, usePreview, useRemote } from "../store";
 import { Bar, Empty, Notice, PageHead, Pill } from "../ui";
 
 type LineForm = { key: number; opp: string; product: string; qty: string; family: FamilyId | "" };
@@ -136,6 +136,18 @@ export function OrderForm() {
     notify("Formulario vacío.", () => undoTo(before));
   };
 
+  /* Ventas ya acordó cliente, productos y cantidades; aquí falta la O.P.P., la familia y las fechas. */
+  const ready = (useRemote<ApiReady[]>("/sales/ready").data ?? []).filter((q) => q.number !== head.quote.trim());
+  const fillQuote = (quote: ApiReady) => {
+    const before = { user: user.user, head, lines, text, mail };
+    restore({
+      user: user.user, text: "", mail: null, head: { ...emptyHead, id: head.id, quote: quote.number, customer: quote.customer },
+      lines: quote.lines.map((l, key) => ({ key, opp: "", product: l.product, qty: String(l.quantity), family: "" })),
+    });
+    setTried(false);
+    if (dirty) notify(`${quote.number} reemplazó lo que habías escrito.`, () => undoTo(before));
+  };
+
   const fillSample = () => {
     const before = { user: user.user, head, lines, text, mail };
     const opp = nextId(plan.opps.map((o) => o.id), "OPP");
@@ -178,7 +190,7 @@ export function OrderForm() {
     setSaving(false);
     if (!done) return;
     draft.current = null;
-    router.push(`/programa?pedido=${encodeURIComponent(id)}`);
+    router.push(`/sistema/programa?pedido=${encodeURIComponent(id)}`);
   };
 
   const field = (name: string) => ({
@@ -195,6 +207,18 @@ export function OrderForm() {
         <button type="button" className="btn" onClick={fillSample}>Llenar con un ejemplo</button>
       </>}>Una O.P.P. por cada línea del pedido de venta</PageHead>
 
+      {ready.length ? (
+        <Notice tone="warn" title={plural(ready.length, "cotización aceptada espera", "cotizaciones aceptadas esperan") + " su pedido"}>
+          <ul>
+            {ready.map((q) => (
+              <li key={q.number} className="row">
+                <span><b>{q.number}</b>, {q.customer}. {q.lines.map((l) => `${l.quantity} ${l.product}`).join(", ")}.{q.delivery_days ? ` Se ofreció en ${q.delivery_days} días de trabajo.` : ""}</span>
+                <button type="button" className="btn small" onClick={() => fillQuote(q)}>Usar {q.number}</button>
+              </li>
+            ))}
+          </ul>
+        </Notice>
+      ) : null}
       {mail ? (
         <Notice tone="idle" title={`Borrador del correo de ${mail.sender}`}>
           <p>{mail.ai ? "Lo leyó la IA de prueba y puede equivocarse. " : ""}Compáralo con el correo y completa la familia y lo que falte. No se guarda nada hasta que pulses «Guardar y programar».</p>

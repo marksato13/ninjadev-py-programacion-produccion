@@ -1,8 +1,8 @@
 # Programación de producción
 
-Sistema para programar la producción semanal, repartir el trabajo del día siguiente y seguir el avance.
+Sistema para programar la producción semanal, repartir el trabajo del día siguiente y seguir el avance. Alrededor tiene una web pública de demostración y las áreas de ventas, almacén, compras, calidad, despacho e instalación, mantenimiento y gerencia.
 
-**Estado:** sistema funcional con base de datos, API y siete pantallas, sobre datos inventados. La persona cliente todavía no ha aprobado los requisitos.
+**Estado:** sistema funcional con base de datos, API y pantallas para cada área, sobre datos y marca inventados. La persona cliente todavía no ha aprobado los requisitos, y la ampliación a todas las áreas es una propuesta ([ADR 0003](docs/adr/0003-areas-y-web-publica.md)).
 
 | Para | Lee |
 |---|---|
@@ -33,7 +33,7 @@ En otra terminal, la primera vez, llena la base con el ejemplo inventado:
 docker compose exec backend python -m app.cli ejemplo
 ```
 
-Abre `http://localhost:3030` y entra con `supervision` o `planificacion`, contraseña `demo`. Los puertos se cambian con `WEB_PORT` y `API_PORT`.
+Abre `http://localhost:3030` y entra con `supervision`, `planificacion` u otro cargo (`ventas`, `almacen`, `compras`, `calidad`, `instalaciones`, `mantenimiento`, `gerencia`, `administracion`), contraseña `demo`. Los puertos se cambian con `WEB_PORT` y `API_PORT`.
 
 Para programar y probar cada parte: [servidor](backend/README.md) y [pantallas](frontend/README.md).
 

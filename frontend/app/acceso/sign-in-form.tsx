@@ -11,6 +11,10 @@ const DEMO = [
   { user: "supervision", label: "Supervisión", text: "Programa, prioriza y sigue el avance" },
   { user: "planificacion", label: "Planificación", text: "Registra pedidos y actividades" },
 ];
+const OTHERS = [
+  { user: "ventas", label: "Ventas" }, { user: "almacen", label: "Almacén" }, { user: "compras", label: "Compras" }, { user: "calidad", label: "Calidad" },
+  { user: "instalaciones", label: "Despacho e instalación" }, { user: "mantenimiento", label: "Mantenimiento" }, { user: "gerencia", label: "Gerencia" }, { user: "administracion", label: "Administración" },
+];
 
 export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
   const [state, action, pending] = useActionState(signIn, {});
@@ -70,6 +74,14 @@ export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
               </button>
             </form>
           ))}
+          <details>
+            <summary>Entrar con otro cargo</summary>
+            <form action={action} className="others">
+              <input type="hidden" name="volver" value={back} />
+              <input type="hidden" name="password" value="demo" />
+              {OTHERS.map((account) => <button key={account.user} name="user" value={account.user} className="btn" disabled={pending}><span className="sr">Entrar como </span>{account.label}</button>)}
+            </form>
+          </details>
         </section>
       ) : null}
     </>

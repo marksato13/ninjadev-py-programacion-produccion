@@ -217,7 +217,7 @@ def register_order(
     commercial: date, planned: date | None, new_lines: Sequence[pedidos.NewLine], activities: Sequence[NewActivity],
 ) -> nucleo.Change:
     """Guarda el pedido y lo programa, todo o nada (RF-02, RF-03, RF-04)."""
-    if priority == "alta" and user.role != "supervision":
+    if priority == "alta" and not user.can("produccion.aprobar"):
         raise RuleError(403, "La prioridad alta la pone supervisión.")
     if commercial < now.date() or (planned and planned < now.date()):
         raise RuleError(422, "La fecha del pedido ya pasó.")
@@ -269,7 +269,7 @@ def edit_order(
     order = next((o for o in pedidos.orders(db) if o.number == number), None)
     if order is None:
         raise not_found(f"el pedido «{number}»")
-    if priority is not None and priority != order.priority and user.role != "supervision":
+    if priority is not None and priority != order.priority and not user.can("produccion.aprobar"):
         raise RuleError(403, "La prioridad la fija supervisión.")
     lines = {l.code: l for l in pedidos.lines(db)}
     changed = [name for name, new, old in (
@@ -363,7 +363,7 @@ def apply_reschedule(
     seen: int,
 ) -> nucleo.Change:
     """Confirma una reprogramación. `seen` es la versión del programa que la persona estaba mirando."""
-    if mode != "fecha" and user.role != "supervision":
+    if mode != "fecha" and not user.can("produccion.aprobar"):
         raise RuleError(403, "Poner una O.P.P. primero le da prioridad alta, y eso lo confirma supervisión.")
     if seen != nucleo.version(db):
         raise RuleError(409, "El programa cambió mientras lo mirabas. Revisa el resultado y confirma otra vez.")

@@ -5,7 +5,7 @@ from datetime import date, datetime, time, timedelta
 from typing import Any
 
 from sqlalchemy import func, select, text
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, aliased
 
 from app.errors import RuleError, not_found
 from app.modules.cuentas.service import Account
@@ -14,6 +14,7 @@ from app.motor.plan import Cell, Moment, WorkDay
 from .models import Area, AreaStaffing, Change, ChangeRow, FamilyStep, Holiday, ProductFamily, Setting, WorkPeriod, WorkSchedule
 
 LOCK = 7151
+PRODUCTION = "produccion"
 
 
 # ---------- Cambios (RNF-03) ----------
@@ -28,14 +29,22 @@ def lock(db: Session, *, shared: bool = False) -> None:
 
 
 def version(db: Session) -> int:
+    """La del programa: lo que se guarda en otras áreas no la mueve."""
+    return db.scalar(select(func.max(Change.id)).where(Change.area == PRODUCTION)) or 0
+
+
+def pulse(db: Session) -> int:
+    """Sube con cualquier cambio, sea del área que sea."""
     return db.scalar(select(func.max(Change.id))) or 0
 
 
-def record(db: Session, user: Account | None, kind: str, summary: str, reason: str = "", undoes: int | None = None) -> Change:
+def record(
+    db: Session, user: Account | None, kind: str, summary: str, reason: str = "", undoes: int | None = None, *, area: str = PRODUCTION,
+) -> Change:
     """Abre un cambio: las filas que se toquen después en esta transacción quedan anotadas con él."""
     change = Change(
         user_id=user.id if user else None, who=user.name if user else "Sistema",
-        kind=kind, summary=summary, reason=reason, undoes=undoes,
+        area=area, kind=kind, summary=summary, reason=reason, undoes=undoes,
     )
     db.add(change)
     db.flush()
@@ -50,14 +59,23 @@ def check_rules(db: Session) -> None:
     db.execute(text("SET CONSTRAINTS ALL DEFERRED"))
 
 
+def _touched_later(db: Session, change_id: int) -> bool:
+    """Si otra área cambió después alguna de esas mismas filas."""
+    old, new = aliased(ChangeRow), aliased(ChangeRow)
+    same = select(new.id).join(old, (old.table_name == new.table_name) & (old.row_id == new.row_id))
+    return db.scalar(same.where(old.change_id == change_id, new.change_id > change_id).limit(1)) is not None
+
+
 def undo(db: Session, user: Account, change_id: int) -> Change:
-    """Devuelve las filas a como estaban. Solo el último cambio, y solo quien lo hizo."""
+    """Devuelve las filas a como estaban. Solo el último cambio de producción, y solo quien lo hizo."""
     change = db.get(Change, change_id)
     if change is None:
         raise not_found("ese cambio")
     if change.user_id != user.id:
         raise RuleError(403, "Solo puede deshacerlo quien hizo el cambio.")
-    if change.id != version(db) or change.kind == "deshacer":
+    if change.area != PRODUCTION:
+        raise RuleError(409, "Este cambio no se puede deshacer.")
+    if change.id != version(db) or change.kind == "deshacer" or _touched_later(db, change_id):
         raise RuleError(409, "Ya hubo otro cambio después: no se puede deshacer.")
     rows = db.scalars(select(ChangeRow).where(ChangeRow.change_id == change_id).order_by(ChangeRow.id.desc())).all()
     if not rows:
@@ -87,9 +105,9 @@ def log(db: Session, limit: int = 40) -> list[Change]:
     return list(db.scalars(select(Change).where(Change.kind.in_(kinds)).order_by(Change.id.desc()).limit(limit)))
 
 
-def history(db: Session, *, before: int | None, kind: str | None, limit: int) -> list[Change]:
-    """El registro entero, de lo último a lo primero (RNF-03)."""
-    query = select(Change).order_by(Change.id.desc()).limit(limit)
+def history(db: Session, *, areas: Iterable[str], before: int | None, kind: str | None, limit: int) -> list[Change]:
+    """El registro de esas áreas, de lo último a lo primero (RNF-03)."""
+    query = select(Change).where(Change.area.in_(areas)).order_by(Change.id.desc()).limit(limit)
     if before is not None:
         query = query.where(Change.id < before)
     if kind:
