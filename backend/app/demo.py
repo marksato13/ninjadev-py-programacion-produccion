@@ -14,6 +14,8 @@ from app.modules.almacen import service as almacen
 from app.modules.almacen.models import Material, Reservation, StockMove
 from app.modules.compras.models import PurchaseLine, PurchaseOrder, PurchaseRequest, Receipt, Supplier
 from app.modules.avance import service as avance
+from app.modules.calidad.models import CheckItem, Inspection, InspectionResult, Nonconformity
+from app.modules.despacho.models import Crew, Dispatch, DispatchLine, Installation
 from app.modules.nucleo import service as nucleo
 from app.modules.nucleo.models import AreaStaffing, Setting
 from app.modules.pedidos import service as pedidos
@@ -161,7 +163,8 @@ CLEARED = (
     "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes, "
     "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests, "
     "customers, contacts, quotes, quote_lines, "
-    "materials, stock_moves, reservations, suppliers, purchase_orders, purchase_lines, receipts, purchase_requests"
+    "materials, stock_moves, reservations, suppliers, purchase_orders, purchase_lines, receipts, purchase_requests, "
+    "check_items, inspections, inspection_results, nonconformities, crews, dispatches, dispatch_lines, installations"
 )
 
 
@@ -268,6 +271,8 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     _seed_web(db, now)
     _seed_sales(db, now.date())
     _seed_stock(db, now)
+    _seed_quality(db, now)
+    _seed_shipping(db, now.date())
     nucleo.check_rules(db)
     return change
 
@@ -384,4 +389,62 @@ def _seed_stock(db: Session, now: datetime) -> None:
         PurchaseRequest(material_id=items["ACP-01"].id, quantity=10, needed_by=now.date() + timedelta(days=6), note="Para OPP-0211", who="Planificación", asked_at=now - timedelta(days=1)),
         PurchaseRequest(material_id=items["PIN-02"].id, quantity=6, needed_by=None, note="Bajó del mínimo", who="Almacén", asked_at=now - timedelta(hours=5)),
     ])
+    db.flush()
+
+
+CHECKS = [
+    # Familia (vacía vale para todas) y qué se revisa.
+    (None, "Medidas según el plano"), (None, "Sin golpes ni rebabas"), ("concreto", "Sin fisuras a simple vista"),
+    ("fibra", "Lámina sin burbujas"), ("acp", "Lámina sin burbujas"), ("poste", "Soldadura continua y limpia"), ("grande", "Soldadura continua y limpia"),
+]
+INSPECTIONS = [
+    # Días atrás, O.P.P., revisadas, aprobadas, problema, y en qué terminó con su explicación.
+    (3, "OPP-0198", 30, 27, "Fisuras en la base", "reparado", "Se resanó la base y vuelve a revisión"),
+    (2, "OPP-0201", 20, 20, "", None, ""),
+    (1, "OPP-0198", 30, 28, "Golpes en el borde", None, ""),
+]
+CREWS = [("Cuadrilla 1", "Mario Tello", "000 000 201"), ("Cuadrilla 2", "Rosa Luna", "000 000 202")]
+
+
+def _seed_quality(db: Session, now: datetime) -> None:
+    families = {f.code: f.id for f in nucleo.families(db)}
+    db.add_all(CheckItem(family_id=families[f] if f else None, text=t) for f, t in CHECKS)
+    lines = {l.code: l for l in pedidos.lines(db)}
+    codes = {i: c for c, i in families.items()}
+    for days, code, quantity, passed, problem, outcome, resolution in INSPECTIONS:
+        at = now - timedelta(days=days)
+        points = [t for f, t in CHECKS if f in (None, codes[lines[code].family_id])]
+        item = Inspection(line_id=lines[code].id, quantity=quantity, passed=passed, at=at, who="Calidad")
+        # Si algo no pasó, el último punto de la lista es el que no cumplió.
+        item.results = [InspectionResult(text=t, ok=not problem or t != points[-1]) for t in points]
+        db.add(item)
+        db.flush()
+        if problem:
+            number = f"NC-{len(db.scalars(select(Nonconformity.id)).all()) + 1:04d}"
+            db.add(Nonconformity(
+                number=number, inspection_id=item.id, quantity=quantity - passed, problem=problem, outcome=outcome, resolution=resolution,
+                closed_at=at + timedelta(hours=3) if outcome else None, closed_by="Calidad" if outcome else "",
+            ))
+            db.flush()
+
+
+def _seed_shipping(db: Session, today: date) -> None:
+    teams = [Crew(name=name, lead=lead, phone=phone) for name, lead, phone in CREWS]
+    db.add_all(teams)
+    orders = {o.number: o.id for o in pedidos.orders(db)}
+    lines = {l.code: l.id for l in pedidos.lines(db)}
+    sent = Dispatch(
+        number="DES-0001", order_id=orders["PV-0407"], planned_on=today - timedelta(days=1), address="Av. Inventada 100, Lima", receiver="Lucía Paredes",
+        transport="Camión propio", status="entregado", delivered_on=today - timedelta(days=1), received_by="Lucía Paredes",
+        lines=[DispatchLine(line_id=lines["OPP-0198"], quantity=40)],
+    )
+    planned = Dispatch(
+        number="DES-0002", order_id=orders["PV-0409"], planned_on=today + timedelta(days=1), address="Plaza de Ejemplo s/n", receiver="Elena Ríos",
+        transport="Camión propio", lines=[DispatchLine(line_id=lines["OPP-0201"], quantity=12)],
+    )
+    db.add(sent)
+    db.flush()
+    db.add(planned)
+    db.flush()
+    db.add(Installation(number="INS-0001", dispatch_id=sent.id, crew_id=teams[0].id, starts_on=today, ends_on=today + timedelta(days=2), status="en_curso"))
     db.flush()

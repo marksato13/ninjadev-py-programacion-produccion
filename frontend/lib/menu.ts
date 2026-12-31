@@ -28,6 +28,11 @@ export const MENU: { title: string; links: Entry[] }[] = [
     { href: "/sistema/personas", label: "Asignación de personas", short: "Personas", icon: "people", needs: ["produccion.editar"] },
     { href: "/sistema/hoja", label: "Hoja del día", short: "Hoja", icon: "sheet", needs: ["produccion.ver"] },
   ] },
+  { title: "Revisar y entregar", links: [
+    { href: "/sistema/calidad", label: "Calidad", short: "Calidad", icon: "quality", needs: ["calidad.ver"] },
+    { href: "/sistema/despachos", label: "Despachos", short: "Despachos", icon: "send", needs: ["instalaciones.ver"] },
+    { href: "/sistema/instalaciones", label: "Instalaciones", short: "Instalar", icon: "install", needs: ["instalaciones.ver"] },
+  ] },
   { title: "Seguir", links: [
     { href: "/sistema/avance", label: "Tablero de avance", short: "Avance", icon: "progress", needs: ["produccion.ver"] },
   ] },
