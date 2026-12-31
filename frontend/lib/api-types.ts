@@ -1027,6 +1027,269 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quality/checklist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Checklist */
+        get: operations["checklist_quality_checklist_get"];
+        put?: never;
+        /** Add Check */
+        post: operations["add_check_quality_checklist_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/checklist/{item}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Check */
+        put: operations["edit_check_quality_checklist__item__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/lines": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Lines */
+        get: operations["lines_quality_lines_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/inspections": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Inspections */
+        get: operations["inspections_quality_inspections_get"];
+        put?: never;
+        /** Inspect */
+        post: operations["inspect_quality_inspections_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/issues": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Issues */
+        get: operations["issues_quality_issues_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/quality/issues/{issue}/outcome": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Close */
+        put: operations["close_quality_issues__issue__outcome_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ready
+         * @description Los pedidos con algo que ya puede salir.
+         */
+        get: operations["ready_shipping_ready_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/dispatches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Dispatches */
+        get: operations["dispatches_shipping_dispatches_get"];
+        put?: never;
+        /** Plan */
+        post: operations["plan_shipping_dispatches_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/dispatches/{dispatch}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit */
+        put: operations["edit_shipping_dispatches__dispatch__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/dispatches/{dispatch}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Advance */
+        put: operations["advance_shipping_dispatches__dispatch__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/crews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Crews */
+        get: operations["crews_shipping_crews_get"];
+        put?: never;
+        /** Add Crew */
+        post: operations["add_crew_shipping_crews_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/crews/{crew}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Edit Crew */
+        put: operations["edit_crew_shipping_crews__crew__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/installations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Installations */
+        get: operations["installations_shipping_installations_get"];
+        put?: never;
+        /** Schedule */
+        post: operations["schedule_shipping_installations_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/installations/{installation}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Reschedule */
+        put: operations["reschedule_shipping_installations__installation__put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/shipping/installations/{installation}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Work */
+        put: operations["work_shipping_installations__installation__status_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/public/products": {
         parameters: {
             query?: never;
@@ -1403,6 +1666,38 @@ export interface components {
             /** Kind */
             kind: string;
         };
+        /** CheckItemIn */
+        CheckItemIn: {
+            /** Family */
+            family?: number | null;
+            /** Text */
+            text: string;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** CheckItemOut */
+        CheckItemOut: {
+            /** Id */
+            id: number;
+            /** Family */
+            family: number | null;
+            /** Family Name */
+            family_name: string | null;
+            /** Text */
+            text: string;
+            /** Active */
+            active: boolean;
+        };
+        /** ChecklistOut */
+        ChecklistOut: {
+            /** Families */
+            families: components["schemas"]["QualityFamilyOut"][];
+            /** Items */
+            items: components["schemas"]["CheckItemOut"][];
+        };
         /** CloseIn */
         CloseIn: {
             /**
@@ -1478,6 +1773,39 @@ export interface components {
             /** Articles */
             articles: components["schemas"]["ArticleOut"][];
         };
+        /** CrewIn */
+        CrewIn: {
+            /** Name */
+            name: string;
+            /**
+             * Lead
+             * @default
+             */
+            lead: string;
+            /**
+             * Phone
+             * @default
+             */
+            phone: string;
+            /**
+             * Active
+             * @default true
+             */
+            active: boolean;
+        };
+        /** CrewOut */
+        CrewOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+            /** Lead */
+            lead: string;
+            /** Phone */
+            phone: string;
+            /** Active */
+            active: boolean;
+        };
         /** CustomerIn */
         CustomerIn: {
             /** Name */
@@ -1544,6 +1872,130 @@ export interface components {
             day: string;
             /** Quantity */
             quantity: number;
+        };
+        /** DispatchIn */
+        DispatchIn: {
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Address */
+            address: string;
+            /**
+             * Receiver
+             * @default
+             */
+            receiver: string;
+            /**
+             * Transport
+             * @default
+             */
+            transport: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Order */
+            order: string;
+            /** Lines */
+            lines: components["schemas"]["DispatchLineIn"][];
+        };
+        /** DispatchLineIn */
+        DispatchLineIn: {
+            /** Line */
+            line: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** DispatchLineOut */
+        DispatchLineOut: {
+            /** Code */
+            code: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: number;
+        };
+        /** DispatchOut */
+        DispatchOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Order */
+            order: string;
+            /** Customer */
+            customer: string;
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Late */
+            late: boolean;
+            /** Address */
+            address: string;
+            /** Receiver */
+            receiver: string;
+            /** Transport */
+            transport: string;
+            /** Notes */
+            notes: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "programado" | "en_ruta" | "entregado" | "anulado";
+            /** Reason */
+            reason: string;
+            /** Delivered On */
+            delivered_on: string | null;
+            /** Received By */
+            received_by: string;
+            /** Installation */
+            installation: string | null;
+            /** Lines */
+            lines: components["schemas"]["DispatchLineOut"][];
+        };
+        /** DispatchPlanIn */
+        DispatchPlanIn: {
+            /**
+             * Planned On
+             * Format: date
+             */
+            planned_on: string;
+            /** Address */
+            address: string;
+            /**
+             * Receiver
+             * @default
+             */
+            receiver: string;
+            /**
+             * Transport
+             * @default
+             */
+            transport: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+        };
+        /** DispatchStatusIn */
+        DispatchStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "en_ruta" | "entregado" | "anulado";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
         };
         /**
          * Draft
@@ -1691,6 +2143,200 @@ export interface components {
             /** Order */
             order: string | null;
             draft: components["schemas"]["Draft"] | null;
+        };
+        /** InspectionIn */
+        InspectionIn: {
+            /** Line */
+            line: string;
+            /** Quantity */
+            quantity: number;
+            /** Passed */
+            passed: number;
+            /**
+             * Results
+             * @default []
+             */
+            results: components["schemas"]["ResultIn"][];
+            /**
+             * Problem
+             * @default
+             */
+            problem: string;
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+        };
+        /** InspectionOut */
+        InspectionOut: {
+            /** Id */
+            id: number;
+            /** Line */
+            line: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: number;
+            /** Passed */
+            passed: number;
+            /**
+             * At
+             * Format: date-time
+             */
+            at: string;
+            /** Who */
+            who: string;
+            /** Note */
+            note: string;
+            /** Results */
+            results: components["schemas"]["ResultOut"][];
+            /** Issue */
+            issue: string | null;
+        };
+        /** InstallationIn */
+        InstallationIn: {
+            /** Crew */
+            crew: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+            /** Dispatch */
+            dispatch: number;
+        };
+        /** InstallationOut */
+        InstallationOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Dispatch */
+            dispatch: string;
+            /**
+             * Dispatch Status
+             * @enum {string}
+             */
+            dispatch_status: "programado" | "en_ruta" | "entregado" | "anulado";
+            /** Order */
+            order: string;
+            /** Customer */
+            customer: string;
+            /** Address */
+            address: string;
+            /** Crew */
+            crew: string;
+            /** Crew Id */
+            crew_id: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /** Late */
+            late: boolean;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "programada" | "en_curso" | "terminada" | "anulada";
+            /** Reason */
+            reason: string;
+            /** Notes */
+            notes: string;
+            /** Finished On */
+            finished_on: string | null;
+            /** Accepted By */
+            accepted_by: string;
+        };
+        /** InstallationPlanIn */
+        InstallationPlanIn: {
+            /** Crew */
+            crew: number;
+            /**
+             * Starts On
+             * Format: date
+             */
+            starts_on: string;
+            /**
+             * Ends On
+             * Format: date
+             */
+            ends_on: string;
+            /**
+             * Notes
+             * @default
+             */
+            notes: string;
+        };
+        /** InstallationStatusIn */
+        InstallationStatusIn: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "en_curso" | "terminada" | "anulada";
+            /**
+             * Text
+             * @default
+             */
+            text: string;
+        };
+        /** IssueCloseIn */
+        IssueCloseIn: {
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "reparado" | "aceptado" | "descartado";
+            /** Resolution */
+            resolution: string;
+        };
+        /** IssueOut */
+        IssueOut: {
+            /** Id */
+            id: number;
+            /** Number */
+            number: string;
+            /** Line */
+            line: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: number;
+            /** Problem */
+            problem: string;
+            /**
+             * Found At
+             * Format: date-time
+             */
+            found_at: string;
+            /** Found By */
+            found_by: string;
+            /** Outcome */
+            outcome: ("reparado" | "aceptado" | "descartado") | null;
+            /** Resolution */
+            resolution: string;
+            /** Closed At */
+            closed_at: string | null;
+            /** Closed By */
+            closed_by: string;
         };
         /** KeepIn */
         KeepIn: {
@@ -2261,6 +2907,37 @@ export interface components {
             /** Order */
             order: string | null;
         };
+        /** QualityFamilyOut */
+        QualityFamilyOut: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /** QualityLineOut */
+        QualityLineOut: {
+            /** Code */
+            code: string;
+            /** Order */
+            order: string;
+            /** Product */
+            product: string;
+            /** Family */
+            family: number;
+            /** Quantity */
+            quantity: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pendiente" | "en_proceso" | "culminado" | "entregado";
+            /** Approved */
+            approved: number;
+            /** Open */
+            open: number;
+            /** Pending */
+            pending: number;
+        };
         /** QuoteIn */
         QuoteIn: {
             /** Customer */
@@ -2491,6 +3168,20 @@ export interface components {
             /** Overtime Per Person */
             overtime_per_person: number;
         };
+        /** ResultIn */
+        ResultIn: {
+            /** Item */
+            item: number;
+            /** Ok */
+            ok: boolean;
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Text */
+            text: string;
+            /** Ok */
+            ok: boolean;
+        };
         /** RoleOut */
         RoleOut: {
             /** Code */
@@ -2545,6 +3236,32 @@ export interface components {
             spi_on_track: number;
             /** Spi At Risk */
             spi_at_risk: number;
+        };
+        /** ShippableLineOut */
+        ShippableLineOut: {
+            /** Code */
+            code: string;
+            /** Product */
+            product: string;
+            /** Quantity */
+            quantity: number;
+            /** Approved */
+            approved: number;
+            /** Stored */
+            stored: number;
+            /** Sent */
+            sent: number;
+            /** Ready */
+            ready: number;
+        };
+        /** ShippableOut */
+        ShippableOut: {
+            /** Order */
+            order: string;
+            /** Customer */
+            customer: string;
+            /** Lines */
+            lines: components["schemas"]["ShippableLineOut"][];
         };
         /** SignIn */
         SignIn: {
@@ -4932,6 +5649,576 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["CloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    checklist_quality_checklist_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistOut"];
+                };
+            };
+        };
+    };
+    add_check_quality_checklist_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_check_quality_checklist__item__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                item: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckItemIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    lines_quality_lines_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QualityLineOut"][];
+                };
+            };
+        };
+    };
+    inspections_quality_inspections_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InspectionOut"][];
+                };
+            };
+        };
+    };
+    inspect_quality_inspections_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InspectionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    issues_quality_issues_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["IssueOut"][];
+                };
+            };
+        };
+    };
+    close_quality_issues__issue__outcome_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                issue: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IssueCloseIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ready_shipping_ready_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ShippableOut"][];
+                };
+            };
+        };
+    };
+    dispatches_shipping_dispatches_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DispatchOut"][];
+                };
+            };
+        };
+    };
+    plan_shipping_dispatches_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_shipping_dispatches__dispatch__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dispatch: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    advance_shipping_dispatches__dispatch__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                dispatch: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DispatchStatusIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    crews_shipping_crews_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CrewOut"][];
+                };
+            };
+        };
+    };
+    add_crew_shipping_crews_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    edit_crew_shipping_crews__crew__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                crew: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CrewIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    installations_shipping_installations_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstallationOut"][];
+                };
+            };
+        };
+    };
+    schedule_shipping_installations_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallationIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reschedule_shipping_installations__installation__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallationPlanIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    work_shipping_installations__installation__status_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                installation: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstallationStatusIn"];
             };
         };
         responses: {

@@ -178,6 +178,18 @@ Una cotización aceptada aparece en Registro de pedido, sin precios. Al guardar 
 
 Lo que falta pedir es lo reservado más el mínimo, menos lo que hay y lo que viene en camino. Una reserva puede pasar de lo que hay: esa diferencia es lo que se pide a Compras. Recibir una orden mete el material en almacén en el mismo cambio.
 
+## Calidad, despacho e instalación
+
+| Tabla | Guarda |
+|---|---|
+| `check_items` | Qué se revisa, en todos los productos o en una familia |
+| `inspections`, `inspection_results` | Unidades revisadas y aprobadas de una O.P.P., con el texto de cada punto como estaba ese día |
+| `nonconformities` | Unidades que no pasaron y qué se hizo: reparar y descartar las devuelve a revisión, aceptar las aprueba |
+| `dispatches`, `dispatch_lines` | Cada salida hacia un cliente, de un solo pedido |
+| `crews`, `installations` | Cuadrillas y trabajos en obra. Un despacho tiene como mucho una instalación sin anular |
+
+Puede salir lo que aprobó Calidad y ya está en almacén (RF-14), menos lo que llevan los despachos sin anular. Se comprueba al programar y otra vez al salir. Una cuadrilla no tiene dos instalaciones en los mismos días. `dispatches`, `crews` e `installations` no se anotan fila a fila, por llevar datos de una persona.
+
 ## Decisiones
 
 | Decisión | Por qué |
