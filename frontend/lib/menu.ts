@@ -35,6 +35,8 @@ export const MENU: { title: string; links: Entry[] }[] = [
   ] },
   { title: "Seguir", links: [
     { href: "/sistema/avance", label: "Tablero de avance", short: "Avance", icon: "progress", needs: ["produccion.ver"] },
+    { href: "/sistema/mantenimiento", label: "Mantenimiento", short: "Máquinas", icon: "wrench", needs: ["mantenimiento.ver"] },
+    { href: "/sistema/gerencia", label: "Indicadores", short: "Indicadores", icon: "gauge", needs: ["gerencia.ver"] },
   ] },
   { title: "Administrar", links: [
     { href: "/sistema/web", label: "Web pública", short: "Web", icon: "globe", needs: ["web.editar"] },

@@ -20,8 +20,8 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 | 2 | Marca ficticia, web pública y solicitudes a Ventas | HECHA ([#122](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/122)) |
 | 3 | Ventas: clientes, cotizaciones y paso a pedido | HECHA ([#123](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/123)) |
 | 4 | Almacén y Compras | HECHA ([#124](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/124)) |
-| 5 | Calidad, Despacho e instalación | EN CURSO |
-| 6 | Mantenimiento y Gerencia | PENDIENTE |
+| 5 | Calidad, Despacho e instalación | HECHA ([#125](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/125)) |
+| 6 | Mantenimiento y Gerencia | EN CURSO |
 | 7 | Limpieza y prueba del flujo completo | PENDIENTE |
 
 ## Después

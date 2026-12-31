@@ -3692,6 +3692,283 @@
     }
    }
   },
+  "/maintenance/machines": {
+   "get": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Machines",
+    "operationId": "machines_maintenance_machines_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/MachinesOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Add Machine",
+    "operationId": "add_machine_maintenance_machines_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MachineIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/maintenance/machines/{machine}": {
+   "put": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Edit Machine",
+    "operationId": "edit_machine_maintenance_machines__machine__put",
+    "parameters": [
+     {
+      "name": "machine",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Machine"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MachineIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/maintenance/orders": {
+   "get": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Orders",
+    "operationId": "orders_maintenance_orders_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/MaintenanceOut"
+         },
+         "type": "array",
+         "title": "Response Orders Maintenance Orders Get"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Open Order",
+    "operationId": "open_order_maintenance_orders_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaintenanceIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/maintenance/orders/{order}/status": {
+   "put": {
+    "tags": [
+     "mantenimiento"
+    ],
+    "summary": "Advance",
+    "operationId": "advance_maintenance_orders__order__status_put",
+    "parameters": [
+     {
+      "name": "order",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Order"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/MaintenanceStatusIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/management/summary": {
+   "get": {
+    "tags": [
+     "gerencia"
+    ],
+    "summary": "Summary",
+    "operationId": "summary_management_summary_get",
+    "parameters": [
+     {
+      "name": "days",
+      "in": "query",
+      "required": false,
+      "schema": {
+       "type": "integer",
+       "maximum": 366,
+       "minimum": 1,
+       "default": 30,
+       "title": "Days"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SummaryOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/public/products": {
    "get": {
     "tags": [
@@ -4760,6 +5037,29 @@
      "items"
     ],
     "title": "ChecklistOut"
+   },
+   "ChecksOut": {
+    "properties": {
+     "reviewed": {
+      "type": "integer",
+      "title": "Reviewed"
+     },
+     "passed": {
+      "type": "integer",
+      "title": "Passed"
+     },
+     "issues_open": {
+      "type": "integer",
+      "title": "Issues Open"
+     }
+    },
+    "type": "object",
+    "required": [
+     "reviewed",
+     "passed",
+     "issues_open"
+    ],
+    "title": "ChecksOut"
    },
    "CloseIn": {
     "properties": {
@@ -6229,6 +6529,55 @@
     ],
     "title": "IssueOut"
    },
+   "JourneyOut": {
+    "properties": {
+     "order": {
+      "type": "string",
+      "title": "Order"
+     },
+     "customer": {
+      "type": "string",
+      "title": "Customer"
+     },
+     "commercial": {
+      "type": "string",
+      "format": "date",
+      "title": "Commercial"
+     },
+     "units": {
+      "type": "integer",
+      "title": "Units"
+     },
+     "approved": {
+      "type": "integer",
+      "title": "Approved"
+     },
+     "stored": {
+      "type": "integer",
+      "title": "Stored"
+     },
+     "delivered": {
+      "type": "integer",
+      "title": "Delivered"
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late"
+     }
+    },
+    "type": "object",
+    "required": [
+     "order",
+     "customer",
+     "commercial",
+     "units",
+     "approved",
+     "stored",
+     "delivered",
+     "late"
+    ],
+    "title": "JourneyOut"
+   },
    "KeepIn": {
     "properties": {
      "days": {
@@ -6434,6 +6783,205 @@
     ],
     "title": "LogOut"
    },
+   "MachineCountOut": {
+    "properties": {
+     "total": {
+      "type": "integer",
+      "title": "Total"
+     },
+     "stopped": {
+      "type": "integer",
+      "title": "Stopped"
+     },
+     "overdue": {
+      "type": "integer",
+      "title": "Overdue"
+     }
+    },
+    "type": "object",
+    "required": [
+     "total",
+     "stopped",
+     "overdue"
+    ],
+    "title": "MachineCountOut"
+   },
+   "MachineIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "minLength": 1,
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "area": {
+      "anyOf": [
+       {
+        "type": "string",
+        "maxLength": 40
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area"
+     },
+     "every_days": {
+      "anyOf": [
+       {
+        "type": "integer",
+        "maximum": 3650.0,
+        "minimum": 1.0
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Every Days"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active",
+      "default": true
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code",
+     "name"
+    ],
+    "title": "MachineIn"
+   },
+   "MachineOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "area": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area"
+     },
+     "area_name": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Area Name"
+     },
+     "every_days": {
+      "anyOf": [
+       {
+        "type": "integer"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Every Days"
+     },
+     "due_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Due On"
+     },
+     "overdue": {
+      "type": "boolean",
+      "title": "Overdue"
+     },
+     "stopped": {
+      "type": "boolean",
+      "title": "Stopped"
+     },
+     "planned": {
+      "anyOf": [
+       {
+        "type": "string"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Planned"
+     },
+     "active": {
+      "type": "boolean",
+      "title": "Active"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "code",
+     "name",
+     "area",
+     "area_name",
+     "every_days",
+     "due_on",
+     "overdue",
+     "stopped",
+     "planned",
+     "active"
+    ],
+    "title": "MachineOut"
+   },
+   "MachinesOut": {
+    "properties": {
+     "areas": {
+      "items": {
+       "$ref": "#/components/schemas/PlantAreaOut"
+      },
+      "type": "array",
+      "title": "Areas"
+     },
+     "machines": {
+      "items": {
+       "$ref": "#/components/schemas/MachineOut"
+      },
+      "type": "array",
+      "title": "Machines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "areas",
+     "machines"
+    ],
+    "title": "MachinesOut"
+   },
    "MailIn": {
     "properties": {
      "discarded": {
@@ -6536,6 +7084,177 @@
      "week_at"
     ],
     "title": "MailsOut"
+   },
+   "MaintenanceIn": {
+    "properties": {
+     "machine": {
+      "type": "integer",
+      "exclusiveMaximum": 2147483648.0,
+      "minimum": 1.0,
+      "title": "Machine"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "preventivo",
+       "correctivo"
+      ],
+      "title": "Kind"
+     },
+     "problem": {
+      "type": "string",
+      "maxLength": 500,
+      "minLength": 1,
+      "title": "Problem"
+     },
+     "stops": {
+      "type": "boolean",
+      "title": "Stops"
+     },
+     "planned_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Planned On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "machine",
+     "kind",
+     "problem",
+     "stops",
+     "planned_on"
+    ],
+    "title": "MaintenanceIn"
+   },
+   "MaintenanceOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "number": {
+      "type": "string",
+      "title": "Number"
+     },
+     "machine": {
+      "type": "string",
+      "title": "Machine"
+     },
+     "machine_name": {
+      "type": "string",
+      "title": "Machine Name"
+     },
+     "kind": {
+      "type": "string",
+      "enum": [
+       "preventivo",
+       "correctivo"
+      ],
+      "title": "Kind"
+     },
+     "problem": {
+      "type": "string",
+      "title": "Problem"
+     },
+     "stops": {
+      "type": "boolean",
+      "title": "Stops"
+     },
+     "planned_on": {
+      "type": "string",
+      "format": "date",
+      "title": "Planned On"
+     },
+     "late": {
+      "type": "boolean",
+      "title": "Late"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "pendiente",
+       "en_curso",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Status"
+     },
+     "solution": {
+      "type": "string",
+      "title": "Solution"
+     },
+     "opened_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Opened At"
+     },
+     "opened_by": {
+      "type": "string",
+      "title": "Opened By"
+     },
+     "closed_at": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date-time"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Closed At"
+     },
+     "closed_by": {
+      "type": "string",
+      "title": "Closed By"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "number",
+     "machine",
+     "machine_name",
+     "kind",
+     "problem",
+     "stops",
+     "planned_on",
+     "late",
+     "status",
+     "solution",
+     "opened_at",
+     "opened_by",
+     "closed_at",
+     "closed_by"
+    ],
+    "title": "MaintenanceOut"
+   },
+   "MaintenanceStatusIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "en_curso",
+       "cerrada",
+       "anulada"
+      ],
+      "title": "Status"
+     },
+     "solution": {
+      "type": "string",
+      "maxLength": 500,
+      "title": "Solution",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "MaintenanceStatusIn"
    },
    "MaterialIn": {
     "properties": {
@@ -7257,6 +7976,24 @@
      "log"
     ],
     "title": "PlanOut"
+   },
+   "PlantAreaOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name"
+    ],
+    "title": "PlantAreaOut"
    },
    "PrepareIn": {
     "properties": {
@@ -8557,6 +9294,39 @@
     ],
     "title": "RolesOut"
    },
+   "SalesOut": {
+    "properties": {
+     "requests_new": {
+      "type": "integer",
+      "title": "Requests New"
+     },
+     "quotes_waiting": {
+      "type": "integer",
+      "title": "Quotes Waiting"
+     },
+     "quotes_amount": {
+      "type": "number",
+      "title": "Quotes Amount"
+     },
+     "won": {
+      "type": "integer",
+      "title": "Won"
+     },
+     "lost": {
+      "type": "integer",
+      "title": "Lost"
+     }
+    },
+    "type": "object",
+    "required": [
+     "requests_new",
+     "quotes_waiting",
+     "quotes_amount",
+     "won",
+     "lost"
+    ],
+    "title": "SalesOut"
+   },
    "SenderIn": {
     "properties": {
      "address": {
@@ -8723,6 +9493,39 @@
     ],
     "title": "ShippableOut"
    },
+   "ShippingCountOut": {
+    "properties": {
+     "open": {
+      "type": "integer",
+      "title": "Open"
+     },
+     "late": {
+      "type": "integer",
+      "title": "Late"
+     },
+     "delivered": {
+      "type": "integer",
+      "title": "Delivered"
+     },
+     "on_time": {
+      "type": "integer",
+      "title": "On Time"
+     },
+     "installations_open": {
+      "type": "integer",
+      "title": "Installations Open"
+     }
+    },
+    "type": "object",
+    "required": [
+     "open",
+     "late",
+     "delivered",
+     "on_time",
+     "installations_open"
+    ],
+    "title": "ShippingCountOut"
+   },
    "SignIn": {
     "properties": {
      "user": {
@@ -8869,6 +9672,41 @@
     ],
     "title": "StaffIn"
    },
+   "StandingOut": {
+    "properties": {
+     "spi": {
+      "anyOf": [
+       {
+        "type": "number"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Spi"
+     },
+     "late": {
+      "type": "integer",
+      "title": "Late"
+     },
+     "at_risk": {
+      "type": "integer",
+      "title": "At Risk"
+     },
+     "open_lines": {
+      "type": "integer",
+      "title": "Open Lines"
+     }
+    },
+    "type": "object",
+    "required": [
+     "spi",
+     "late",
+     "at_risk",
+     "open_lines"
+    ],
+    "title": "StandingOut"
+   },
    "StatusIn": {
     "properties": {
      "status": {
@@ -8995,6 +9833,46 @@
     ],
     "title": "StockMoveOut"
    },
+   "SummaryOut": {
+    "properties": {
+     "sales": {
+      "$ref": "#/components/schemas/SalesOut"
+     },
+     "production": {
+      "$ref": "#/components/schemas/StandingOut"
+     },
+     "supply": {
+      "$ref": "#/components/schemas/SupplyOut"
+     },
+     "quality": {
+      "$ref": "#/components/schemas/ChecksOut"
+     },
+     "shipping": {
+      "$ref": "#/components/schemas/ShippingCountOut"
+     },
+     "maintenance": {
+      "$ref": "#/components/schemas/MachineCountOut"
+     },
+     "orders": {
+      "items": {
+       "$ref": "#/components/schemas/JourneyOut"
+      },
+      "type": "array",
+      "title": "Orders"
+     }
+    },
+    "type": "object",
+    "required": [
+     "sales",
+     "production",
+     "supply",
+     "quality",
+     "shipping",
+     "maintenance",
+     "orders"
+    ],
+    "title": "SummaryOut"
+   },
    "SupplierIn": {
     "properties": {
      "name": {
@@ -9084,6 +9962,39 @@
      "active"
     ],
     "title": "SupplierOut"
+   },
+   "SupplyOut": {
+    "properties": {
+     "missing": {
+      "type": "integer",
+      "title": "Missing"
+     },
+     "requests_pending": {
+      "type": "integer",
+      "title": "Requests Pending"
+     },
+     "orders_open": {
+      "type": "integer",
+      "title": "Orders Open"
+     },
+     "orders_amount": {
+      "type": "number",
+      "title": "Orders Amount"
+     },
+     "orders_late": {
+      "type": "integer",
+      "title": "Orders Late"
+     }
+    },
+    "type": "object",
+    "required": [
+     "missing",
+     "requests_pending",
+     "orders_open",
+     "orders_amount",
+     "orders_late"
+    ],
+    "title": "SupplyOut"
    },
    "TypeIn": {
     "properties": {

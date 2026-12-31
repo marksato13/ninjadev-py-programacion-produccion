@@ -97,7 +97,7 @@ def materials(db: Db, user: Reads) -> list[MaterialOut]:
         result.append(MaterialOut(
             id=m.id, code=m.code, name=m.name, unit=m.unit, place=m.place, min_stock=float(m.min_stock), active=m.active,
             stock=float(h.stock), reserved=float(h.reserved), incoming=float(arriving),
-            missing=float(max(h.reserved + m.min_stock - h.stock - arriving, Decimal(0))) if m.active else 0,
+            missing=float(h.missing(arriving)),
             needs=[NeedOut(line=lines[n.line_id].code, product=lines[n.line_id].product, quantity=float(n.quantity), issued=float(n.issued)) for n in h.needs],
         ))
     return result

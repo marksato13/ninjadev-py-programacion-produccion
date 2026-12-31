@@ -68,6 +68,10 @@ class Holding:
     def reserved(self) -> Decimal:
         return sum((max(n.quantity - n.issued, ZERO) for n in self.needs), ZERO)
 
+    def missing(self, incoming: Decimal) -> Decimal:
+        """Lo que hay que pedir para cubrir las reservas y volver al mínimo."""
+        return max(self.reserved + self.material.min_stock - self.stock - incoming, ZERO) if self.material.active else ZERO
+
 
 def holdings(db: Session) -> list[Holding]:
     result = {m.id: Holding(m) for m in db.scalars(select(Material).order_by(Material.code))}

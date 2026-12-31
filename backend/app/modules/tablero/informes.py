@@ -73,6 +73,25 @@ def _report(db: Session, now: datetime) -> Report:
     return Report(program, limits, score, over, motor.overdue(p, program.now), status)
 
 
+@dataclass(frozen=True)
+class Standing:
+    """Cómo va Producción, con las mismas cuentas que el aviso y el resumen."""
+
+    spi: float | None
+    late: int
+    """Actividades atrasadas."""
+    at_risk: int
+    """O.P.P. por atender."""
+    open_lines: int
+
+
+def standing(db: Session, now: datetime) -> Standing:
+    report = _report(db, now)
+    monday = nucleo.monday(now.date())
+    week = report.score(lambda b: monday <= b.day < monday + timedelta(days=7))
+    return Standing(week.spi, len(report.late), sum(len(codes) for _, codes in _urgent(report)), len(report.status))
+
+
 def _urgent(report: Report) -> list[tuple[str, list[str]]]:
     groups = [(text, sorted(code for code, status in report.status.items() if status == text)) for text in URGENT]
     return [(text, codes) for text, codes in groups if codes]
