@@ -1,6 +1,6 @@
 """Datos de ejemplo. Todo es inventado: pedidos, productos, cantidades, tiempos y personas."""
 
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from decimal import Decimal
 from fractions import Fraction
 from typing import Any
@@ -17,7 +17,7 @@ from app.modules.nucleo.models import AreaStaffing, Setting
 from app.modules.pedidos import service as pedidos
 from app.modules.planificacion import service as planificacion
 from app.modules.planificacion.models import Block, Wait
-from app.modules.ventas.models import SalesRequest
+from app.modules.ventas.models import Contact, Customer, Quote, QuoteLine, SalesRequest
 from app.modules.web import service as web
 from app.modules.web.models import WebArticle, WebProduct
 from app.motor import plan as motor
@@ -157,7 +157,8 @@ WAITS = {"Falta de material": ("Falta esmalte negro", 3), "Espera de O.P. o info
 CLEARED = (
     "deliveries, progress, waits, reschedules, baseline_blocks, blocks, activities, activity_types, order_lines, "
     "customer_orders, attendance, overtime, area_staffing, holidays, change_rows, changes, "
-    "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests"
+    "inbound_mails, outbound_mails, mail_senders, mailbox_checks, web_products, web_articles, sales_requests, "
+    "customers, contacts, quotes, quote_lines"
 )
 
 
@@ -262,6 +263,7 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
             almacen.add(db, line_ids[l[0]], l[7], monday)
         planificacion.refresh_status(db, line_ids[l[0]])
     _seed_web(db, now)
+    _seed_sales(db, now.date())
     nucleo.check_rules(db)
     return change
 
@@ -283,3 +285,31 @@ def _seed_web(db: Session, now: datetime) -> None:
         db.add(WebArticle(slug=slug, title=title, drawing=drawing, summary=summary, body=text_, published_on=now.date() - timedelta(days=days)))
     for hours, name, company, email, phone, product, message, status in REQUESTS:
         db.add(SalesRequest(received_at=now - timedelta(hours=hours), name=name, company=company, email=email, phone=phone, product=product, message=message, status=status))
+
+
+CUSTOMERS = [
+    # Nombre, dirección, contacto, cargo, correo y teléfono.
+    ("Constructora Ejemplo", "Av. Inventada 100, Lima", "Lucía Paredes", "Residente de obra", "lucia@ejemplo.test", ""),
+    ("Municipalidad de Ejemplo", "Plaza de Ejemplo s/n", "Elena Ríos", "Tránsito", "elena@ejemplo.test", "000 000 002"),
+    ("Minera Ficticia del Sur", "Km 12, carretera inventada", "Óscar Peña", "Seguridad", "oscar@ejemplo.test", "000 000 003"),
+]
+QUOTES = [
+    # Cliente, días desde que se hizo, vigencia, plazo, estado, motivo y líneas con precios inventados.
+    (2, 20, 15, 12, "rechazada", "Aplazó la compra al próximo año", [("Señales para minería", 6, "480.00")]),
+    (1, 6, 30, 10, "aceptada", "", [("Señales para calles", 80, "65.00"), ("Postes y estructuras", 40, "120.00")]),
+    (0, 2, 15, 8, "enviada", "", [("Señales para obras", 12, "95.50")]),
+    (2, 0, 15, None, "borrador", "", [("Señales de seguridad", 40, "18.00"), ("Señales para tuberías", 25, "12.40")]),
+]
+
+
+def _seed_sales(db: Session, today: date) -> None:
+    rows = [Customer(name=name, address=address, contacts=[Contact(name=who, job=job, email=email, phone=phone)]) for name, address, who, job, email, phone in CUSTOMERS]
+    db.add_all(rows)
+    for i, (who, ago, valid, delivery, status, reason, lines) in enumerate(QUOTES, start=1):
+        made = today - timedelta(days=ago)
+        db.add(Quote(
+            number=f"COT-{i:04d}", customer=rows[who], created_on=made, valid_until=made + timedelta(days=valid), delivery_days=delivery,
+            tax_pct=Decimal(18), status=status, reason=reason,
+            lines=[QuoteLine(position=n, product=product, quantity=quantity, unit_price=Decimal(price)) for n, (product, quantity, price) in enumerate(lines)],
+        ))
+        db.flush()

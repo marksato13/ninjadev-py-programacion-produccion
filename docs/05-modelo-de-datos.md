@@ -156,6 +156,15 @@ erDiagram
 
 `sales_requests` tiene datos personales: el registro de cambios anota que cambió su estado, nunca el nombre ni el contenido.
 
+## Ventas
+
+| Tabla | Guarda |
+|---|---|
+| `customers`, `contacts` | A quién se vende y con quién se habla. Tampoco se anotan fila a fila, por ser datos personales |
+| `quotes`, `quote_lines` | Cotización con su impuesto del día, vigencia, estado y precios |
+
+Una cotización aceptada aparece en Registro de pedido, sin precios. Al guardar el pedido queda unida a él (`order_id`) en el mismo cambio: si se deshace el pedido, vuelve a esperar. Un número de cotización que no esté en la base se acepta como texto, porque puede venir de otro sistema.
+
 ## Decisiones
 
 | Decisión | Por qué |

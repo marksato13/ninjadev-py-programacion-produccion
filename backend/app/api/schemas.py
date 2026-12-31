@@ -12,6 +12,8 @@ Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=20
 Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
 Line = Annotated[str, StringConstraints(strip_whitespace=True)]
 """Sin límite propio: lo pone cada campo."""
+Email = Annotated[Line, Field(max_length=200, pattern=r"^$|^[^\s@]+@[^\s@]+\.[^\s@]+$")]
+Phone = Annotated[Line, Field(max_length=30, pattern=r"^[0-9+() -]*$")]
 Clock = Annotated[int, Field(ge=0, lt=24 * 60)]
 
 

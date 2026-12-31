@@ -10,6 +10,8 @@ export const HOME: Entry = { href: "/sistema", label: "Inicio", short: "Inicio",
 export const MENU: { title: string; links: Entry[] }[] = [
   { title: "Vender", links: [
     { href: "/sistema/solicitudes", label: "Solicitudes de la web", short: "Solicitudes", icon: "request", needs: ["ventas.ver"] },
+    { href: "/sistema/cotizaciones", label: "Cotizaciones", short: "Cotizar", icon: "quote", needs: ["ventas.ver"] },
+    { href: "/sistema/clientes", label: "Clientes", short: "Clientes", icon: "client", needs: ["ventas.ver"] },
   ] },
   { title: "Planificar", links: [
     { href: "/sistema/correo", label: "Correo", short: "Correo", icon: "mail", needs: ["produccion.editar"] },
