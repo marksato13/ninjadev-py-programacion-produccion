@@ -51,18 +51,15 @@ Los tipos de la API están en `lib/api-types.ts` y salen de `backend/openapi.jso
 
 Las cuentas se crean en el servidor de la API, con `python -m app.cli usuario`. La sesión va en una cookie `Secure`: fuera de `localhost` hace falta HTTPS para entrar.
 
-## Logotipo de la empresa
+## Marca
 
-No está en el repositorio: falta el permiso escrito (#56). Para verlo en tu máquina, pon en `public/marca/` estos archivos y recarga:
-
-- `logo-color.png`, para fondos claros.
-- `logo-blanco.png`, para fondos oscuros.
-- `nombre.txt`, con el nombre de la empresa. Es el texto alternativo del logotipo.
-
-Git ignora esa carpeta. No la fuerces con `git add -f`.
+«Nortevía» es ficticia y su escudo está dibujado en `components/logo.tsx`. La marca de la empresa no se usa: falta el permiso escrito (#56).
 
 ## Dónde está cada cosa
 
+- `app/(web)/`, `components/site/`: web pública. Lee en el servidor con `lib/site-data.ts` y funciona sin JavaScript, salvo el formulario de contacto.
+- `app/sistema/`: sistema interno, con sesión.
+- `components/kit.tsx`: tabla y formulario comunes de las áreas.
 - `lib/api.ts`: peticiones y paso de la respuesta de la API a lo que usan las pantallas.
 - `lib/plan.ts`, `sheet.ts`: carga, cumplimiento, estados y hoja, sin React. Solo presentan; programar lo hace `backend/app/motor/`.
 - `components/screens/`: una pantalla por archivo.

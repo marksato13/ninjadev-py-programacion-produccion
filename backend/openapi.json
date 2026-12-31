@@ -1650,6 +1650,511 @@
     }
    }
   },
+  "/sales/requests": {
+   "get": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Requests",
+    "operationId": "requests_sales_requests_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/RequestOut"
+         },
+         "type": "array",
+         "title": "Response Requests Sales Requests Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/sales/requests/{request}/status": {
+   "put": {
+    "tags": [
+     "ventas"
+    ],
+    "summary": "Set Status",
+    "operationId": "set_status_sales_requests__request__status_put",
+    "parameters": [
+     {
+      "name": "request",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Request"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/StatusIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/products": {
+   "get": {
+    "tags": [
+     "web pública"
+    ],
+    "summary": "Public Products",
+    "operationId": "public_products_public_products_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/CatalogOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/products/{slug}": {
+   "get": {
+    "tags": [
+     "web pública"
+    ],
+    "summary": "Public Product",
+    "operationId": "public_product_public_products__slug__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]{1,120}$",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProductOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/articles": {
+   "get": {
+    "tags": [
+     "web pública"
+    ],
+    "summary": "Public Articles",
+    "operationId": "public_articles_public_articles_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "items": {
+          "$ref": "#/components/schemas/ArticleOut"
+         },
+         "type": "array",
+         "title": "Response Public Articles Public Articles Get"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/articles/{slug}": {
+   "get": {
+    "tags": [
+     "web pública"
+    ],
+    "summary": "Public Article",
+    "operationId": "public_article_public_articles__slug__get",
+    "parameters": [
+     {
+      "name": "slug",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "pattern": "^[a-z0-9-]{1,120}$",
+       "title": "Slug"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ArticleOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/public/requests": {
+   "post": {
+    "tags": [
+     "web pública"
+    ],
+    "summary": "Receive",
+    "operationId": "receive_public_requests_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/RequestIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ReceivedOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/web": {
+   "get": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Content",
+    "operationId": "content_web_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ContentOut"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/web/products": {
+   "post": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Add Product",
+    "operationId": "add_product_web_products_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProductIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/web/products/{item}": {
+   "put": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Edit Product",
+    "operationId": "edit_product_web_products__item__put",
+    "parameters": [
+     {
+      "name": "item",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Item"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ProductIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/web/articles": {
+   "post": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Add Article",
+    "operationId": "add_article_web_articles_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArticleIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/web/articles/{item}": {
+   "put": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Edit Article",
+    "operationId": "edit_article_web_articles__item__put",
+    "parameters": [
+     {
+      "name": "item",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Item"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ArticleIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "delete": {
+    "tags": [
+     "web"
+    ],
+    "summary": "Delete Article",
+    "operationId": "delete_article_web_articles__item__delete",
+    "parameters": [
+     {
+      "name": "item",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Item"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/health": {
    "get": {
     "summary": "Health",
@@ -1787,6 +2292,106 @@
     ],
     "title": "AreaOut"
    },
+   "ArticleIn": {
+    "properties": {
+     "title": {
+      "type": "string",
+      "maxLength": 160,
+      "minLength": 1,
+      "title": "Title"
+     },
+     "drawing": {
+      "type": "string",
+      "pattern": "^[a-z]{1,30}$",
+      "title": "Drawing"
+     },
+     "summary": {
+      "type": "string",
+      "maxLength": 300,
+      "minLength": 1,
+      "title": "Summary"
+     },
+     "body": {
+      "type": "string",
+      "maxLength": 20000,
+      "minLength": 1,
+      "title": "Body"
+     },
+     "published_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published On"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "title",
+     "drawing",
+     "summary",
+     "body",
+     "published_on"
+    ],
+    "title": "ArticleIn"
+   },
+   "ArticleOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "title": {
+      "type": "string",
+      "title": "Title"
+     },
+     "drawing": {
+      "type": "string",
+      "title": "Drawing"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "body": {
+      "type": "string",
+      "title": "Body"
+     },
+     "published_on": {
+      "anyOf": [
+       {
+        "type": "string",
+        "format": "date"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Published On"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "slug",
+     "title",
+     "drawing",
+     "summary",
+     "body",
+     "published_on"
+    ],
+    "title": "ArticleOut"
+   },
    "BlockOut": {
     "properties": {
      "id": {
@@ -1894,6 +2499,53 @@
      "activities"
     ],
     "title": "BreakdownIn"
+   },
+   "CatalogOut": {
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryOut"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "products": {
+      "items": {
+       "$ref": "#/components/schemas/ProductOut"
+      },
+      "type": "array",
+      "title": "Products"
+     }
+    },
+    "type": "object",
+    "required": [
+     "categories",
+     "products"
+    ],
+    "title": "CatalogOut"
+   },
+   "CategoryOut": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "title": "Code"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     }
+    },
+    "type": "object",
+    "required": [
+     "code",
+     "name",
+     "summary"
+    ],
+    "title": "CategoryOut"
    },
    "CellOut": {
     "properties": {
@@ -2044,6 +2696,38 @@
      "version"
     ],
     "title": "ConfirmIn"
+   },
+   "ContentOut": {
+    "properties": {
+     "categories": {
+      "items": {
+       "$ref": "#/components/schemas/CategoryOut"
+      },
+      "type": "array",
+      "title": "Categories"
+     },
+     "products": {
+      "items": {
+       "$ref": "#/components/schemas/ProductOut"
+      },
+      "type": "array",
+      "title": "Products"
+     },
+     "articles": {
+      "items": {
+       "$ref": "#/components/schemas/ArticleOut"
+      },
+      "type": "array",
+      "title": "Articles"
+     }
+    },
+    "type": "object",
+    "required": [
+     "categories",
+     "products",
+     "articles"
+    ],
+    "title": "ContentOut"
    },
    "DayOut": {
     "properties": {
@@ -3303,6 +3987,119 @@
     ],
     "title": "PrepareIn"
    },
+   "ProductIn": {
+    "properties": {
+     "category": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Category"
+     },
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "drawing": {
+      "type": "string",
+      "pattern": "^[a-z]{1,30}$",
+      "title": "Drawing"
+     },
+     "summary": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Summary"
+     },
+     "detail": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Detail"
+     },
+     "uses": {
+      "items": {
+       "type": "string",
+       "maxLength": 120,
+       "minLength": 1
+      },
+      "type": "array",
+      "maxItems": 10,
+      "title": "Uses"
+     },
+     "published": {
+      "type": "boolean",
+      "title": "Published"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "category",
+     "name",
+     "drawing",
+     "summary",
+     "detail",
+     "uses",
+     "published"
+    ],
+    "title": "ProductIn"
+   },
+   "ProductOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "slug": {
+      "type": "string",
+      "title": "Slug"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "category": {
+      "$ref": "#/components/schemas/CategoryOut"
+     },
+     "drawing": {
+      "type": "string",
+      "title": "Drawing"
+     },
+     "summary": {
+      "type": "string",
+      "title": "Summary"
+     },
+     "detail": {
+      "type": "string",
+      "title": "Detail"
+     },
+     "uses": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Uses"
+     },
+     "published": {
+      "type": "boolean",
+      "title": "Published"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "slug",
+     "name",
+     "category",
+     "drawing",
+     "summary",
+     "detail",
+     "uses",
+     "published"
+    ],
+    "title": "ProductOut"
+   },
    "ProgressIn": {
     "properties": {
      "pct": {
@@ -3400,6 +4197,140 @@
      "needs_detail"
     ],
     "title": "ReasonOut"
+   },
+   "ReceivedOut": {
+    "properties": {
+     "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Received At"
+     }
+    },
+    "type": "object",
+    "required": [
+     "received_at"
+    ],
+    "title": "ReceivedOut"
+   },
+   "RequestIn": {
+    "properties": {
+     "name": {
+      "type": "string",
+      "maxLength": 120,
+      "minLength": 1,
+      "title": "Name"
+     },
+     "company": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Company",
+      "default": ""
+     },
+     "email": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^$|^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$",
+      "title": "Email",
+      "default": ""
+     },
+     "phone": {
+      "type": "string",
+      "maxLength": 30,
+      "pattern": "^[0-9+() -]*$",
+      "title": "Phone",
+      "default": ""
+     },
+     "product": {
+      "type": "string",
+      "maxLength": 120,
+      "title": "Product",
+      "default": ""
+     },
+     "message": {
+      "type": "string",
+      "maxLength": 2000,
+      "minLength": 1,
+      "title": "Message"
+     },
+     "website": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Website",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "name",
+     "message"
+    ],
+    "title": "RequestIn"
+   },
+   "RequestOut": {
+    "properties": {
+     "id": {
+      "type": "integer",
+      "title": "Id"
+     },
+     "received_at": {
+      "type": "string",
+      "format": "date-time",
+      "title": "Received At"
+     },
+     "name": {
+      "type": "string",
+      "title": "Name"
+     },
+     "company": {
+      "type": "string",
+      "title": "Company"
+     },
+     "email": {
+      "type": "string",
+      "title": "Email"
+     },
+     "phone": {
+      "type": "string",
+      "title": "Phone"
+     },
+     "product": {
+      "type": "string",
+      "title": "Product"
+     },
+     "message": {
+      "type": "string",
+      "title": "Message"
+     },
+     "status": {
+      "type": "string",
+      "enum": [
+       "nueva",
+       "en_curso",
+       "cotizada",
+       "descartada"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "title": "Reason"
+     }
+    },
+    "type": "object",
+    "required": [
+     "id",
+     "received_at",
+     "name",
+     "company",
+     "email",
+     "phone",
+     "product",
+     "message",
+     "status",
+     "reason"
+    ],
+    "title": "RequestOut"
    },
    "RescheduleIn": {
     "properties": {
@@ -3729,6 +4660,31 @@
      "valid_from"
     ],
     "title": "StaffIn"
+   },
+   "StatusIn": {
+    "properties": {
+     "status": {
+      "type": "string",
+      "enum": [
+       "nueva",
+       "en_curso",
+       "descartada"
+      ],
+      "title": "Status"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 300,
+      "title": "Reason",
+      "default": ""
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "status"
+    ],
+    "title": "StatusIn"
    },
    "TypeIn": {
     "properties": {

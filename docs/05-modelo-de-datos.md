@@ -145,6 +145,17 @@ erDiagram
   }
 ```
 
+## Web pública y solicitudes
+
+| Tabla | Qué guarda |
+|---|---|
+| `web_categories` | Las seis categorías de productos y su orden |
+| `web_products` | Producto, categoría, dibujo, textos, usos y si está publicado |
+| `web_articles` | Artículos del blog. Sin fecha es un borrador; con fecha futura sale ese día |
+| `sales_requests` | Lo que llega por el formulario de contacto, su estado y el motivo si se descarta |
+
+`sales_requests` tiene datos personales: el registro de cambios anota que cambió su estado, nunca el nombre ni el contenido.
+
 ## Decisiones
 
 | Decisión | Por qué |

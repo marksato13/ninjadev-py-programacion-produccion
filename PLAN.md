@@ -1,6 +1,6 @@
 # Plan · Programación de producción
 
-Actualizado el 24 de diciembre de 2026.
+Actualizado el 30 de diciembre de 2026.
 
 **Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y ocho pantallas conectadas. Los requisitos siguen sin validar.
 
@@ -11,6 +11,18 @@ Actualizado el 24 de diciembre de 2026.
 | [#55](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/55) | Validar los requisitos con la persona cliente | Mark | PENDIENTE | Hay una versión aprobada en la plataforma |
 
 Mark decidió el 24 de diciembre de 2026 construir la base y la lógica sin esperar a [#55](https://github.com/marksato13/ninjadev-py-programacion-produccion/issues/55). Lo que la persona cliente no ha respondido quedó como dato que se cambia: la lista está en [docs/04-analisis-y-diseno.md](docs/04-analisis-y-diseno.md#lo-que-falta-confirmar). Si una respuesta cambia una regla, ese trabajo se rehace.
+
+Ampliación a todas las áreas, con datos inventados y sin validar por la persona cliente ([ADR 0003](docs/adr/0003-areas-y-web-publica.md)):
+
+| Paso | Contenido | Estado |
+|---|---|---|
+| 1 | Cargos, permisos y sistema interno en `/sistema` | HECHA ([#121](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/121)) |
+| 2 | Marca ficticia, web pública y solicitudes a Ventas | EN CURSO |
+| 3 | Ventas: clientes, cotizaciones y paso a pedido | PENDIENTE |
+| 4 | Almacén y Compras | PENDIENTE |
+| 5 | Calidad, Despacho e instalación | PENDIENTE |
+| 6 | Mantenimiento y Gerencia | PENDIENTE |
+| 7 | Limpieza y prueba del flujo completo | PENDIENTE |
 
 ## Después
 

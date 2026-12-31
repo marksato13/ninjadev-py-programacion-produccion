@@ -10,6 +10,8 @@ from app.modules.correo.service import MAX_DAYS, MIN_DAYS
 Text = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
 Optional = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
 Code = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=40)]
+Line = Annotated[str, StringConstraints(strip_whitespace=True)]
+"""Sin límite propio: lo pone cada campo."""
 Clock = Annotated[int, Field(ge=0, lt=24 * 60)]
 
 

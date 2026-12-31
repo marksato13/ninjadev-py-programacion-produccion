@@ -1,10 +1,6 @@
-import { readFileSync } from "node:fs";
-import { createRequire } from "node:module";
+import { axeProblems, enter, expect, test, toast } from "./base";
 
-import { enter, expect, test, toast } from "./base";
-
-const axe = readFileSync(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");
-const SCREENS = ["/sistema", "/sistema/correo", "/sistema/pedidos", "/sistema/programa", "/sistema/reprogramar", "/sistema/reprogramar?vista=esperas", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes", "/sistema/ajustes?vista=feriados", "/sistema/ajustes?vista=catalogo", "/sistema/ajustes?vista=correo", "/sistema/ajustes?vista=cuentas", "/sistema/ajustes?vista=permisos"];
+const SCREENS = ["/sistema", "/sistema/correo", "/sistema/pedidos", "/sistema/programa", "/sistema/reprogramar", "/sistema/reprogramar?vista=esperas", "/sistema/personas", "/sistema/hoja", "/sistema/avance", "/sistema/ajustes", "/sistema/ajustes?vista=feriados", "/sistema/ajustes?vista=catalogo", "/sistema/ajustes?vista=correo", "/sistema/ajustes?vista=cuentas", "/sistema/ajustes?vista=permisos", "/sistema/solicitudes"];
 
 test("cada acceso directo del inicio abre su pantalla", async ({ page }) => {
   await enter(page);
@@ -70,10 +66,9 @@ test("si la sesión termina a mitad del trabajo, se vuelve a entrar en la misma 
 });
 
 test("una página que no existe lo dice y ofrece volver", async ({ page }) => {
-  await enter(page);
   await page.goto("/nada");
   await page.getByRole("link", { name: "Ir al inicio" }).click();
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Supervisión");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Señales que se entienden a tiempo");
 });
 
 for (const width of [360, 390, 768, 1024, 1440]) {
@@ -200,15 +195,7 @@ for (const width of [360, 1440]) {
   test(`accesibilidad automática (WCAG 2.2 AA) a ${width} px`, async ({ page }) => {
     test.setTimeout(90_000);
     await page.setViewportSize({ width, height: 900 });
-    const check = async (path: string) => {
-      await page.evaluate(axe);
-      const found = await page.evaluate(async () => {
-        const run = (window as unknown as { axe: { run: (o: object) => Promise<{ violations: { id: string; nodes: { html: string }[] }[] }> } }).axe.run;
-        const { violations } = await run({ runOnly: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa", "best-practice"] });
-        return violations.map((v) => `${v.id}: ${v.nodes[0].html.slice(0, 160)}`);
-      });
-      expect(found, path).toEqual([]);
-    };
+    const check = async (path: string) => expect(await axeProblems(page), path).toEqual([]);
     await page.goto("/acceso");
     await check("/acceso");
     await enter(page);

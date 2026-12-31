@@ -18,12 +18,25 @@ El acceso y el inicio son la portada del portal y llevan el color. Las pantallas
 | Tema | Claro, sin selector | Se usa con luz de planta y acompaña a la hoja impresa |
 | Cajas | Tarjetas blancas de 8 px, sin sombra | Separan tareas distintas. La sombra queda para lo que flota |
 | Iconos | Trazo propio, solo en menú y botones conocidos | Ayudan a localizar; siempre llevan nombre |
-| Identidad | El logotipo se lee de `public/marca/`, que Git ignora; sin esa carpeta se ve el nombre del sistema | Repositorio público y autorización pendiente (#56) |
+| Identidad | «Nortevía», marca ficticia con dibujo propio en `components/logo.tsx`: escudo de ruta y una N cuya diagonal es una vía | El repositorio y la web son públicos, y falta la autorización para usar la marca de la empresa (#56) |
 | Acceso | Pórtico de carretera sobre una vía en perspectiva, en SVG. El cielo cambia con la hora de la planta | Es lo que la planta señaliza; no usa fotos sin permiso |
 | Rombo ámbar | Un icono por pantalla: acceso, accesos directos y cabecera | Señal preventiva. El mismo dibujo dice siempre la misma pantalla |
 | Avance del inicio | Camión sobre la vía y poste con bandera | El camión es lo hecho; el poste, lo que tocaba a esta hora. Las cifras van escritas debajo |
 | Botón ámbar | Solo «Entrar al portal» | Es la única acción de esa pantalla |
-| Menú | Gris oscuro `#2b2b2a` con ámbar | El logotipo blanco se lee y el ámbar queda para lo activo |
+| Menú | Gris oscuro `#2b2b2a` con ámbar | El escudo y el nombre en blanco se leen, y el ámbar queda para lo activo |
+
+## Web pública
+
+Dial: ENERGY 2 / RHYTHM 3 / MOTION 1. Es para quien compra señales para una obra, una calle o una planta. Estilos en `app/(web)/web.css`.
+
+| Decisión | Valor | Motivo |
+|---|---|---|
+| Portada | Un panel de destino sobre la vía. Las categorías son los destinos y la pestaña de salida pide la cotización | Es el producto haciendo de menú, no un adorno |
+| Verde guía | `#0B5A3C`, en los paneles, el paso actual y el escudo | Color de los paneles informativos. No se usa para estados |
+| Dibujos | SVG propios en `components/site/drawing.tsx`, uno por producto | Sin fotos ajenas ni de la empresa |
+| Faros | Un botón apaga y enciende la luz sobre una señal | Explica la retrorreflexión. Es el único efecto, y lo mueve quien mira |
+| Aviso | Franja negra en todas las páginas: empresa ficticia, datos inventados | Nadie debe confundirla con una empresa real |
+| Contacto | Correo `.test` y teléfono de ceros | No pueden ser de nadie |
 
 ## Qué mejora del prototipo
 

@@ -12,6 +12,8 @@ ROUTES = [
     ("PUT", "/orders/PV-0409"), ("GET", "/holidays"), ("POST", "/holidays"), ("DELETE", "/holidays/1"), ("GET", "/catalog"),
     ("POST", "/catalog"), ("PUT", "/catalog/1"), ("GET", "/users"), ("POST", "/users"), ("PUT", "/users/1"),
     ("PUT", "/session/password"), ("GET", "/changes"), ("GET", "/roles"), ("PUT", "/roles/ventas/permissions"),
+    ("GET", "/web"), ("POST", "/web/products"), ("PUT", "/web/products/1"), ("POST", "/web/articles"), ("PUT", "/web/articles/1"), ("DELETE", "/web/articles/1"),
+    ("GET", "/sales/requests"), ("PUT", "/sales/requests/1/status"),
 ]
 
 
@@ -25,7 +27,7 @@ def test_rnf03_sin_sesion_no_se_ve_ni_se_cambia_nada(client, method, path):
 def test_la_lista_de_rutas_protegidas_esta_completa(client):
     paths = client.get("/openapi.json").json()["paths"]
     public = {("get", "/health"), ("post", "/session"), ("delete", "/session")}
-    found = {(m, p) for p, methods in paths.items() for m in methods} - public
+    found = {(m, p) for p, methods in paths.items() for m in methods if not p.startswith("/public/")} - public
     assert len(found) == len(ROUTES), "hay una ruta nueva sin su prueba de acceso"
 
 
