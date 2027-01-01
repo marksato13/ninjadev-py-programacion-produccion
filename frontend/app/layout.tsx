@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import { Archivo } from "next/font/google";
 import type { ReactNode } from "react";
 
+import { THEME_SCRIPT } from "@/lib/theme";
+
 import "./globals.css";
 
 /* Una sola familia con eje de anchura: ancha en los títulos, normal en lo demás. */
@@ -15,7 +17,8 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="es" className={archivo.variable}>
+    <html lang="es" className={archivo.variable} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} /></head>
       <body>{children}</body>
     </html>
   );

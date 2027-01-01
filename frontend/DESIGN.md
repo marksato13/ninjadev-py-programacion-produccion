@@ -9,32 +9,46 @@ La web y el sistema comparten color, letra, iconos y piezas. Los valores viven e
 | Web pública | 2 | 3 | 1 |
 | Sistema | 1 | 2 | 1 |
 
-**Idea que lo une: la luz sobre la señal.** Una señal no brilla sola, devuelve la luz. De ahí salen la portada que enciende y apaga los faros, el captafaro ámbar del logo y el ámbar como único acento.
+**Idea que lo une: la luz sobre la señal.** Una señal no brilla sola, devuelve la luz. De ahí salen la portada que enciende y apaga los faros, el punto del logo y el naranja alba como único acento.
 
 ## Marca
 
 | Decisión | Valor | Motivo |
 |---|---|---|
 | Nombre | Sendalba, de senda y alba | Inventado. Dice camino y luz sin describir un producto concreto |
-| Símbolo | Placa azul con una S trazada como vía de doble curva; su último tramo es ámbar | Se lee a 16 px y el tramo ámbar es el captafaro. `components/logo.tsx` y `app/icon.svg` |
+| Símbolo | Placa índigo con una S trazada como vía de doble curva; su último tramo es naranja alba | Se lee a 16 px y ese tramo es el captafaro. `components/logo.tsx` y `app/icon.svg` |
 | Marca real | No se usa | Falta el permiso escrito (#56) |
 
 ## Color
 
 | Token | Valor | Uso |
 |---|---|---|
-| `--brand` | `#0b53a6` | Acción, selección, enlace y trabajo hecho. Es el azul de las señales de obligación |
-| `--brand-strong`, `--brand-soft`, `--brand-line` | `#083f80`, `#e7f0fb`, `#a9c7ea` | Pulsado, fondo suave y borde |
-| `--night`, `--night-2`, `--night-3` | `#0c1828`, `#16263b`, `#2a3d55` | Menú, pie y portada |
-| `--amber` | `#ffb300` | Aviso en el sistema y «Pedir cotización» sobre fondo oscuro. Como texto, nunca |
+| `--brand` | `#2541b2` | Acción, selección, enlace y trabajo hecho. Es el índigo del cielo de la portada |
+| `--brand-strong`, `--brand-soft`, `--brand-line` | `#1b3088`, `#ebeffc`, `#b3c1f0` | Pulsado, fondo suave y borde |
+| `--night`, `--night-2`, `--night-3` | `#10142c`, `#1b2143`, `#333b66` | Menú, pie y portada |
+| `--dawn`, `--horizon` | `#ff8a4c`, de noche a alba | «Pedir cotización» sobre fondo oscuro, el punto del logo y el cierre de cada página. Es la mitad «alba» del nombre |
+| `--studio` | `#e4e9fb` a `#fdeee4` | Fondo de los productos: el mismo cielo, muy claro |
+| `--amber` | `#ffb300` | Solo avisos en el sistema. Como texto, nunca |
 | `--red`, `--red-fill` | `#b3151f`, `#d3212c` | Solo lo atrasado, lo que no cabe o un error |
-| `--ink`, `--ink-2`, `--ink-3` | `#101b2a`, `#33445a`, `#54657a` | Texto, secundario y notas. Todos pasan de 4,5:1 |
-| `--page`, `--card`, `--line` | `#f2f5f9`, `#fff`, `#d5dde7` | Fondo, tarjeta y separación |
+| `--ink`, `--ink-2`, `--ink-3` | `#141830`, `#3a4160`, `#5b6282` | Texto, secundario y notas. Todos pasan de 4,5:1 |
+| `--page`, `--card`, `--line` | `#f4f5fb`, `#fff`, `#d9dcea` | Fondo, tarjeta y separación |
 
 - **No hay verde en la interfaz.** Lo que va bien es azul con una marca. Azul, ámbar y rojo se distinguen también con daltonismo.
 - Excepción: la señal de evacuación del catálogo es verde porque así es el producto.
 - Un estado siempre lleva texto. El color solo lo acompaña.
 - El significado de los colores en el programa actual de la empresa sigue por confirmar (pregunta 12).
+
+### Modo oscuro
+
+Un botón con una luna en la web, el acceso y el portal. Se guarda en el equipo y vale para los tres. Cambia solo los valores de `:root`, no las piezas.
+
+- `--brand-ink` es el azul para texto e iconos, y `--chart` el de los gráficos. En claro son iguales que `--brand`; en oscuro se aclaran para leerse.
+- La hoja de trabajo y todo lo impreso siguen en claro, porque son papel.
+
+### Marcas y WhatsApp
+
+- La franja de marcas va bajo la portada y se mueve sin parar porque así la pidió Mark. Se detiene al pasar el mouse y con su botón, y queda quieta con movimiento reducido. Las siete marcas son inventadas.
+- El botón de WhatsApp es azul y no verde: la marca no usa verde, y el icono ya se reconoce. En el teléfono queda solo el icono.
 
 ## Letra
 
@@ -45,6 +59,8 @@ Archivo, una sola familia variable. Ancha (`font-stretch: 112%`) en títulos y c
 - Radio de 10 px en tarjetas y botones, 6 px en lo que va dentro. En la web, 14 a 18 px en las imágenes.
 - Las tarjetas van con borde y sin sombra. La sombra queda para lo que flota: menús, avisos y asistente.
 - Controles de 44 px como mínimo.
+- La página no enseña barra de desplazamiento, porque Mark la pidió fuera. Las tablas y los paneles conservan una fina, que avisa de que hay más.
+- El contenido crece hasta 1560 px en la web y 1640 px en el sistema, para no dejar vacías las pantallas grandes.
 
 ## Iconos
 
@@ -87,9 +103,9 @@ Un robot de obra con chaleco. Está quieto hasta que pasa algo: saluda, piensa o
 
 ## Web pública
 
-- **Portada:** la vía de noche a sangre. El botón apaga los faros y enseña qué pasa sin lámina retrorreflectiva. Es el único efecto, y lo mueve quien mira.
+- **Portada:** la vía de noche a sangre. Los faros se encienden al pasar el mouse, y el botón hace lo mismo con teclado. Sin mouse empiezan encendidos. Es el único efecto, y lo mueve quien mira.
 - Las secciones cambian de composición según lo que cuentan: categorías, recorrido de un pedido, productos, qué hace falta para cotizar y artículos.
-- Franja en todas las páginas: empresa ficticia y datos inventados. Correo `.test` y teléfono de ceros.
+- El pie dice que el contacto es inventado, y el formulario, que no se escriban datos reales. Correo `.test` y teléfono de ceros.
 
 ## Tamaños
 

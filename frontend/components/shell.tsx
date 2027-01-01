@@ -21,6 +21,7 @@ import { OppPanel } from "./opp-panel";
 import { OrderEditor } from "./order-editor";
 import { PasswordDialog } from "./password-dialog";
 import { dismiss, refresh, resetPlan, useLive, usePlan, useShown, useStatus, useToast, useTrouble } from "./store";
+import { ThemeButton } from "./theme-button";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
 const Shell = createContext<{ user: User; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
@@ -216,6 +217,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
             <button type="button" className="icon-btn menu-btn" aria-label="Abrir el menú" onClick={() => setMenu(true)}><Icon name="menu" /></button>
             {seesPlan ? <button type="button" className="search-btn" onClick={() => setSearch(true)}><Icon name="search" /><span>Buscar O.P.P. o pedido</span><kbd aria-hidden="true">Ctrl K</kbd></button> : null}
             <p className="now">{shown ? <><span className="when"><b>{DAYS[NOW.day].name} {DAYS[NOW.day].date}</b> {hhmm(NOW.clock)}</span></> : null}{ready?.demo ? <span className="tag">Datos de ejemplo</span> : null}</p>
+            <ThemeButton />
             {shown && edits ? <AlertsButton /> : null}
             <button type="button" className="user-btn" popoverTarget="account"><span className="avatar" aria-hidden="true">{initials}</span><span className="user-name">{user.name}</span></button>
           </header>
