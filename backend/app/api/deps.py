@@ -15,6 +15,12 @@ COOKIE = "sesion"
 Db = Annotated[Session, Depends(get_db, scope="function")]
 
 
+def address(request: Request) -> str:
+    """Desde dónde se llama. La pone el último proxy, que es el nuestro: las anteriores puede inventarlas quien llama."""
+    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
+    return forwarded or (request.client.host if request.client else "")
+
+
 def token(request: Request) -> str:
     return request.cookies.get(COOKIE, "")
 

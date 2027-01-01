@@ -9,7 +9,7 @@ from app.modules.tablero import schemas as out
 
 from .. import schemas as body
 from ..comun import Id, done
-from ..deps import Administrator, Db, Token, User, Writer
+from ..deps import Administrator, Db, Token, User, Writer, address
 
 router = APIRouter()
 
@@ -23,10 +23,7 @@ def user_out(account: cuentas.Account) -> body.UserOut:
 
 @router.post("/session", tags=["sesión"])
 def sign_in(data: body.SignIn, request: Request, db: Db) -> body.SessionOut:
-    """La dirección la pone el último proxy, que es el nuestro."""
-    forwarded = request.headers.get("x-forwarded-for", "").split(",")[-1].strip()
-    address = forwarded or (request.client.host if request.client else "")
-    token, account = cuentas.sign_in(db, data.user, data.password, address)
+    token, account = cuentas.sign_in(db, data.user, data.password, address(request))
     return body.SessionOut(token=token, seconds=cuentas.SESSION_HOURS * 3600, user=user_out(account))
 
 

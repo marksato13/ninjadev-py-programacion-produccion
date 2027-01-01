@@ -15,6 +15,7 @@ from app import clock, demo
 from app.db import get_db
 from app.main import app
 from app.modules.cuentas import service as cuentas
+from app.modules.ventas import service as ventas
 
 URL = os.environ.get("TEST_DATABASE_URL", "")
 NOW = "2026-12-01T15:40"
@@ -61,6 +62,7 @@ def client(connection):
 
     app.dependency_overrides[get_db] = db
     cuentas.limiter = cuentas.Limiter()
+    ventas.senders.clear()
     yield TestClient(app, raise_server_exceptions=False)
     app.dependency_overrides.clear()
 

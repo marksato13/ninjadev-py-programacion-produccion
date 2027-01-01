@@ -1,5 +1,7 @@
 """Web pública: lo publicado se ve sin sesión, lo demás no; lo que se pide llega a Ventas."""
 
+from app.modules.ventas import service as ventas_service
+
 from .conftest import ok
 
 PRODUCT = {"category": "vertical", "name": "Señal de prueba Ñandú", "drawing": "preventiva", "summary": "Corta.", "detail": "Larga.", "uses": ["Pruebas"], "published": False}
@@ -69,9 +71,25 @@ def test_una_solicitud_incompleta_o_de_un_programa_no_entra(client, as_role):
     assert len(ok(ventas.get("/sales/requests"))) == before
 
 
-def test_un_programa_no_puede_llenar_la_bandeja(client):
-    answers = [client.post("/public/requests", json=ASK).status_code for _ in range(32)]
-    assert answers.count(201) == 30 and answers[-1] == 429
+def ask_from(client, address):
+    return client.post("/public/requests", json=ASK, headers={"x-forwarded-for": f"1.1.1.1, {address}"}).status_code
+
+
+def test_quien_abusa_del_formulario_no_lo_cierra_para_los_demas(client, monkeypatch):
+    answers = [ask_from(client, "203.0.113.7") for _ in range(12)]
+    assert answers == [201] * 10 + [429] * 2
+    assert ask_from(client, "203.0.113.8") == 201
+    # Cambiar de dirección dentro del mismo bloque IPv6 no da más intentos.
+    assert [ask_from(client, f"2001:db8:0:1::{n}") for n in range(1, 12)] == [201] * 10 + [429]
+    assert ask_from(client, "2001:db8:0:2::1") == 201
+    monkeypatch.setenv("APP_NOW", "2026-12-01T16:41")
+    assert ask_from(client, "203.0.113.7") == 201, "pasada una hora, vuelve a poder"
+
+
+def test_un_programa_no_puede_llenar_la_bandeja_desde_muchas_direcciones(client, monkeypatch):
+    monkeypatch.setattr(ventas_service, "MAX_PER_HOUR", 15)
+    assert [ask_from(client, f"198.51.100.{n}") for n in range(20)].count(429) >= 5
+    assert ask_from(client, "203.0.113.9") == 429
 
 
 def test_pedir_por_la_web_no_cambia_la_version_del_programa(client, sup):

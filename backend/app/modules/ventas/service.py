@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import date, datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
+from ipaddress import ip_address, ip_network
 
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
@@ -15,8 +16,12 @@ from app.modules.nucleo import service as nucleo
 from .models import Contact, Customer, Quote, QuoteLine, SalesRequest
 
 AREA = "ventas"
-MAX_PER_HOUR = 30
-"""Tope de solicitudes de toda la web en una hora: frena a un programa, no a un día con mucha gente."""
+MAX_PER_SENDER = 10
+MAX_PER_HOUR = 200
+"""Topes de solicitudes en una hora. El primero es por dirección: así quien abusa se frena a sí mismo y no deja
+el formulario cerrado para los demás. El segundo es de toda la web, por si llegan de muchas direcciones."""
+senders: dict[str, list[datetime]] = {}
+"""Solo en memoria: la dirección de quien escribe no se guarda."""
 
 
 def check_contact(email: str, phone: str) -> None:
@@ -24,15 +29,28 @@ def check_contact(email: str, phone: str) -> None:
         raise RuleError(422, "Deja un correo o un teléfono para poder responderte.")
 
 
-def receive(db: Session, now: datetime, *, name: str, company: str, email: str, phone: str, product: str, message: str) -> SalesRequest:
+def _sender(address: str) -> str:
+    """Quien tiene IPv6 dispone de un bloque /64 entero: cuenta como una sola dirección."""
+    try:
+        ip = ip_address(address)
+    except ValueError:
+        return address
+    return str(ip_network((ip, 64), strict=False)) if ip.version == 6 else address
+
+
+def receive(db: Session, now: datetime, address: str, *, name: str, company: str, email: str, phone: str, product: str, message: str) -> SalesRequest:
     recent = db.scalar(select(func.count()).select_from(SalesRequest).where(SalesRequest.received_at > now - timedelta(hours=1))) or 0
-    if recent >= MAX_PER_HOUR:
+    for key in [k for k, sent in senders.items() if sent[-1] <= now - timedelta(hours=1)]:
+        del senders[key]
+    mine = [at for at in senders.get(_sender(address), ()) if at > now - timedelta(hours=1)]
+    if recent >= MAX_PER_HOUR or len(mine) >= MAX_PER_SENDER:
         raise RuleError(429, "Hemos recibido muchas solicitudes en poco tiempo. Vuelve a intentarlo en una hora.")
     # Sin el nombre en el resumen ni las filas en el registro: son datos personales y el registro no se borra.
     nucleo.record(db, None, "solicitud", "Solicitud recibida desde la web.", area=AREA)
     request = SalesRequest(received_at=now, name=name, company=company, email=email, phone=phone, product=product, message=message)
     db.add(request)
     db.flush()
+    senders[_sender(address)] = [*mine, now]
     return request
 
 

@@ -16,6 +16,9 @@ nt-produccion.duckdns.org {
 	}
 
 	handle_path /api/* {
+		# El mapa de la API es para quien la programa, no para internet.
+		@mapa path /docs /docs/* /redoc /openapi.json
+		respond @mapa 404
 		reverse_proxy backend:8030
 	}
 
