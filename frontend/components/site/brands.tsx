@@ -1,8 +1,4 @@
-"use client";
-
-import { useState, type ReactNode } from "react";
-
-import { Icon } from "../icon";
+import type { ReactNode } from "react";
 
 /* Marcas inventadas: ninguna es un proveedor real. Cada dibujo cuenta qué vende. */
 const BRANDS: { name: string; sells: string; style: string; mark: ReactNode }[] = [
@@ -21,13 +17,15 @@ const row = (copy: boolean) => (
   </ul>
 );
 
-/** Franja de marcas en movimiento. Se detiene al pasar el mouse y con el botón; con movimiento reducido queda quieta. */
+/** Franja de marcas en movimiento. Se detiene al pasar el mouse; con movimiento reducido queda quieta. */
 export function Brands() {
-  const [paused, setPaused] = useState(false);
   return (
-    <section className={`brands${paused ? " paused" : ""}`} aria-label="Marcas de materiales">
+    <section className="brands" aria-labelledby="marcas">
+      <div className="wrap brands-text">
+        <h2 id="marcas">Tu señal empieza por el material</h2>
+        <p>Estas son las marcas con las que fabricamos. Cuéntanos dónde va y te decimos cuál conviene para tu vía, tu planta o tu obra.</p>
+      </div>
       <div className="brands-view"><div className="brands-track">{row(false)}{row(true)}</div></div>
-      <button type="button" className="icon-btn" aria-label={paused ? "Mover las marcas" : "Detener las marcas"} onClick={() => setPaused(!paused)}><Icon name={paused ? "play" : "pause"} size={18} /></button>
     </section>
   );
 }
