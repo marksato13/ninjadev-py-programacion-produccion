@@ -13,7 +13,9 @@ Estados: `VERIFICADO` (con pruebas que pasan), `EN CURSO`, `PENDIENTE`, `BLOQUEA
 | Verificación en dos pasos, con códigos de recuperación | VERIFICADO | `test_acceso.py`, `test_totp.py`, `seguridad.spec.ts` |
 | Exigir los dos pasos a cargos sensibles | PENDIENTE | |
 | Enviar el enlace por correo | PENDIENTE | Va con la cola de correo de P2 |
-| Cuenta de la base con permisos mínimos | PENDIENTE | |
+| Cuenta de la base con permisos mínimos | VERIFICADO | `test_cuenta_de_la_base.py`, las 92 de navegador y ensayo con contenedores |
+| Restaurar la demostración, deshabilitado en el servidor | VERIFICADO | `test_cuenta_de_la_base.py` |
+| Límites de memoria y procesos de los contenedores | PENDIENTE | |
 | Copias cifradas fuera del servidor | BLOQUEADO | El adaptador local se puede preparar |
 | Modelo de amenazas y revisión de dependencias | PENDIENTE | |
 

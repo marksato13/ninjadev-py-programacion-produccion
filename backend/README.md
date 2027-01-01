@@ -15,6 +15,7 @@ FastAPI, SQLAlchemy y PostgreSQL. El diseño está en [`docs/04-analisis-y-disen
 | Nombre | Para qué |
 |---|---|
 | `DATABASE_URL` | Base de datos. Sin ella el servidor arranca y solo responde `/health` |
+| `DATABASE_URL_FILE` | Archivo con esa dirección, si `DATABASE_URL` no está. En el servidor lo escribe `python -m app.permisos` |
 | `TEST_DATABASE_URL` | Base de las pruebas. **Se borra entera** en cada ejecución; su nombre debe llevar «pruebas» |
 | `APP_NOW` | Fija la hora en pruebas y demostraciones. No se define en producción |
 
@@ -24,6 +25,7 @@ FastAPI, SQLAlchemy y PostgreSQL. El diseño está en [`docs/04-analisis-y-disen
 alembic upgrade head                                   # crea o pone al día la base
 python -m app.cli ejemplo                              # datos inventados; solo en una base vacía
 python -m app.cli usuario ana "Ana" supervision        # crea una cuenta; pide la contraseña
+python -m app.cli sin-codigo ana                       # le quita la verificación en dos pasos
 python -m app.cli baja ana                             # la desactiva y cierra sus sesiones
 uvicorn app.main:app --reload --port 8030
 python -m pytest -q

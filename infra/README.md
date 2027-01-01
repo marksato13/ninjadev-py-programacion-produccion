@@ -50,16 +50,33 @@ La primera vez, con la base vacía, se carga el ejemplo inventado y se cambia en
 contraseña de todas las cuentas. La contraseña se escribe cuando la pide, no va en el comando:
 
 ```bash
-docker exec produccion-backend python -m app.cli ejemplo
+cd /opt/produccion
+docker compose -p produccion --env-file .env -f infra/docker-compose.prod.yml run --rm migrar python -m app.cli ejemplo
 docker exec -it produccion-backend python -m app.cli usuario supervision "Supervisión" supervision
 docker exec -it produccion-backend python -m app.cli usuario planificacion "Planificación" planificacion
 ```
 
 Lleva `noindex`, y el logotipo del cliente no se publica: espera su autorización escrita (#56).
 
+## Las dos cuentas de la base
+
+| Cuenta | Quién la usa | Qué puede |
+|---|---|---|
+| `produccion` | `migrar`, las copias y la restauración | Todo |
+| `produccion_app` | La API y las tareas | Leer y escribir filas. El registro de cambios, solo leerlo y añadir |
+
+`migrar` corre en cada despliegue, antes que la API: pone al día la base y prepara `produccion_app`. Su clave se crea al azar la primera vez y queda en el volumen `claves`; no hay que escribirla en ningún sitio. La contraseña de administración (`POSTGRES_PASSWORD`) no llega a la API.
+
+Por eso en el servidor no aparece «Restaurar los datos de ejemplo»: vacía tablas enteras. Para cambiar la clave de la API:
+
+```bash
+docker run --rm -v produccion_claves:/claves alpine rm /claves/base
+docker start -a produccion-migrar && docker restart produccion-backend produccion-tareas
+```
+
 ## Respaldo y restauración (RNF-02)
 
-`respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. Para la API mientras cambia y la arranca al terminar, que es cuando pone al día una copia de antes de una migración. El CI hace las dos cosas en cada PR.
+`respaldo.sh --probar` guarda la base en un archivo, la restaura en una base aparte y compara cada tabla. `restaurar.sh` vuelve a una copia y deja al lado la base que había, sin borrarla. Para la API mientras cambia, pone al día la copia con `migrar` y arranca la API al terminar. El CI hace las dos cosas en cada PR.
 
 En la máquina está activado desde el 2026-12-25. Para activarlo en otra:
 

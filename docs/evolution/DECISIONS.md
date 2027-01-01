@@ -10,3 +10,7 @@
 | 2027-01-01 | Quien administra crea un enlace de recuperación; no hay «olvidé mi contraseña» automático | Las cuentas no tienen correo y el sistema no envía ninguno todavía. El enlace dura 60 minutos y vale una vez |
 | 2027-01-01 | El testigo del enlace va tras `#` en la dirección | El navegador no lo manda al abrir la página: no queda en los registros del servidor |
 | 2027-01-01 | Dependencia nueva: `uqr` 0.1.3 (MIT, sin dependencias) | Dibuja el QR en el navegador. Así la clave no pasa por un servicio de imágenes |
+| 2027-01-01 | La API entra a la base con una cuenta que solo lee y escribe filas | Un fallo en la API ya no puede borrar tablas, cambiar la estructura ni reescribir el registro de cambios |
+| 2027-01-01 | La clave de esa cuenta se crea sola y vive en un volumen | No añade un paso manual al despliegue, que es automático, ni otro secreto que guardar |
+| 2027-01-01 | Las copias siguen usando la cuenta de administración | Se hacen dentro de la máquina, sin pasar por la API. Separarlas exige otra cuenta con lectura total y protege poco más |
+| 2027-01-01 | Restaurar el ejemplo no está disponible en el servidor | Lo pide el encargo (sección 26) y vacía también el registro de cambios |
