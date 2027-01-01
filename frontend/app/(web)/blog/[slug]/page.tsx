@@ -19,7 +19,7 @@ export default async function ArticlePage({ params }: Props) {
   return (
     <article className="wrap article">
       <header>
-        <Drawing name={article.drawing} />
+        <Drawing name={article.drawing} large />
         <h1>{article.title}</h1>
         <p className="product-lead">{article.summary}</p>
         <time dateTime={article.published_on!}>{longDate(article.published_on!)}</time>

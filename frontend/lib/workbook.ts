@@ -13,7 +13,7 @@ type Value = string | number | Date | null;
 /** El formato del Excel es esta lista: cambiar el orden, el título o el ancho aquí cambia el archivo. */
 type Column<T> = { title: string; width: number; value: (item: T) => Value; align?: "center" | "right"; format?: string; fill?: boolean };
 
-const INK = "#1b1b1a", LINE = "#b9b9b4", AMBER = "#f7a600", ENTRY = "#fff4d6", BAND = "#ececea";
+const INK = "#0c1828", LINE = "#b3bfcd", AMBER = "#ffb300", ENTRY = "#fff5dc", BAND = "#e6ebf1";
 const BORDER = { borderStyle: "thin", borderColor: LINE } as const;
 
 function cell(value: Value, style: Omit<CellObject, "value" | "type">): CellObject {
@@ -37,7 +37,7 @@ function top(title: string, detail: string, width: number): Row[] {
   const rule: Row = Array.from({ length: width }, () => ({ height: 6, topBorderStyle: "thick", topBorderColor: AMBER }));
   return [
     wide(title, { fontSize: 16, fontWeight: "bold", textColor: INK, height: 28 }),
-    wide(`${detail}. Datos del ${DAYS[NOW.day].date}, ${hhmm(NOW.clock)}`, { textColor: "#5c5c5a", height: 18 }),
+    wide(`${detail}. Datos del ${DAYS[NOW.day].date}, ${hhmm(NOW.clock)}`, { textColor: "#54657a", height: 18 }),
     rule,
   ];
 }
@@ -99,7 +99,7 @@ export function dayBook(items: SheetRow[], day: number): Book {
   const last = rows.length;
   const sign = (text: string, columnSpan: number): Row => [cell(text, { columnSpan, topBorderStyle: "thin", topBorderColor: INK }), ...Array<null>(columnSpan - 1).fill(null)];
   rows.push(
-    [cell(`Motivos de espera: ${WAIT_REASONS.map((r, i) => `${i + 1}: ${r.name}`).join("; ")}. Los minutos son de reloj.`, { columnSpan: columns.length, wrap: true, height: 32, textColor: "#5c5c5a", alignVertical: "center" })],
+    [cell(`Motivos de espera: ${WAIT_REASONS.map((r, i) => `${i + 1}: ${r.name}`).join("; ")}. Los minutos son de reloj.`, { columnSpan: columns.length, wrap: true, height: 32, textColor: "#54657a", alignVertical: "center" })],
     [{ height: 36 }],
     [...sign("Entrega, nombre y firma", 2), null, null, null, ...sign("Recibe, nombre y firma", 4)],
   );

@@ -1,62 +1,12 @@
-import type { ReactNode } from "react";
+import { isDrawing } from "@/lib/drawings";
 
-import { isDrawing, type DrawingName } from "@/lib/drawings";
+/* eslint-disable @next/next/no-img-element -- ya van en WebP y en dos tamaños */
 
-/* Dibujos propios, en 200 × 160. Ninguno copia un producto real. */
-const K = "#1b1b1a", W = "#fff", A = "#f7a600", G = "#0b5a3c", R = "#b42318", S = "#8d918f", D = "#5c5f5e", B = "#1f5fa8", O = "#ee7a1c", T = "#3a3b3b";
-
-const Post = ({ x, y = 60 }: { x: number; y?: number }) => <path d={`M${x - 4} ${y}h8v${150 - y}h-8z`} fill={S} />;
-const Floor = ({ children }: { children?: ReactNode }) => <><path d="M0 150h200v10H0z" fill={T} opacity=".18" />{children}</>;
-/** Calzada en perspectiva, para lo que va sobre el pavimento. */
-const Road = ({ children }: { children: ReactNode }) => <><path d="M72 20h56l62 140H10z" fill={T} />{children}</>;
-const Rhomb = ({ x = 100, y = 58, r = 46, fill = A, children }: { x?: number; y?: number; r?: number; fill?: string; children?: ReactNode }) => (
-  <><path d={`M${x} ${y - r} ${x + r} ${y} ${x} ${y + r} ${x - r} ${y}z`} fill={fill} stroke={fill} strokeWidth="8" strokeLinejoin="round" /><path d={`M${x} ${y - r + 3} ${x + r - 3} ${y} ${x} ${y + r - 3} ${x - r + 3} ${y}z`} fill="none" stroke={K} strokeWidth="3" strokeLinejoin="round" />{children}</>
-);
-const Words = ({ x = 100, y, size = 20, fill = W, children }: { x?: number; y: number; size?: number; fill?: string; children: string }) => (
-  <text x={x} y={y} textAnchor="middle" fontFamily="var(--title)" fontWeight="700" fontSize={size} fill={fill}>{children}</text>
-);
-const Rail = ({ from, to, y = 78 }: { from: number; to: number; y?: number }) => (
-  <><path d={`M${from} ${y}H${to}v34H${from}z`} fill="#c4c9c7" /><path d={`M${from} ${y + 8}H${to}M${from} ${y + 26}H${to}`} stroke="#8f9693" strokeWidth="4" /><path d={`M${from} ${y + 17}H${to}`} stroke="#e6e9e8" strokeWidth="5" /></>
-);
-const Cone = ({ x, y = 150, s = 1 }: { x: number; y?: number; s?: number }) => (
-  <g transform={`translate(${x} ${y}) scale(${s})`}><path d="M-6-56h12L20-6h-40z" fill={O} /><path d="m-11-38h22l4 14h-30z" fill={W} /><path d="M-28-6h56V0h-56z" fill={K} /></g>
-);
-
-const ART: Record<DrawingName, ReactNode> = {
-  reglamentaria: <><Post x={100} /><path d="M81 14h38l27 27v38l-27 27H81L54 79V41z" fill={R} stroke={W} strokeWidth="4" /><Words y={70} size={30}>PARE</Words><Floor /></>,
-  preventiva: <><Post x={100} y={90} /><Rhomb><path d="M88 84V68c0-14 24-10 24-26M104 46l8-12 8 12" fill="none" stroke={K} strokeWidth="8" /></Rhomb><Floor /></>,
-  informativa: <><Post x={58} y={90} /><Post x={142} y={90} /><path d="M20 18h160v78H20z" fill={G} /><path d="M25 23h150v68H25z" fill="none" stroke={W} strokeWidth="3" /><Words x={86} y={52} size={24}>Centro</Words><Words x={86} y={80} size={24}>Puerto</Words><path d="M152 54V34m-8 8 8-9 8 9M142 73h20m-8-8 9 8-9 8" fill="none" stroke={W} strokeWidth="5" /><Floor /></>,
-  elevada: <><path d="M22 34h8v116h-8zM170 34h8v116h-8zM22 30h156v6H22zM22 44h156v5H22z" fill={S} /><path d="M40 22h54v44H40zM106 22h54v44h-54z" fill={G} stroke={W} strokeWidth="2.500" /><path d="M67 32v22m-8-9 8 9 8-9M133 32v22m-8-9 8 9 8-9" fill="none" stroke={W} strokeWidth="5" /><path d="M76 118h48l22 32H54z" fill={T} /><path d="M99 120h3v8h-3zM98 134h5v14h-5z" fill={W} /><Floor /></>,
-  calle: <><Post x={100} y={24} /><path d="M24 34h140v34H24z" fill={B} stroke={W} strokeWidth="3" /><Words x={94} y={58} size={20}>Jr. Los Sauces</Words><path d="M58 78h118v32H58z" fill={B} stroke={W} strokeWidth="3" /><Words x={117} y={101} size={20}>Cuadra 4</Words><Floor /></>,
-  obra: <><path d="m74 100-22 50M126 100l22 50" stroke={S} strokeWidth="6" /><Rhomb fill={O} y={60}><circle cx="96" cy="38" r="6" fill={K} /><path d="M92 48l-6 18 12 6-4 16M90 54l20 6M106 50l14 32M112 86c4-10 16-10 20 0z" stroke={K} strokeWidth="6" fill={K} /></Rhomb><Floor /></>,
-  poste: <><path d="M34 14h12v136H34zM90 34h20v116H90z" fill={W} stroke={D} strokeWidth="2" /><path d="M34 34h12v20H34zM34 74h12v20H34zM34 114h12v20H34zM90 60h20v22H90zM90 104h20v22H90z" fill={K} /><path d="M146 66h26l5 84h-36z" fill="#d5d3cc" stroke={D} strokeWidth="2" /><path d="M147 82h24l1 18h-26z" fill={A} /><Floor /></>,
-  cono: <><path d="M14 70h104v14H14zM14 96h104v14H14z" fill={W} stroke={D} strokeWidth="1.500" /><path d="m22 70h16L24 84h-10v-6zM56 70h16L58 84H42zM90 70h16L92 84H76zM22 96h16L24 110H14v-6zM56 96h16l-14 14H42zM90 96h16l-14 14H76z" fill={R} /><path d="M24 62h7v88h-7zM102 62h7v88h-7z" fill={D} /><Cone x={146} /><Cone x={178} s={0.6} /><Floor /></>,
-  pavimento: <Road><path d="M77 20h3L28 160H18zM120 20h3l59 140h-10z" fill={W} /><path d="M98 22h4l1 14h-6zM97 48h6l2 20h-10zM94 82h12l2 28H92zM90 126h20l3 34H87z" fill={A} /></Road>,
-  ciclovia: <Road><path d="M72 20h34l8 140H10z" fill={G} /><path d="M105 20h4l10 140h-8z" fill={W} /><g fill="none" stroke={W} strokeWidth="4"><ellipse cx="46" cy="114" rx="13" ry="10" /><ellipse cx="86" cy="114" rx="13" ry="10" /><path d="m46 114 12-22h20l8 22M58 92l12 22 10-22M76 84h10M52 92h12" /></g></Road>,
-  bahias: <><path d="M6 24h188v136H6z" fill={T} /><path d="M10 24v88M56 24v88M102 24v88M148 24v88M192 24v88" stroke={W} strokeWidth="4" /><path d="M66 34h26v62H66z" rx="6" fill="#d7dad9" /><path d="M69 46h20v12H69zM69 78h20v8H69z" fill="#7c8b93" /><Words x={33} y={82} size={34}>12</Words><Words x={125} y={82} size={34}>14</Words><path d="M157 40h26v44h-26z" fill={B} /><circle cx="168" cy="50" r="4" fill={W} /><path d="M168 56v12h9l3 8M164 60a9 9 0 1 0 11 13" fill="none" stroke={W} strokeWidth="3" /><path d="M30 138h120m-14-10 15 10-15 10" fill="none" stroke={A} strokeWidth="6" /></>,
-  cebra: <Road><path d="M63 40h74l3 8H60z" fill={W} /><path d="M46 70h14l-10 60H22zM70 70h14l-4 60H60zM94 70h12l2 60H92zM116 70h14l10 60h-20zM140 70h14l24 60h-28z" fill={W} /></Road>,
-  tacha: <><path d="M0 60h200v100H0z" fill={T} /><path d="M0 104h200v8H0z" fill={W} /><path d="M52 92 66 66h68l14 26-8 12H60z" fill="#f4f1e6" stroke={K} strokeWidth="2" /><path d="M62 92 72 74h56l10 18z" fill={A} /><path d="M72 80h56M68 86h64M84 74l-6 18M100 74v18M116 74l6 18" stroke="#c97f00" strokeWidth="2" /><path d="M100 56V26M70 58 54 32M130 58l16-26" stroke={A} strokeWidth="5" strokeLinecap="round" /></>,
-  barrera: <><path d="M8 82h184v10H8z" fill="#efeeea" /><path d="M8 92h184l0 24 0 34H8z" fill="#cfcdc6" /><path d="M8 118h184v32H8z" fill="#b9b7af" /><path d="M70 82v68M132 82v68" stroke={D} strokeWidth="2" /><path d="M22 98h32v9H22zM84 98h32v9H84zM146 98h32v9h-32z" fill={A} /><Floor /></>,
-  amortiguador: <><path d="M24 74c-14 0-14 60 0 60h12V74z" fill={A} /><path d="m18 84 16 14M14 100l20 18M16 118l14 14" stroke={K} strokeWidth="7" /><path d="M40 78h22v56H40zM68 78h22v56H68zM96 78h22v56H96z" fill="#e2b13c" stroke={K} strokeWidth="2" /><path d="M36 138h92v6H36zM124 70h70v80h-70z" fill={S} /><path d="M132 78h54v64h-54z" fill="#a9adab" /><Floor /></>,
-  guardavia: <><path d="M28 72h12v78H28zM94 72h12v78H94zM160 72h12v78h-12z" fill={D} /><Rail from={0} to={200} /><path d="M29 88h10v10H29zM161 88h10v10h-10z" fill={A} /><Floor /></>,
-  terminal: <><path d="M104 72h12v78h-12zM168 72h12v78h-12z" fill={D} /><Rail from={84} to={200} /><path d="M84 78v34L20 150H6z" fill="#b5bab8" /><path d="m84 95-70 53" stroke="#e6e9e8" strokeWidth="5" /><path d="M66 82h20v30H66z" fill={A} /><path d="m66 96 14-14h6v4l-20 20zM74 112l12-12v12z" fill={K} /><Floor /></>,
-  salida: <><path d="M16 42h168v76H16z" fill="#cfe8c4" /><path d="M22 48h156v64H22z" fill={G} /><circle cx="62" cy="62" r="6" fill="#dff5d3" /><path d="m60 72-10 14m10-14 12 8 8-4M58 72l2 16 12 6-2 14M59 88l-12 12-10-2" stroke="#dff5d3" strokeWidth="6" fill="none" /><path d="M84 54h22v52H84z" fill="#dff5d3" /><Words x={144} y={88} size={24} fill="#dff5d3">SALIDA</Words></>,
-  luminosa: <><path d="M60 8v26M140 8v26" stroke={D} strokeWidth="4" /><path d="M18 34h164v78H18z" fill="#ffe9a8" /><path d="M28 42h144v62H28z" fill={W} stroke={K} strokeWidth="3" /><path d="M48 73h32m-12-12 13 12-13 12" fill="none" stroke={R} strokeWidth="8" /><Words x={126} y={82} size={26} fill={R}>SALIDA</Words><path d="M40 122l-8 18M100 122v20M160 122l8 18" stroke={A} strokeWidth="4" strokeLinecap="round" /></>,
-  seguridad: <><path d="M14 20h52v52H14z" fill={W} stroke={D} /><circle cx="40" cy="46" r="20" fill="none" stroke={R} strokeWidth="6" /><path d="m27 33 27 27" stroke={R} strokeWidth="6" /><path d="M76 20h52v52H76z" fill={W} stroke={D} /><path d="M102 26 123 64H81z" fill={A} stroke={K} strokeWidth="3" /><path d="m104 38-8 14h12l-8 10" fill="none" stroke={K} strokeWidth="3" /><path d="M138 20h52v52h-52z" fill={W} stroke={D} /><circle cx="164" cy="46" r="22" fill={B} /><path d="M151 50a13 13 0 0 1 26 0zM148 50h32v4h-32z" fill={W} /><path d="M14 84h176v52H14z" fill={G} /><path d="M40 110h40m-14-14 15 14-15 14" fill="none" stroke={W} strokeWidth="8" /><Words x={136} y={118} size={22}>EVACUACIÓN</Words></>,
-  mineria: <><Post x={60} y={100} /><Post x={140} y={100} /><path d="M18 14h164v90H18z" fill={A} stroke={K} strokeWidth="4" /><path d="M34 70h12l6-24h46l8 24h22V54h16l10 16v14H34z" fill={K} /><circle cx="58" cy="86" r="11" fill={K} stroke={A} strokeWidth="3" /><circle cx="118" cy="86" r="11" fill={K} stroke={A} strokeWidth="3" /><path d="M56 38c10-14 26-14 38 0z" fill={D} /><Floor /></>,
-  tuberia: <><path d="M0 34h200v32H0zM0 96h200v32H0z" fill="#b9c0bd" /><path d="M0 40h200M0 102h200" stroke="#dfe4e2" strokeWidth="5" /><path d="M46 32h108v36H46z" fill={G} /><Words x={90} y={57} size={20}>AGUA</Words><path d="M122 50h20m-8-8 9 8-9 8" fill="none" stroke={W} strokeWidth="4" /><path d="M46 94h108v36H46z" fill={A} /><Words x={106} y={119} size={20} fill={K}>GAS</Words><path d="M84 112H62m8-8-9 8 9 8" fill="none" stroke={K} strokeWidth="4" /></>,
-  residuos: <><Rhomb y={76} r={60} fill={W}><path d="M100 76H46l54 54 54-54z" fill={K} /><path d="M82 60h36l-4-26h-6V24H92v10h-6z" fill="none" stroke={K} strokeWidth="4" /><path d="M96 46h8v8h-8z" fill={K} /><Words y={112} size={30}>8</Words></Rhomb></>,
-  orientacion: <><path d="M50 4v24M150 4v24" stroke={D} strokeWidth="4" /><path d="M16 28h168v60H16z" fill={B} /><Words x={48} y={75} size={48}>P</Words><path d="M78 40v36" stroke={W} strokeWidth="3" /><Words x={112} y={67} size={22}>Nivel 2</Words><path d="M148 58h22m-9-9 10 9-10 9" fill="none" stroke={W} strokeWidth="5" /><path d="M0 116h200v44H0z" fill={T} /><path d="M70 138h54m-12-10 13 10-13 10" fill="none" stroke={W} strokeWidth="6" /></>,
-  tope: <><path d="M0 120h200v40H0z" fill={T} opacity=".85" /><path d="M20 128 30 98h140l10 30z" fill={K} /><path d="m48 98-10 30H20l3-9 17-21zM86 98h20l-6 30H78zM138 98h20l6 30h-20z" fill={A} /><path d="M128 20c34 0 44 20 44 44v30h-34c0-20-20-26-30-20V30c0-8 10-10 20-10z" fill="#cdd2d0" /><circle cx="112" cy="78" r="22" fill={K} /><circle cx="112" cy="78" r="9" fill={S} /></>,
-  reductor: <><path d="M0 100h200v60H0z" fill={T} /><path d="M10 122c30-34 150-34 180 0z" fill={K} /><path d="M34 105c8-4 16-6 26-8l-8 25H26zM86 95h28l2 27H84zM140 97c10 2 18 4 26 8l8 17h-26z" fill={A} /><path d="M100 14 122 52H78z" fill={W} stroke={R} strokeWidth="5" strokeLinejoin="round" /><path d="M88 45c4-10 20-10 24 0z" fill={K} /><path d="M97 54h6v36h-6z" fill={S} /></>,
-  columna: <><path d="M62 0h76v150H62z" fill="#d9d7d0" /><path d="M118 0h20v150h-20z" fill="#bfbdb5" /><path d="M56 56h88v94H56z" fill={K} /><path d="m56 76 30-20h24L56 92zM56 120l88-58v18L56 138zM76 150l68-46v18l-42 28zM132 150l12-8v8z" fill={A} /><Floor /></>,
-  bolardo: <><path d="M36 34h16v110H36zM92 34h16v110H92zM148 34h16v110h-16z" fill={O} /><path d="M36 50h16v14H36zM36 76h16v14H36zM92 50h16v14H92zM92 76h16v14H92zM148 50h16v14h-16zM148 76h16v14h-16z" fill={W} /><path d="M26 142h36v8H26zM82 142h36v8H82zM138 142h36v8h-36z" fill={K} /><Floor /></>,
-  espejo: <><path d="M150 30h10v120h-10z" fill={S} /><path d="M112 66h44v8h-44z" fill={D} /><circle cx="84" cy="68" r="58" fill={O} /><circle cx="84" cy="68" r="50" fill="#cfe2ea" /><path d="M36 82c26-14 70-14 96 0-8 22-28 36-48 36S44 104 36 82z" fill={T} /><path d="M81 77h6l4 41H77z" fill={W} /><path d="M52 44c8-12 22-18 34-16" fill="none" stroke={W} strokeWidth="6" strokeLinecap="round" /><Floor /></>,
-  medicion: <><Post x={52} y={90} /><path d="M52 14 92 54 52 94 12 54z" fill={A} stroke={K} strokeWidth="3" /><path d="M46 74V60c0-10 12-8 12-20" fill="none" stroke={K} strokeWidth="6" /><path d="M104 40h64v46h-22l-6 44h-22l4-44h-18z" fill={K} /><path d="M118 48h42v22h-42z" fill="#cfe8c4" /><Words x={139} y={66} size={18} fill={K}>OK</Words><path d="M102 52 84 46M102 62H88" stroke={A} strokeWidth="4" strokeLinecap="round" /><Floor /></>,
-  instalacion: <><Post x={70} y={20} /><path d="M40 18h60v60H40z" fill={G} stroke={W} strokeWidth="3" /><path d="M58 62V46h22m-8-9 9 9-9 9" fill="none" stroke={W} strokeWidth="6" /><path d="M128 58h12v92h-12zM160 58h12v92h-12zM128 78h44v6h-44zM128 100h44v6h-44zM128 122h44v6h-44z" fill={S} /><circle cx="140" cy="24" r="9" fill="#e0b48c" /><path d="M129 22a11 11 0 0 1 22 0z" fill={A} /><path d="M130 36h22v34h-22z" fill={O} /><path d="M130 48h22" stroke={W} strokeWidth="5" /><path d="M132 42 104 50" stroke={O} strokeWidth="8" /><path d="M133 70h8v28h-8zM144 70h8v26h-8z" fill={K} /><Floor /></>,
-};
-
-/** Dibujo de un producto. Es decorativo: el nombre va siempre escrito al lado. */
-export function Drawing({ name }: { name: string }) {
-  return <svg className="drawing" viewBox="0 0 200 160" aria-hidden="true">{ART[isDrawing(name) ? name : "preventiva"]}</svg>;
+/** Imagen de un producto, hecha con modelos propios (`arte/renders.py`). Es decorativa: el nombre va siempre escrito al lado. */
+export function Drawing({ name, large }: { name: string; large?: boolean }) {
+  const file = `/dibujos/${isDrawing(name) ? name : "preventiva"}`;
+  return (
+    <img className="drawing" src={`${file}-420.webp`} srcSet={`${file}-420.webp 420w, ${file}-1000.webp 1000w`} sizes={large ? "(width < 900px) 92vw, 620px" : "(width < 900px) 46vw, 300px"}
+      width={1000} height={800} alt="" loading={large ? "eager" : "lazy"} decoding="async" />
+  );
 }
