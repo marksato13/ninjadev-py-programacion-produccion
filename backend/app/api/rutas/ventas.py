@@ -143,6 +143,7 @@ class QuoteOut(BaseModel):
     reason: str
     notes: str
     order: str | None
+    order_cancelled: bool
     lines: list[QuoteLineOut]
     subtotal: float
     tax: float
@@ -190,14 +191,14 @@ class ReadyOut(BaseModel):
 @router.get("/quotes")
 def quotes(db: Db, user: Reads) -> list[QuoteOut]:
     today = clock.now().date()
-    numbers = {o.id: o.number for o in pedidos.orders(db)}
+    orders = {o.id: o for o in pedidos.orders(db)}
     result = []
     for q in ventas.quotes(db):
-        sums = ventas.totals(q)
+        sums, order = ventas.totals(q), orders.get(q.order_id)
         result.append(QuoteOut(
             id=q.id, number=q.number, customer=q.customer.name, customer_id=q.customer_id, request_id=q.request_id, created_on=q.created_on,
             valid_until=q.valid_until, expired=q.status in ("borrador", "enviada") and q.valid_until < today, delivery_days=q.delivery_days,
-            tax_pct=float(q.tax_pct), status=q.status, reason=q.reason, notes=q.notes, order=numbers.get(q.order_id),
+            tax_pct=float(q.tax_pct), status=q.status, reason=q.reason, notes=q.notes, order=order.number if order else None, order_cancelled=bool(order and order.cancelled_on),
             lines=[QuoteLineOut.model_validate(l) for l in q.lines], subtotal=float(sums.subtotal), tax=float(sums.tax), total=float(sums.total),
         ))
     return result

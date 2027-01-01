@@ -60,7 +60,8 @@ def load(db: Session, now: datetime) -> Program:
     lines = {l.id: l for l in pedidos.lines(db)}
     area_codes = {a.id: (a.position, a.code) for a in nucleo.areas(db)}
     activities = {a.id: (a, t) for a, t in db.execute(select(Activity, ActivityType).join(ActivityType, ActivityType.id == Activity.type_id))}
-    rows = db.scalars(select(Block)).all()
+    # El trabajo de un pedido anulado sigue guardado, pero ya no ocupa a nadie.
+    rows = [b for b in db.scalars(select(Block)) if activities[b.activity_id][0].line_id in lines]
     open_days = [b.day for b in rows if lines[activities[b.activity_id][0].line_id].status != "entregado"]
     this_week = nucleo.monday(at.day)
     first = min([this_week, *(nucleo.monday(d) for d in open_days)])
@@ -120,7 +121,7 @@ def baseline(db: Session, program: Program) -> list[motor.Block]:
             id=str(b.id), activity=str(a.id), line=lines[a.line_id], area=codes[t.area_id], day=b.day, minutes=b.minutes,
             people=b.people, seq=a.position, per_batch=a.kind == "por_lote", slot=motor.Slot(b.slot_start, b.slot_end),
         )
-        for b, a, t in db.execute(query)
+        for b, a, t in db.execute(query) if a.line_id in lines
     ]
 
 
@@ -261,14 +262,38 @@ def save_baseline(db: Session, blocks: Iterable[motor.Block], slots: Mapping[str
     )
 
 
+def _live_order(db: Session, number: str) -> pedidos.Order:
+    order = next((o for o in pedidos.orders(db) if o.number == number), None)
+    if order is None:
+        raise not_found(f"el pedido «{number}»")
+    if order.cancelled_on:
+        raise RuleError(409, f"{number} se anuló el {order.cancelled_on:%d/%m/%Y}.")
+    return order
+
+
+def cancel_order(db: Session, user: Account, now: datetime, number: str, reason: str) -> nucleo.Change:
+    """Anula un pedido entero: libera su sitio en el programa y sus materiales. Lo trabajado queda en el registro.
+
+    Con algo ya entregado a almacén no se puede: ese producto existe y hay que decidir qué se hace con él.
+    """
+    _live_order(db, number)
+    lines = [l for l in pedidos.lines(db) if l.order == number]
+    if stored := next((l.code for l in lines if almacen.delivered(db, l.id)), None):
+        raise RuleError(409, f"{stored} ya tiene unidades en almacén: {number} no se puede anular.")
+    count = len(lines)
+    change = nucleo.record(db, user, "anulacion", f"{number} anulado: {count} O.P.P. {'sale' if count == 1 else 'salen'} del programa.", reason)
+    pedidos.cancel(db, number, reason, now.date())
+    almacen.release(db, [l.id for l in lines])
+    nucleo.check_rules(db)
+    return change
+
+
 def edit_order(
     db: Session, user: Account, now: datetime, number: str, *, quote: str | None, customer: str | None, priority: str | None,
     line_edits: Sequence[pedidos.LineEdit],
 ) -> nucleo.Change:
     """Corrige los datos de un pedido. No mueve el programa: si una fecha deja de cumplirse, se avisa (RN-07)."""
-    order = next((o for o in pedidos.orders(db) if o.number == number), None)
-    if order is None:
-        raise not_found(f"el pedido «{number}»")
+    order = _live_order(db, number)
     if priority is not None and priority != order.priority and not user.can("produccion.aprobar"):
         raise RuleError(403, "La prioridad la fija supervisión.")
     lines = {l.code: l for l in pedidos.lines(db)}
@@ -334,7 +359,8 @@ def save_type(db: Session, user: Account, *, type_id: int | None, area: str | No
 
 def work_on(db: Session, day: date) -> int:
     """Actividades programadas ese día."""
-    return db.scalar(select(func.count()).select_from(Block).where(Block.day == day)) or 0
+    live = [l.id for l in pedidos.lines(db)]
+    return db.scalar(select(func.count()).select_from(Block).join(Activity, Activity.id == Block.activity_id).where(Block.day == day, Activity.line_id.in_(live))) or 0
 
 
 # ---------- Reprogramar ----------
@@ -462,7 +488,9 @@ def _block(db: Session, block_id: int) -> tuple[Block, Activity, ActivityType, p
     ).one_or_none()
     if found is None:
         raise not_found("esa actividad en el programa")
-    line = next(l for l in pedidos.lines(db) if l.id == found[1].line_id)
+    line = next((l for l in pedidos.lines(db) if l.id == found[1].line_id), None)
+    if line is None:
+        raise RuleError(409, "El pedido de esa actividad se anuló.")
     return found[0], found[1], found[2], line
 
 

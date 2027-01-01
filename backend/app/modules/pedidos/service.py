@@ -34,11 +34,12 @@ class NewLine:
     family_id: int
 
 
-def lines(db: Session) -> list[Line]:
-    rows = db.execute(
-        select(OrderLine, CustomerOrder).join(CustomerOrder, CustomerOrder.id == OrderLine.order_id)
-        .order_by(CustomerOrder.id, OrderLine.id)
-    )
+def lines(db: Session, *, cancelled: bool = False) -> list[Line]:
+    """Las O.P.P. vivas. Con `cancelled`, también las de pedidos anulados: hace falta para nombrar lo que ya se registró con ellas."""
+    query = select(OrderLine, CustomerOrder).join(CustomerOrder, CustomerOrder.id == OrderLine.order_id)
+    if not cancelled:
+        query = query.where(CustomerOrder.cancelled_on.is_(None))
+    rows = db.execute(query.order_by(CustomerOrder.id, OrderLine.id))
     return [
         Line(
             id=l.id, code=l.code, order=o.number, product=l.product, quantity=l.quantity, family_id=l.family_id,
@@ -57,6 +58,7 @@ def line(db: Session, code: str) -> Line:
 
 
 def orders(db: Session) -> list[Order]:
+    """Todos, también los anulados: su número sigue ocupado."""
     return list(db.scalars(select(CustomerOrder).order_by(CustomerOrder.id)))
 
 
@@ -119,6 +121,11 @@ def edit(
             row.commercial_date = change.commercial if change.commercial != order.commercial_date else None
         if change.planned is not None:
             row.planned_date = change.planned if change.planned != order.planned_date else None
+
+
+def cancel(db: Session, number: str, reason: str, today: date) -> None:
+    order = db.scalars(select(CustomerOrder).where(CustomerOrder.number == number)).one()
+    order.cancelled_on, order.cancel_reason = today, reason
 
 
 def set_status(db: Session, line_id: int, *, started: bool, finished: bool, delivered: int) -> None:

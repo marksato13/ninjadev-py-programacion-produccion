@@ -193,6 +193,10 @@ class WaitIn(Input):
     expected: date
 
 
+class ReasonIn(Input):
+    reason: Text
+
+
 class DeliveryIn(Input):
     quantity: Annotated[int, Field(gt=0)]
     delivered: Annotated[int, Field(ge=0)] | None = None
