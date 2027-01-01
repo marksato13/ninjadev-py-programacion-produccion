@@ -11,8 +11,9 @@ const LENGTH: Record<Mood, number> = { rest: 0, hello: 1600, think: 900, done: 1
 /** El modelo sale de `arte/renders.py`. Devuelve `null` si el equipo no puede con 3D. */
 export async function mountRobot(host: HTMLElement, still: boolean, onLost: () => void): Promise<Robot | null> {
   const canvas = document.createElement("canvas");
-  /* Se pide el contexto aquí porque three escribe un error en la consola cuando no lo consigue. */
-  const context = canvas.getContext("webgl2", { alpha: true, antialias: true });
+  /* Se pide el contexto aquí porque three escribe un error en la consola cuando no lo consigue.
+     Sin tarjeta gráfica lo dibujaría el procesador y la página se congelaría más de un segundo: ahí se queda el retrato. */
+  const context = canvas.getContext("webgl2", { alpha: true, antialias: true, failIfMajorPerformanceCaveat: true });
   if (!context) return null;
   const { scene: robot } = await new GLTFLoader().loadAsync("/mascota/robot.glb");
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
@@ -32,6 +33,7 @@ export async function mountRobot(host: HTMLElement, still: boolean, onLost: () =
   const camera = new PerspectiveCamera(26, 1, 0.1, 30);
   camera.position.set(0, 1.45, 4.5);
   camera.lookAt(0, 1.32, 0);
+  await renderer.compileAsync(scene, camera);
 
   const named = (name: string) => robot.getObjectByName(name)!;
   const body = named("robot"), head = named("cabeza"), left = named("brazo-izq"), right = named("brazo-der"), eyes = [named("ojo-izq"), named("ojo-der")];
