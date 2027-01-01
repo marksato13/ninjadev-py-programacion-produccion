@@ -28,15 +28,23 @@ def delivered(db: Session, line_id: int) -> int:
     return db.scalar(select(func.coalesce(func.sum(Delivery.quantity), 0)).where(Delivery.line_id == line_id)) or 0
 
 
-def register(db: Session, user: Account, line: Line, quantity: int, today: date, *, seen: int | None = None) -> nucleo.Change:
-    """Entrega parcial de hoy (RF-14)."""
+def register(db: Session, user: Account, line: Line, quantity: int, today: date, *, ready: int, seen: int | None = None, reason: str = "") -> nucleo.Change:
+    """Entrega parcial de hoy (RF-14). `ready` son las unidades terminadas según el avance: pasar de ahí lo autoriza supervisión con un motivo."""
     done = delivered(db, line.id)
     if seen is not None and seen != done:
         raise RuleError(409, f"{line.code} ya lleva {done} entregadas, no {seen}. Revisa si esta entrega ya está anotada.")
     missing = line.quantity - done
     if quantity > missing:
         raise RuleError(409, f"Faltan {missing} por entregar de {line.code}." if missing else f"{line.code} ya está entregada.")
-    change = nucleo.record(db, user, "entrega", f"{line.code}: {quantity} entregadas a almacén.")
+    summary, free = f"{line.code}: {quantity} entregadas a almacén", max(0, ready - done)
+    if quantity <= free:
+        change = nucleo.record(db, user, "entrega", f"{summary}.")
+    elif not user.can("produccion.aprobar"):
+        raise RuleError(409, f"Según el avance anotado se pueden entregar {free} de {line.code}. Anota lo que falte, o pide a supervisión que autorice la entrega.")
+    elif not reason:
+        raise RuleError(409, f"Según el avance anotado se pueden entregar {free} de {line.code}. Para entregar más, escribe el motivo.")
+    else:
+        change = nucleo.record(db, user, "entrega", f"{summary} con autorización: el avance anotado daba para {free}.", reason)
     add(db, line.id, quantity, today)
     return change
 

@@ -240,3 +240,5 @@ class DeliveryIn(Input):
     quantity: Annotated[int, Field(gt=0)]
     delivered: Annotated[int, Field(ge=0)] | None = None
     """Lo ya entregado según quien registra. Si no coincide se rechaza: evita anotar dos veces la misma entrega."""
+    reason: Optional = ""
+    """Por qué se entrega más de lo que respalda el avance. Solo lo puede autorizar supervisión."""

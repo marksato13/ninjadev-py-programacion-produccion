@@ -134,7 +134,7 @@ Se elige la actividad, el motivo y cuándo se resolvería. «Otro» pide explica
 
 ### CU-09 · Entregar a almacén
 
-Se anota la cantidad de hoy. No se puede entregar más de lo que falta, ni siquiera si dos personas guardan a la vez. Al completar la cantidad, la O.P.P. queda entregada.
+Se anota la cantidad de hoy. No se puede entregar más de lo que falta, ni siquiera si dos personas guardan a la vez. Tampoco más de lo que está terminado según el avance anotado, salvo que supervisión lo autorice con un motivo, que queda en el registro (provisional, pregunta 28). Al completar la cantidad, la O.P.P. queda entregada.
 
 ### CU-11 · Deshacer
 

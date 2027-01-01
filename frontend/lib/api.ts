@@ -97,7 +97,7 @@ export function toSnapshot(api: ApiPlan): Snapshot {
       orders: api.orders.map((o, i) => ({ id: o.number, priority: o.priority, color: orderColor(i), quote: o.quote, customer: o.customer })),
       opps: api.lines.map((l) => ({
         id: l.code, order: l.order, product: l.product, qty: l.quantity, family: l.family, state: l.status,
-        commercial: l.commercial, planned: l.planned, deliveries: l.deliveries.map((d) => ({ day: d.day, qty: d.quantity })),
+        commercial: l.commercial, planned: l.planned, deliveries: l.deliveries.map((d) => ({ day: d.day, qty: d.quantity })), finished: l.finished,
       })),
       tasks: toTasks(api.blocks, day),
       baseline: toTasks(api.baseline, day),

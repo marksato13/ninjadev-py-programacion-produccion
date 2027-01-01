@@ -50,6 +50,7 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
     with_blocks = {b.line for b in p.blocks}
     # RN-12: lo entregado sale de la vista cuando ya no tiene trabajo en los días que se enseñan.
     lines = [l for l in program.lines.values() if l.status != "entregado" or l.code in with_blocks]
+    finished = planificacion.finished(db, lines)
     orders = {l.order for l in lines}
     codes = {l.code for l in lines}
     this_week = nucleo.monday(program.now.day)
@@ -70,7 +71,7 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
             out.LineOut(
                 code=l.code, order=l.order, product=l.product, quantity=l.quantity, family=family[l.family_id],
                 status=l.status, commercial=l.commercial, planned=l.planned,  # type: ignore[arg-type]
-                deliveries=[out.DeliveryOut(day=day, quantity=n) for day, n in delivered.get(l.id, [])],
+                deliveries=[out.DeliveryOut(day=day, quantity=n) for day, n in delivered.get(l.id, [])], finished=finished[l.id],
             )
             for l in lines
         ],

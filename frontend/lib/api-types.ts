@@ -2077,6 +2077,11 @@ export interface components {
             quantity: number;
             /** Delivered */
             delivered?: number | null;
+            /**
+             * Reason
+             * @default
+             */
+            reason: string;
         };
         /** DeliveryOut */
         DeliveryOut: {
@@ -2634,6 +2639,8 @@ export interface components {
             planned: string;
             /** Deliveries */
             deliveries: components["schemas"]["DeliveryOut"][];
+            /** Finished */
+            finished: number;
         };
         /** LogOut */
         LogOut: {

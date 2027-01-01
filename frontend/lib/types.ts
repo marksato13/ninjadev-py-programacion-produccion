@@ -28,6 +28,8 @@ export type Opp = {
   planned: string;
   /** Entregas parciales a almacén (RF-14). */
   deliveries: { day: string; qty: number }[];
+  /** Unidades terminadas según el avance. Lo calcula el servidor: hasta ahí se entrega sin autorización. */
+  finished: number;
 };
 
 /** Minutos de turno desde la apertura. */

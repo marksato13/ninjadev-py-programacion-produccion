@@ -15,6 +15,7 @@ from app.modules.avance import service as avance
 from app.modules.cuentas.service import Account
 from app.modules.nucleo import service as nucleo
 from app.modules.pedidos import service as pedidos
+from app.motor import entregas
 from app.motor import plan as motor
 from app.motor.reprogramar import Mode, Request, Simulation, fit_new, reschedule
 
@@ -520,6 +521,20 @@ def refresh_status(db: Session, line_id: int) -> None:
         db, line_id, started=any(pct), finished=bool(pct) and all(p == 100 for p in pct),
         delivered=almacen.delivered(db, line_id),
     )
+
+
+def finished(db: Session, lines: Iterable[pedidos.Line]) -> dict[int, int]:
+    """Unidades terminadas de cada O.P.P. según el avance anotado."""
+    wanted = {l.id: l.quantity for l in lines}
+    done = avance.progress(db)
+    activities = db.scalars(select(Activity).where(Activity.line_id.in_(wanted))).all()
+    blocks: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    for b in db.scalars(select(Block).where(Block.activity_id.in_([a.id for a in activities]))):
+        blocks[b.activity_id].append((b.minutes, done[b.id].pct if b.id in done else 0))
+    work: dict[int, list[entregas.Work]] = defaultdict(list)
+    for a in activities:
+        work[a.line_id].append(entregas.Work(a.type_id, a.units or wanted[a.line_id], tuple(blocks[a.id])))
+    return {id_: entregas.finished(quantity, work[id_]) for id_, quantity in wanted.items()}
 
 
 def _reason(db: Session, reason_id: int, detail: str) -> WaitReason:

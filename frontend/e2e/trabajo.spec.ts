@@ -55,6 +55,7 @@ test("rf01: filtros de la semana, vista por pedido y ficha", async ({ page }) =>
   await panel.getByRole("button", { name: "Registrar" }).click();
   await expect(panel.getByText("Escribe un número entero entre 1 y 80.")).toBeVisible();
   await panel.getByLabel(/entrega parcial/).fill("30");
+  await panel.getByLabel(/^Motivo para entregar/).fill("El cliente recoge hoy");
   await panel.getByRole("button", { name: "Registrar" }).click();
   await expect(panel.getByText("30 de 80")).toBeVisible();
 });
@@ -219,6 +220,7 @@ test("rn08 y rf14: entregar lo que falta deja la O.P.P. entregada", async ({ pag
   await page.getByRole("button", { name: "OPP-0201" }).click();
   const panel = page.getByRole("dialog", { name: "OPP-0201" });
   await panel.getByLabel(/entrega parcial/).fill("20");
+  await panel.getByLabel(/^Motivo para entregar/).fill("El cliente recoge hoy");
   await panel.getByRole("button", { name: "Registrar" }).click();
   await expect(panel.getByText("40 de 40")).toBeVisible();
   await expect(panel.locator(".facts")).toContainText("Entregado");
@@ -271,9 +273,35 @@ test("rf14: si la entrega entró pero la respuesta se perdió, repetirla no la d
   const panel = page.getByRole("dialog", { name: "OPP-0201" });
   await page.route("**/deliveries", async (route) => { await route.fetch(); await route.fulfill({ status: 500, body: "" }); });
   await panel.getByLabel(/entrega parcial/).fill("5");
+  await panel.getByLabel(/^Motivo para entregar/).fill("El cliente recoge hoy");
   await panel.getByRole("button", { name: "Registrar" }).click();
   await expect(toast(page)).toContainText("No se sabe si el cambio se guardó");
   await expect(panel.getByText("25 de 40")).toBeVisible();
+});
+
+test("rf14: sin avance no se entrega, salvo que supervisión lo autorice con un motivo", async ({ page }) => {
+  const open = async (who: string) => {
+    await enter(page, "/sistema/programa", who);
+    await page.getByRole("button", { name: "Por pedido" }).click();
+    await page.getByRole("button", { name: "OPP-0201" }).click();
+    return page.getByRole("dialog", { name: "OPP-0201" });
+  };
+  const plans = await open("Planificación");
+  await expect(plans.getByText("todavía no hay unidades terminadas por entregar")).toBeVisible();
+  await plans.getByLabel(/entrega parcial/).fill("5");
+  await expect(plans.getByLabel(/^Motivo para entregar/)).toHaveCount(0);
+  await plans.getByRole("button", { name: "Registrar" }).click();
+  await expect(plans.getByText("pide a supervisión que lo autorice")).toBeVisible();
+
+  const supervises = await open("Supervisión");
+  await supervises.getByLabel(/entrega parcial/).fill("5");
+  await supervises.getByRole("button", { name: "Registrar" }).click();
+  await expect(supervises.getByText("Escribe el motivo.")).toBeVisible();
+  expect(await axeProblems(page)).toEqual([]);
+  await supervises.getByLabel(/^Motivo para entregar/).fill("El cliente recoge hoy");
+  await supervises.getByRole("button", { name: "Registrar" }).click();
+  await expect(toast(page)).toContainText("Entrega de 5 unidades de OPP-0201 registrada.");
+  await expect(supervises.getByText("25 de 40")).toBeVisible();
 });
 
 test("rnf02: al volver a una copia anterior, la pantalla abierta se pone al día", async ({ page, api }) => {

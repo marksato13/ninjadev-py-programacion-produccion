@@ -132,6 +132,32 @@ def test_rn06_un_codigo_con_barra_tambien_se_entrega(pla):
         "lines": [{"code": "0215/26", "product": "Poste", "quantity": 2, "family": "poste"}],
         "activities": [{"row": 1, "line": "0215/26", "quantity": 2, "area": "met", "name": "Corte", "minutes": 5, "kind": "por_unidad"}],
     }
-    ok(pla.post("/orders", json=order), 201)
+    block = next(b for b in ok(pla.post("/orders", json=order), 201)["plan"]["blocks"] if b["line"] == "0215/26")
+    ok(pla.put(f"/blocks/{block['id']}/progress", json={"pct": 100}))
     plan = ok(pla.post("/lines/0215%2F26/deliveries", json={"quantity": 2, "delivered": 0}), 201)["plan"]
     assert next(l for l in plan["lines"] if l["code"] == "0215/26")["status"] == "entregado"
+
+
+def test_rf14_no_se_entrega_mas_de_lo_que_respalda_el_avance(sup, pla, as_role):
+    """OPP-0201: 40 pedidas, 20 terminadas y esas 20 ya entregadas."""
+    path, more = "/lines/OPP-0201/deliveries", {"quantity": 5}
+    line = next(l for l in ok(pla.get("/plan"))["lines"] if l["code"] == "OPP-0201")
+    assert line["finished"] == 20 == sum(d["quantity"] for d in line["deliveries"])
+    for person in (pla, as_role("almacen")):
+        for body in (more, more | {"reason": "Me lo pidieron"}):
+            answer = person.post(path, json=body)
+            assert answer.status_code == 409 and "pide a supervisión" in answer.json()["detail"]
+    for body in (more, more | {"reason": "  "}):
+        assert "escribe el motivo" in sup.post(path, json=body).json()["detail"]
+    ok(sup.post(path, json=more | {"reason": "El cliente recoge hoy"}), 201)
+    change = ok(sup.get("/changes"))["changes"][0]
+    assert change["reason"] == "El cliente recoge hoy" and "con autorización: el avance anotado daba para 0" in change["summary"]
+
+
+def test_rf14_al_anotar_el_avance_se_puede_entregar(pla):
+    plan = ok(pla.get("/plan"))
+    for block in [b for b in plan["blocks"] if b["line"] == "OPP-0201"]:
+        plan = ok(pla.put(f"/blocks/{block['id']}/progress", json={"pct": 100}))["plan"]
+    assert next(l for l in plan["lines"] if l["code"] == "OPP-0201")["finished"] == 40
+    ok(pla.post("/lines/OPP-0201/deliveries", json={"quantity": 20, "reason": "No hacía falta"}), 201)
+    assert ok(pla.get("/changes"))["changes"][0]["reason"] == "", "con avance suficiente no es una excepción"

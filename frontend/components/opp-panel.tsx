@@ -19,12 +19,17 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const edits = can(user, "produccion.editar");
   const [qty, setQty] = useState("");
   const [error, setError] = useState("");
+  const [reason, setReason] = useState("");
+  const [reasonError, setReasonError] = useState("");
   const opp = plan.opps.find((o) => o.id === id);
   if (!opp) return null;
   const order = plan.orders.find((o) => o.id === opp.order)!;
   const tasks = plan.tasks.filter((t) => t.opp === id).sort((a, b) => a.day - b.day || a.seq - b.seq);
   const finish = finishDay(plan.tasks, id);
   const missing = opp.qty - delivered(opp);
+  const free = Math.min(missing, Math.max(0, opp.finished - delivered(opp)));
+  const beyond = Number(qty) > free && Number(qty) <= missing;
+  const authorizes = isSupervisor(user);
   const stored = plan.opps.some((o) => o.order === opp.order && delivered(o) > 0);
 
   const register = async () => {
@@ -33,12 +38,22 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
       setError(`Escribe un número entero entre 1 y ${missing}.`);
       return;
     }
+    if (beyond && !authorizes) {
+      setError(`Según el avance se pueden entregar ${free}. Anota lo que falte, o pide a supervisión que lo autorice.`);
+      return;
+    }
     setError("");
+    const why = reason.trim();
+    setReasonError(beyond && !why ? "Escribe el motivo." : "");
+    if (beyond && !why) return;
     const saved = await commit({
-      path: `/lines/${encodeURIComponent(id)}/deliveries`, body: { quantity: value, delivered: delivered(opp) },
+      path: `/lines/${encodeURIComponent(id)}/deliveries`, body: { quantity: value, delivered: delivered(opp), reason: beyond ? why : "" },
       message: `Entrega de ${plural(value, "unidad", "unidades")} de ${id} registrada.`,
     });
-    if (saved) setQty((now) => (now === qty ? "" : now));
+    if (saved) {
+      setQty((now) => (now === qty ? "" : now));
+      setReason("");
+    }
   };
 
   return (
@@ -63,15 +78,22 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
           </dl>
           {missing > 0 && can(user, "produccion.editar", "almacen.editar") ? (
             <form className="stack tight" onSubmit={(e) => { e.preventDefault(); void register(); }} noValidate>
-              {opp.state === "pendiente" ? <p className="muted" id="delivery-hint">{id} no tiene avance anotado. Revisa que de verdad esté terminado lo que entregas.</p> : null}
               <div className="field">
                 <label htmlFor="delivery">Registrar una entrega parcial de hoy</label>
                 <div className="row nowrap">
-                  <input id="delivery" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? "delivery-error" : opp.state === "pendiente" ? "delivery-hint" : undefined} />
+                  <input id="delivery" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? "delivery-hint delivery-error" : "delivery-hint"} />
                   <button className="btn">Registrar</button>
                 </div>
+                <p className="muted" id="delivery-hint">{free ? `Según el avance anotado se pueden entregar ${free}.` : "Según el avance anotado, todavía no hay unidades terminadas por entregar."}</p>
                 {error ? <p className="error" id="delivery-error" role="alert">{error}</p> : null}
               </div>
+              {beyond && authorizes ? (
+                <div className="field">
+                  <label htmlFor="delivery-reason">Motivo para entregar sin avance suficiente</label>
+                  <textarea id="delivery-reason" rows={2} maxLength={200} value={reason} onChange={(e) => setReason(e.target.value)} aria-invalid={reasonError ? true : undefined} aria-describedby={reasonError ? "delivery-reason-error" : undefined} />
+                  {reasonError ? <p className="error" id="delivery-reason-error" role="alert">{reasonError}</p> : null}
+                </div>
+              ) : null}
             </form>
           ) : null}
           <section>

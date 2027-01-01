@@ -94,7 +94,8 @@ def edit_order(number: str, data: body.OrderEditIn, db: Writer, user: Planner) -
 @router.post("/lines/{code:path}/deliveries", status_code=201, tags=["almacén"])
 def deliver(code: str, data: body.DeliveryIn, db: Writer, user: Receiver) -> out.ChangeOut:
     line = pedidos.line(db, code)
-    change = almacen.register(db, user, line, data.quantity, clock.now().date(), seen=data.delivered)
+    ready = planificacion.finished(db, [line])[line.id]
+    change = almacen.register(db, user, line, data.quantity, clock.now().date(), ready=ready, seen=data.delivered, reason=data.reason)
     planificacion.refresh_status(db, line.id)
     return done(db, user, change)
 

@@ -86,7 +86,7 @@ def test_rnf03_deshacer_devuelve_el_programa_exacto(sup):
     before = ok(sup.get("/plan"))
     for change in (
         lambda: confirm(sup, "extra"),
-        lambda: sup.post("/lines/OPP-0206/deliveries", json={"quantity": 5}),
+        lambda: sup.post("/lines/OPP-0206/deliveries", json={"quantity": 5, "reason": "Urgente"}),
         lambda: sup.put("/blocks/1/progress", json={"pct": 40, "minutes": 12.5, "reason": 1}),
     ):
         done = change()
@@ -185,7 +185,7 @@ def test_rn09_las_horas_extra_se_guardan_aparte(pla):
 
 def test_el_ejemplo_se_restaura_y_nunca_borra_pedidos_reales(sup, pla, sql, connection, now):
     assert pla.post("/demo/reset").status_code == 403
-    ok(sup.post("/lines/OPP-0206/deliveries", json={"quantity": 5}), 201)
+    ok(sup.post("/lines/OPP-0206/deliveries", json={"quantity": 5, "reason": "Urgente"}), 201)
     before = ok(sup.get("/plan/version"))["version"]
     plan = ok(sup.post("/demo/reset"))["plan"]
     assert plan["version"] > before
@@ -199,7 +199,7 @@ def test_el_ejemplo_se_restaura_y_nunca_borra_pedidos_reales(sup, pla, sql, conn
 
 def test_rn12_el_plan_original_solo_trae_ordenes_que_se_estan_viendo(sup, sql, monkeypatch):
     """Lo entregado antes de tiempo sale de la vista también en el plan original."""
-    ok(sup.post("/lines/OPP-0201/deliveries", json={"quantity": 20}), 201)
+    ok(sup.post("/lines/OPP-0201/deliveries", json={"quantity": 20, "reason": "Urgente"}), 201)
     sql("UPDATE baseline_blocks SET day = '2026-12-08' WHERE activity_id IN "
         "(SELECT a.id FROM activities a JOIN order_lines l ON l.id = a.line_id WHERE l.code = 'OPP-0201')")
     sql("UPDATE order_lines SET status = 'entregado'")
