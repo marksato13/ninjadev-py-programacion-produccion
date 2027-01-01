@@ -128,3 +128,45 @@ def test_desde_el_servidor_solo_se_quita_a_quien_la_tiene(monkeypatch, engine, c
     monkeypatch.setattr(cli, "engine", lambda: engine)
     assert cli.main(["sin-codigo", "nadie"]) == 1 and cli.main(["sin-codigo", "ventas"]) == 1
     assert "no tiene la verificación" in capsys.readouterr().err
+
+
+# ---------- Cargos que la piden ----------
+
+def ask(client, role, asked=True):
+    granted = next(r for r in ok(client.get("/roles"))["roles"] if r["code"] == role)["permissions"]
+    return client.put(f"/roles/{role}/permissions", json={"permissions": granted, "second_factor": asked})
+
+
+def test_el_cargo_que_la_pide_no_hace_nada_hasta_activarla(client, sup, pla):
+    assert ok(pla.get("/plan")) and not ok(pla.get("/session"))["setup_pending"]
+    ok(ask(sup, "planificacion"))
+    assert "pide la verificación en dos pasos" in ok(sup.get("/changes"))["changes"][0]["summary"]
+    for late in (pla, enter(client, "planificacion")):
+        assert ok(late.get("/session"))["setup_pending"]
+        for path in ("/plan", "/plan/version", "/changes", "/catalog"):
+            assert late.get(path).status_code == 403, path
+        assert late.post("/orders", json={}).status_code == 403
+    secret = ok(pla.post("/session/second-factor", json={"current": "demo"}))["secret"]
+    ok(pla.put("/session/second-factor", json={"code": code(secret, 0)}))
+    assert not ok(pla.get("/session"))["setup_pending"] and ok(pla.get("/plan"))
+    assert pla.post("/session/second-factor/off", json={"current": "demo"}).status_code == 409, "no se la puede quitar"
+    ok(sup.delete(f"/users/{account(sup, 'planificacion')['id']}/second-factor"))
+    assert pla.get("/plan").status_code == 403, "con teléfono nuevo, la configura otra vez"
+    ok(ask(sup, "planificacion", False))
+    assert ok(pla.get("/plan"))
+
+
+def test_quien_administra_activa_la_suya_antes_de_pedirla_a_su_cargo(sup):
+    role = ok(sup.get("/session"))["role"]
+    assert ask(sup, role).status_code == 409
+    secret = ok(sup.post("/session/second-factor", json={"current": "demo"}))["secret"]
+    ok(sup.put("/session/second-factor", json={"code": code(secret, 0)}))
+    ok(ask(sup, role))
+    assert ok(sup.get("/plan"))
+
+
+def test_cambiar_permisos_sin_decir_nada_no_toca_los_dos_pasos(sup):
+    ok(ask(sup, "ventas"))
+    granted = next(r for r in ok(sup.get("/roles"))["roles"] if r["code"] == "ventas")["permissions"]
+    ok(sup.put("/roles/ventas/permissions", json={"permissions": granted}))
+    assert next(r for r in ok(sup.get("/roles"))["roles"] if r["code"] == "ventas")["second_factor"]

@@ -28,10 +28,13 @@ def token(request: Request) -> str:
 Token = Annotated[str, Depends(token)]
 
 
-def current_user(db: Db, value: Token) -> cuentas.Account:
+def current_user(request: Request, db: Db, value: Token) -> cuentas.Account:
     account = cuentas.account_of(db, value) if value else None
     if account is None:
         raise RuleError(401, "Tu sesión terminó. Vuelve a entrar.")
+    # Aquí y no en cada ruta: una ruta nueva también queda cerrada.
+    if account.setup_pending and request.scope["path"].split("/")[1] != "session":
+        raise RuleError(403, "Tu cargo pide la verificación en dos pasos. Recarga la página para activarla.")
     return account
 
 
@@ -54,11 +57,11 @@ Supervisor = Annotated[cuentas.Account, Depends(allow("produccion.aprobar", says
 Administrator = Annotated[cuentas.Account, Depends(allow("cuentas.editar", says="Las cuentas las lleva quien administra el sistema."))]
 
 
-def writer(db: Db, user: User, value: Token) -> Session:
+def writer(request: Request, db: Db, user: User, value: Token) -> Session:
     """Para cambiar algo: con sesión y de uno en uno."""
     nucleo.lock(db)
     # Mientras esperaba su turno pudieron darle de baja o cambiarle el cargo: eso cierra la sesión.
-    current_user(db, value)
+    current_user(request, db, value)
     return db
 
 

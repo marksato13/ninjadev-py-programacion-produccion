@@ -46,7 +46,7 @@ def test_la_lista_de_rutas_protegidas_esta_completa(client):
 
 def test_entrar_y_salir(client, sql):
     data = ok(client.post("/session", json={"user": " Supervision ", "password": "demo"}))
-    assert data["user"] | {"permissions": []} == {"user": "supervision", "name": "Supervision", "role": "supervision", "role_name": "Supervisión", "permissions": []}
+    assert data["user"] | {"permissions": []} == {"user": "supervision", "name": "Supervision", "role": "supervision", "role_name": "Supervisión", "permissions": [], "setup_pending": False}
     assert "produccion.aprobar" in data["user"]["permissions"]
     assert sql("SELECT count(*) FROM sessions WHERE token_hash = :t", t=data["token"]).scalar_one() == 0, "el testigo no se guarda"
     client.cookies.set("sesion", data["token"])

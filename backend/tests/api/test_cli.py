@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app import cli, clock, demo
+from app import cli, clock, demo, tareas
 from app.errors import RuleError
 
 
@@ -40,3 +40,12 @@ def test_la_contrasena_se_pide_sin_tener_la_base_abierta(monkeypatch):
     monkeypatch.setattr(cli, "engine", closed)
     monkeypatch.setattr("sys.stdin", io.StringIO("corta\n"))
     assert cli.main(["usuario", "ana", "Ana", "supervision"]) == 1
+
+
+def test_recien_instalado_las_tareas_no_escriben_y_el_ejemplo_entra(run, connection, sql):
+    sql(f"TRUNCATE {demo.CLEARED} RESTART IDENTITY")
+    sql("DELETE FROM settings WHERE key = 'demo'")
+    sql("DELETE FROM users")
+    with Session(connection, join_transaction_mode="create_savepoint") as session:
+        assert tareas.tick(session, clock.now()) == []
+    assert run(["ejemplo"]) == 0

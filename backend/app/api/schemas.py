@@ -87,6 +87,8 @@ class UserNewIn(Input):
 
 class PermissionsIn(Input):
     permissions: Annotated[set[Role], Field(max_length=60)]
+    second_factor: bool | None = None
+    """Si el cargo pide la verificación en dos pasos. Sin él, se queda como está."""
 
 
 class HolidayIn(Input):
@@ -109,6 +111,8 @@ class UserOut(BaseModel):
     role: str
     role_name: str
     permissions: list[str]
+    setup_pending: bool
+    """Su cargo pide la verificación en dos pasos y todavía no la activó: no puede hacer otra cosa."""
 
 
 class SessionOut(BaseModel):

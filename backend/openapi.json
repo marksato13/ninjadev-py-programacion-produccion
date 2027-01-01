@@ -8200,6 +8200,17 @@
       "maxItems": 60,
       "uniqueItems": true,
       "title": "Permissions"
+     },
+     "second_factor": {
+      "anyOf": [
+       {
+        "type": "boolean"
+       },
+       {
+        "type": "null"
+       }
+      ],
+      "title": "Second Factor"
      }
     },
     "additionalProperties": false,
@@ -9691,13 +9702,18 @@
       },
       "type": "array",
       "title": "Permissions"
+     },
+     "second_factor": {
+      "type": "boolean",
+      "title": "Second Factor"
      }
     },
     "type": "object",
     "required": [
      "code",
      "name",
-     "permissions"
+     "permissions",
+     "second_factor"
     ],
     "title": "RoleOut"
    },
@@ -10652,6 +10668,10 @@
       },
       "type": "array",
       "title": "Permissions"
+     },
+     "setup_pending": {
+      "type": "boolean",
+      "title": "Setup Pending"
      }
     },
     "type": "object",
@@ -10660,7 +10680,8 @@
      "name",
      "role",
      "role_name",
-     "permissions"
+     "permissions",
+     "setup_pending"
     ],
     "title": "UserOut"
    },

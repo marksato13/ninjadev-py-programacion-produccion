@@ -31,15 +31,22 @@ class Account:
     role: str
     role_name: str = ""
     permissions: frozenset[str] = frozenset()
+    setup_pending: bool = False
+    """Su cargo pide los dos pasos y aún no los activó: solo puede hacer eso."""
 
     def can(self, *permissions: str) -> bool:
         """Si tiene alguno de esos permisos."""
         return not self.permissions.isdisjoint(permissions)
 
 
+_HASHING = threading.BoundedSemaphore(4)
+"""Cada cálculo ocupa 16 MB. Muchas entradas a la vez esperan su turno en lugar de agotar la memoria."""
+
+
 def hash_password(password: str, salt: str | None = None) -> str:
     salt = salt or secrets.token_hex(16)
-    return f"{salt}:{hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32).hex()}"
+    with _HASHING:
+        return f"{salt}:{hashlib.scrypt(password.encode(), salt=salt.encode(), n=16384, r=8, p=1, dklen=32).hex()}"
 
 
 _DUMMY = hash_password(secrets.token_hex(16))
@@ -79,7 +86,8 @@ def _digest(token: str) -> str:
 
 def _account(db: Session, user: User) -> Account:
     granted = db.scalars(select(RolePermission.permission).join(Role, Role.id == RolePermission.role_id).where(Role.code == user.role))
-    return Account(user.id, user.username, user.name, user.role, _role(db, user.role).name, frozenset(granted) & PERMISSIONS.keys())
+    role = _role(db, user.role)
+    return Account(user.id, user.username, user.name, user.role, role.name, frozenset(granted) & PERMISSIONS.keys(), role.second_factor and not user.totp_on)
 
 
 def sign_in(db: Session, username: str, password: str, address: str, code: str = "") -> tuple[str, Account]:
@@ -188,6 +196,7 @@ class RoleInfo:
     code: str
     name: str
     permissions: tuple[str, ...]
+    second_factor: bool
 
 
 def roles(db: Session) -> list[RoleInfo]:
@@ -195,7 +204,7 @@ def roles(db: Session) -> list[RoleInfo]:
     for role_id, permission in db.execute(select(RolePermission.role_id, RolePermission.permission)):
         granted.setdefault(role_id, set()).add(permission)
     found = db.scalars(select(Role).order_by(Role.position))
-    return [RoleInfo(r.code, r.name, tuple(p for p in PERMISSIONS if p in granted.get(r.id, ()))) for r in found]
+    return [RoleInfo(r.code, r.name, tuple(p for p in PERMISSIONS if p in granted.get(r.id, ())), r.second_factor) for r in found]
 
 
 def set_permissions(db: Session, actor: Account, code: str, permissions: set[str]) -> None:
@@ -213,6 +222,17 @@ def set_permissions(db: Session, actor: Account, code: str, permissions: set[str
     have = set(db.scalars(select(RolePermission.permission).where(RolePermission.role_id == role.id)))
     db.add_all(RolePermission(role_id=role.id, permission=p) for p in sorted(permissions - have))
     db.flush()
+
+
+def ask_second_factor(db: Session, actor: Account, code: str, asked: bool) -> bool:
+    """Pide o deja de pedir los dos pasos a un cargo. Devuelve si cambió. Vale también para las sesiones ya abiertas."""
+    role = _role(db, code)
+    if role.second_factor == asked:
+        return False
+    if asked and actor.role == code and not db.get_one(User, actor.id).totp_on:
+        raise RuleError(409, "Activa primero tu propia verificación en dos pasos, desde tu nombre, arriba. Después pídela a tu cargo.")
+    role.second_factor = asked
+    return True
 
 
 def _strong(password: str) -> None:
@@ -317,7 +337,10 @@ def _without_second_factor(db: Session, user: User) -> None:
 
 
 def drop_second_factor(db: Session, account: Account, password: str) -> None:
-    _without_second_factor(db, _confirmed(db, account, password))
+    user = _confirmed(db, account, password)
+    if _role(db, user.role).second_factor:
+        raise RuleError(409, "Tu cargo pide la verificación en dos pasos. Si cambias de teléfono, pide a quien administra que te la quite y configúrala otra vez.")
+    _without_second_factor(db, user)
 
 
 def drop_second_factor_of(db: Session, actor: Account | None, user_id: int) -> str:

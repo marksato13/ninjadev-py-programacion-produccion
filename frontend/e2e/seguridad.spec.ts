@@ -98,3 +98,43 @@ test("rnf03: recuperar la contraseña con un enlace y entrar con código del tel
   await expect(other.getByText("A este enlace le falta una parte.")).toBeVisible();
   await context.close();
 });
+
+test("rnf03: un cargo que pide los dos pasos no entra hasta activarlos", async ({ page, browser, baseURL, api, expected }) => {
+  expected.errors.push(/4\d\d/);
+  const user = `obligada.${Date.now()}`;
+  await api("POST", "/users", { user, name: "Persona obligada", role: "mantenimiento", password: "clave-obligada-1" });
+  await enter(page, "/sistema/ajustes?vista=permisos", "Administración");
+  await page.getByLabel("Cargo", { exact: true }).selectOption({ label: "Mantenimiento" });
+  const box = page.getByRole("checkbox", { name: "Pedir la verificación en dos pasos" });
+  const save = page.getByRole("button", { name: "Guardar los permisos de Mantenimiento" });
+  await box.check();
+  await save.click();
+  await expect(toast(page)).toContainText("Mantenimiento: permisos guardados.");
+  expect(await axeProblems(page)).toEqual([]);
+
+  const context = await browser.newContext({ baseURL, viewport: { width: 390, height: 844 } });
+  const other = await context.newPage();
+  await other.goto("/sistema/mantenimiento");
+  await other.getByLabel("Usuario").fill(user);
+  await other.getByLabel("Contraseña", { exact: true }).fill("clave-obligada-1");
+  await other.getByLabel("Contraseña", { exact: true }).press("Enter");
+  await expect(other.getByRole("heading", { level: 1 })).toHaveText("Falta un paso");
+  expect(await axeProblems(other)).toEqual([]);
+  expect(await other.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  await other.getByRole("button", { name: "Configurar la verificación" }).click();
+  const dialog = other.getByRole("dialog");
+  await dialog.getByLabel("Tu contraseña actual").fill("clave-obligada-1");
+  await dialog.getByRole("button", { name: "Configurar mi teléfono" }).click();
+  await dialog.getByText("No puedo escanearlo").click();
+  const secret = (await dialog.locator("code.secret").innerText()).replaceAll(" ", "");
+  await dialog.getByLabel("Código de 6 números").fill(code(secret));
+  await dialog.getByRole("button", { name: "Activar" }).click();
+  await dialog.getByRole("button", { name: "Ya los guardé" }).click();
+  await expect(other.getByRole("heading", { level: 1 })).toHaveText("Mantenimiento");
+  await context.close();
+
+  /* Los cargos no son datos de ejemplo: se dejan como estaban. */
+  await box.uncheck();
+  await save.click();
+  await expect(save).toBeDisabled();
+});

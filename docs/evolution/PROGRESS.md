@@ -11,11 +11,11 @@ Estados: `VERIFICADO` (con pruebas que pasan), `EN CURSO`, `PENDIENTE`, `BLOQUEA
 | Documentación de la API fuera de internet y política de contenido | VERIFICADO | #138 |
 | Recuperar la contraseña con enlace de un solo uso | VERIFICADO | `test_acceso.py`, `seguridad.spec.ts` |
 | Verificación en dos pasos, con códigos de recuperación | VERIFICADO | `test_acceso.py`, `test_totp.py`, `seguridad.spec.ts` |
-| Exigir los dos pasos a cargos sensibles | PENDIENTE | |
+| Exigir los dos pasos a cargos sensibles | VERIFICADO | `test_acceso.py`, `seguridad.spec.ts`. Ningún cargo los pide de entrada |
 | Enviar el enlace por correo | PENDIENTE | Va con la cola de correo de P2 |
 | Cuenta de la base con permisos mínimos | VERIFICADO | `test_cuenta_de_la_base.py`, las 92 de navegador y ensayo con contenedores |
 | Restaurar la demostración, deshabilitado en el servidor | VERIFICADO | `test_cuenta_de_la_base.py` |
-| Límites de memoria y procesos de los contenedores | PENDIENTE | |
+| Límites y privilegios mínimos de los contenedores | VERIFICADO | Ensayo de la composición completa |
 | Copias cifradas fuera del servidor | BLOQUEADO | El adaptador local se puede preparar |
 | Modelo de amenazas y revisión de dependencias | PENDIENTE | |
 

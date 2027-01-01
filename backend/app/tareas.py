@@ -14,6 +14,7 @@ from app import clock, demo, models  # noqa: F401
 from app.db import engine
 from app.modules.correo import outlook
 from app.modules.correo import service as correo
+from app.modules.cuentas import service as cuentas
 from app.modules.nucleo import service as nucleo
 from app.modules.tablero import informes
 
@@ -26,6 +27,9 @@ logger = logging.getLogger("tareas")
 def tick(db: Session, now: datetime) -> list[str]:
     """Prepara la hoja, el aviso y el resumen que toquen, y borra los correos que pasaron su plazo. Devuelve qué preparó."""
     nucleo.lock(db)
+    # Recién instalado no hay quien lo lea, y lo que se escribiera impediría cargar el ejemplo.
+    if not cuentas.count_users(db):
+        return []
     correo.purge(db, now)
     done = []
     for kind in correo.TIMES:

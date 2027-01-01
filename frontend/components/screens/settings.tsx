@@ -487,13 +487,14 @@ function Permissions() {
     <section className="stack">
       <div className="toolbar card"><div className="field"><label htmlFor="pe-role">Cargo</label>
         <select id="pe-role" value={role.code} onChange={(e) => setChosen(e.target.value)}>{data.roles.map((r) => <option key={r.code} value={r.code}>{r.name}</option>)}</select></div></div>
-      <Grants key={`${role.code}|${role.permissions}`} role={role} all={data.permissions} own={role.code === user.role} />
+      <Grants key={`${role.code}|${role.permissions}|${role.second_factor}`} role={role} all={data.permissions} own={role.code === user.role} />
     </section>
   );
 }
 
 function Grants({ role, all, own }: { role: ApiRoles["roles"][number]; all: ApiRoles["permissions"]; own: boolean }) {
   const [on, setOn] = useState<ReadonlySet<string>>(new Set(role.permissions));
+  const [twoStep, setTwoStep] = useState(role.second_factor);
   const [saving, setSaving] = useState(false);
   const areas = [...new Set(all.map((p) => p.area))];
   const viewOf = (code: string) => { const view = `${code.split(".")[0]}.ver`; return view !== code && all.some((p) => p.code === view) ? view : null; };
@@ -509,11 +510,11 @@ function Grants({ role, all, own }: { role: ApiRoles["roles"][number]; all: ApiR
     }
     setOn(next);
   };
-  const dirty = on.size !== role.permissions.length || role.permissions.some((p) => !on.has(p));
+  const dirty = twoStep !== role.second_factor || on.size !== role.permissions.length || role.permissions.some((p) => !on.has(p));
   const save = async (event: FormEvent) => {
     event.preventDefault();
     setSaving(true);
-    await commit({ method: "PUT", path: `/roles/${role.code}/permissions`, body: { permissions: [...on] }, message: `${role.name}: permisos guardados.`, undoable: false });
+    await commit({ method: "PUT", path: `/roles/${role.code}/permissions`, body: { permissions: [...on], second_factor: twoStep }, message: `${role.name}: permisos guardados.`, undoable: false });
     setSaving(false);
   };
   return (
@@ -528,6 +529,11 @@ function Grants({ role, all, own }: { role: ApiRoles["roles"][number]; all: ApiR
             })}
           </fieldset>
         ))}
+        <fieldset className="card">
+          <legend>Seguridad</legend>
+          <label className="check"><input type="checkbox" checked={twoStep} onChange={() => setTwoStep(!twoStep)} />Pedir la verificación en dos pasos</label>
+          <p className="muted">Quien tenga este cargo no podrá usar el sistema hasta configurarla en su teléfono.</p>
+        </fieldset>
       </div>
       {own ? <p className="muted">Es tu propio cargo: no puedes quitarte la administración de las cuentas.</p> : null}
       <div className="row end"><button className="btn primary" disabled={saving || !dirty}>Guardar los permisos de {role.name}</button></div>

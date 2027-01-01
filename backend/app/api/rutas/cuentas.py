@@ -17,7 +17,7 @@ router = APIRouter()
 def user_out(account: cuentas.Account) -> body.UserOut:
     return body.UserOut(
         user=account.username, name=account.name, role=account.role, role_name=account.role_name,
-        permissions=[p for p in PERMISSIONS if account.can(p)],
+        permissions=[p for p in PERMISSIONS if account.can(p)], setup_pending=account.setup_pending,
     )
 
 
@@ -114,7 +114,7 @@ def drop_second_factor_of(account: Id, db: Writer, user: Administrator) -> out.C
 @router.get("/roles", tags=["cuentas"])
 def roles(db: Db, user: Administrator) -> out.RolesOut:
     return out.RolesOut(
-        roles=[out.RoleOut(code=r.code, name=r.name, permissions=list(r.permissions)) for r in cuentas.roles(db)],
+        roles=[out.RoleOut(code=r.code, name=r.name, permissions=list(r.permissions), second_factor=r.second_factor) for r in cuentas.roles(db)],
         permissions=[out.PermissionOut(code=code, area=area, label=label) for code, (area, label) in PERMISSIONS.items()],
     )
 
@@ -124,4 +124,7 @@ def set_permissions(role: str, data: body.PermissionsIn, db: Writer, user: Admin
     # El cambio se abre antes: así cada permiso que se da o se quita queda anotado con él.
     change = nucleo.record(db, user, "permisos", f"{cuentas.role_name(db, role)}: permisos cambiados.", area="cuentas")
     cuentas.set_permissions(db, user, role, data.permissions)
+    if data.second_factor is not None and cuentas.ask_second_factor(db, user, role, data.second_factor):
+        asks = "pide" if data.second_factor else "ya no pide"
+        change = nucleo.record(db, user, "permisos", f"{cuentas.role_name(db, role)}: {asks} la verificación en dos pasos.", area="cuentas")
     return done(db, user, change)
