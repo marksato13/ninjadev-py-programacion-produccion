@@ -7,6 +7,7 @@ import { useEffect, useRef } from "react";
 import { SITE_LINKS } from "@/lib/site";
 
 import { Icon } from "../icon";
+import { ThemeButton } from "../theme-button";
 
 export function SiteNav() {
   const path = usePathname();
@@ -20,6 +21,7 @@ export function SiteNav() {
     <>
       <nav className="site-nav" aria-label="Principal"><ul>{links}</ul></nav>
       <Link className="btn go site-quote" href="/contacto">Pedir cotización</Link>
+      <ThemeButton />
       <button type="button" className="icon-btn site-menu-btn" aria-label="Menú" popoverTarget="site-menu"><Icon name="menu" /></button>
       <div ref={panel} id="site-menu" popover="auto" className="site-menu">
         <nav aria-label="Menú"><ul>{links}</ul></nav>

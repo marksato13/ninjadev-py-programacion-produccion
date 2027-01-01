@@ -7,7 +7,7 @@ test("la web pública se ve sin sesión, en cualquier ancho y sin fallos de acce
   for (const path of PAGES) {
     await page.goto(path);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByText("Este sitio es una demostración con datos inventados")).toBeVisible();
+    await expect(page.getByText("Marcas y contacto inventados para la demostración")).toBeVisible();
     expect(await axeProblems(page), path).toEqual([]);
     for (const width of [360, 768, 1440]) {
       await page.setViewportSize({ width, height: 800 });
@@ -52,10 +52,54 @@ test("buscar un producto no exige tildes y dice cuando no hay nada", async ({ pa
   await expect(page.getByRole("link", { name: /^Señales para minería/ })).toBeVisible();
 });
 
-test("los faros enseñan la diferencia", async ({ page }) => {
+test("los faros se encienden al pasar el mouse, y también con el botón", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: "Apagar los faros" }).click();
+  await page.mouse.move(700, 20);
   await expect(page.getByRole("button", { name: "Encender los faros" })).toHaveAttribute("aria-pressed", "false");
+  await page.mouse.move(700, 400);
+  await expect(page.getByRole("button", { name: "Apagar los faros" })).toHaveAttribute("aria-pressed", "true");
+  await page.getByRole("button", { name: "Apagar los faros" }).press("Enter");
+  await expect(page.getByRole("button", { name: "Encender los faros" })).toBeVisible();
+});
+
+test("las marcas se pueden detener y WhatsApp abre con el mensaje escrito", async ({ page }) => {
+  await page.goto("/");
+  const moving = () => page.locator(".brands-track").evaluate((e) => getComputedStyle(e).animationPlayState);
+  await page.mouse.move(700, 20);
+  expect(await moving()).toBe("running");
+  await page.getByRole("button", { name: "Detener las marcas" }).press("Enter");
+  expect(await moving()).toBe("paused");
+  await expect(page.getByRole("link", { name: "Escríbenos por WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d*\?text=Hola/);
+});
+
+test("elegir una categoría no devuelve al principio de la página", async ({ page }) => {
+  await page.goto("/productos");
+  await page.evaluate(() => scrollTo(0, 250));
+  await page.getByRole("link", { name: "Señales de seguridad", exact: true }).click();
+  await expect(page.getByRole("status")).toHaveText("3 productos");
+  expect(await page.evaluate(() => scrollY)).toBeGreaterThan(200);
+});
+
+test("el modo oscuro se cambia con un clic, se recuerda y vale en la web, el acceso y el portal", async ({ page }) => {
+  test.slow();
+  await page.goto("/");
+  await page.getByRole("button", { name: "Cambiar a modo oscuro" }).click();
+  for (const path of PAGES) {
+    await page.goto(path);
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    expect(await axeProblems(page), path).toEqual([]);
+  }
+  await page.goto("/acceso");
+  expect(await axeProblems(page), "/acceso").toEqual([]);
+  await enter(page);
+  for (const path of ["/sistema", "/sistema/programa", "/sistema/avance", "/sistema/personas", "/sistema/hoja", "/sistema/pedidos", "/sistema/almacen", "/sistema/calidad"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    expect(await axeProblems(page), path).toEqual([]);
+  }
+  await page.getByRole("button", { name: "Cambiar a modo claro" }).click();
+  await page.reload();
+  await expect(page.locator("html")).not.toHaveAttribute("data-theme", "dark");
 });
 
 test("en el teléfono el menú se abre, navega y se cierra", async ({ page }) => {

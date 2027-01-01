@@ -13,7 +13,7 @@ type Value = string | number | Date | null;
 /** El formato del Excel es esta lista: cambiar el orden, el título o el ancho aquí cambia el archivo. */
 type Column<T> = { title: string; width: number; value: (item: T) => Value; align?: "center" | "right"; format?: string; fill?: boolean };
 
-const INK = "#0c1828", LINE = "#b3bfcd", AMBER = "#ffb300", ENTRY = "#fff5dc", BAND = "#e6ebf1";
+const INK = "#10142c", LINE = "#b8bed3", AMBER = "#ffb300", ENTRY = "#fff5dc", BAND = "#e9ebf4";
 const BORDER = { borderStyle: "thin", borderColor: LINE } as const;
 
 function cell(value: Value, style: Omit<CellObject, "value" | "type">): CellObject {
