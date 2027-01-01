@@ -16,7 +16,8 @@ Estados: `VERIFICADO` (con pruebas que pasan), `EN CURSO`, `PENDIENTE`, `BLOQUEA
 | Cuenta de la base con permisos mínimos | VERIFICADO | `test_cuenta_de_la_base.py`, las 92 de navegador y ensayo con contenedores |
 | Restaurar la demostración, deshabilitado en el servidor | VERIFICADO | `test_cuenta_de_la_base.py` |
 | Límites y privilegios mínimos de los contenedores | VERIFICADO | Ensayo de la composición completa |
-| Copias cifradas fuera del servidor | BLOQUEADO | El adaptador local se puede preparar |
+| Cifrar las copias para llevarlas fuera | VERIFICADO | CI, con una carpeta local. [Guía](../BACKUP_RESTORE.md) |
+| Copias fuera del servidor | BLOQUEADO | Falta elegir el destino |
 | Modelo de amenazas y revisión de dependencias | PENDIENTE | |
 
 ## P1

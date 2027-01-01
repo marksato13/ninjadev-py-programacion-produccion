@@ -16,3 +16,4 @@
 | 2027-01-01 | Restaurar el ejemplo no está disponible en el servidor | Lo pide el encargo (sección 26) y vacía también el registro de cambios |
 | 2027-01-01 | Como mucho cuatro contraseñas se calculan a la vez | Cada una ocupa 16 MB: con muchas entradas juntas se agotaba la memoria. Las demás esperan su turno |
 | 2027-01-01 | Las tareas automáticas no escriben hasta que haya cuentas | En una instalación nueva impedían cargar el ejemplo |
+| 2027-01-01 | Las copias que salen se cifran con un certificado público, con `openssl` | La clave que las abre no está en el servidor, y no hace falta instalar nada |
