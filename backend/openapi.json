@@ -236,6 +236,269 @@
     }
    }
   },
+  "/session/second-factor": {
+   "get": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Second Factor",
+    "operationId": "second_factor_session_second_factor_get",
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SecondFactorOut"
+        }
+       }
+      }
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Confirm Second Factor",
+    "operationId": "confirm_second_factor_session_second_factor_put",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/CodeIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/RecoveryCodesOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Start Second Factor",
+    "operationId": "start_second_factor_session_second_factor_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmPasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/SecondFactorStartOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/session/second-factor/off": {
+   "post": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Drop Second Factor",
+    "operationId": "drop_second_factor_session_second_factor_off_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ConfirmPasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/session/recovery": {
+   "post": {
+    "tags": [
+     "sesión"
+    ],
+    "summary": "Use Password Link",
+    "description": "Con un enlace de un solo uso. No abre sesión: se entra después, con la contraseña nueva.",
+    "operationId": "use_password_link_session_recovery_post",
+    "requestBody": {
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/NewPasswordIn"
+       }
+      }
+     },
+     "required": true
+    },
+    "responses": {
+     "204": {
+      "description": "Successful Response"
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/{account}/password-link": {
+   "post": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Password Link",
+    "operationId": "password_link_users__account__password_link_post",
+    "parameters": [
+     {
+      "name": "account",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Account"
+      }
+     }
+    ],
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/PasswordLinkOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
+  "/users/{account}/second-factor": {
+   "delete": {
+    "tags": [
+     "cuentas"
+    ],
+    "summary": "Drop Second Factor Of",
+    "operationId": "drop_second_factor_of_users__account__second_factor_delete",
+    "parameters": [
+     {
+      "name": "account",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "integer",
+       "minimum": 1,
+       "exclusiveMaximum": 2147483648,
+       "title": "Account"
+      }
+     }
+    ],
+    "responses": {
+     "200": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/roles": {
    "get": {
     "tags": [
@@ -4493,6 +4756,10 @@
      "active": {
       "type": "boolean",
       "title": "Active"
+     },
+     "second_factor": {
+      "type": "boolean",
+      "title": "Second Factor"
      }
     },
     "type": "object",
@@ -4501,7 +4768,8 @@
      "user",
      "name",
      "role",
-     "active"
+     "active",
+     "second_factor"
     ],
     "title": "AccountOut"
    },
@@ -5138,6 +5406,21 @@
     ],
     "title": "CloseIn"
    },
+   "CodeIn": {
+    "properties": {
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Code"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "code"
+    ],
+    "title": "CodeIn"
+   },
    "ConfirmIn": {
     "properties": {
      "line": {
@@ -5195,6 +5478,21 @@
      "version"
     ],
     "title": "ConfirmIn"
+   },
+   "ConfirmPasswordIn": {
+    "properties": {
+     "current": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Current"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "current"
+    ],
+    "title": "ConfirmPasswordIn"
    },
    "ContactIn": {
     "properties": {
@@ -7553,6 +7851,27 @@
     ],
     "title": "NeedOut"
    },
+   "NewPasswordIn": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Token"
+     },
+     "new": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "New"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "token",
+     "new"
+    ],
+    "title": "NewPasswordIn"
+   },
    "OpenLineOut": {
     "properties": {
      "code": {
@@ -7811,6 +8130,24 @@
      "new"
     ],
     "title": "PasswordIn"
+   },
+   "PasswordLinkOut": {
+    "properties": {
+     "token": {
+      "type": "string",
+      "title": "Token"
+     },
+     "minutes": {
+      "type": "integer",
+      "title": "Minutes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "token",
+     "minutes"
+    ],
+    "title": "PasswordLinkOut"
    },
    "PeopleIn": {
     "properties": {
@@ -9122,6 +9459,22 @@
     ],
     "title": "ReceivedOut"
    },
+   "RecoveryCodesOut": {
+    "properties": {
+     "codes": {
+      "items": {
+       "type": "string"
+      },
+      "type": "array",
+      "title": "Codes"
+     }
+    },
+    "type": "object",
+    "required": [
+     "codes"
+    ],
+    "title": "RecoveryCodesOut"
+   },
    "RequestIn": {
     "properties": {
      "name": {
@@ -9400,6 +9753,42 @@
     ],
     "title": "SalesOut"
    },
+   "SecondFactorOut": {
+    "properties": {
+     "on": {
+      "type": "boolean",
+      "title": "On"
+     },
+     "codes_left": {
+      "type": "integer",
+      "title": "Codes Left"
+     }
+    },
+    "type": "object",
+    "required": [
+     "on",
+     "codes_left"
+    ],
+    "title": "SecondFactorOut"
+   },
+   "SecondFactorStartOut": {
+    "properties": {
+     "secret": {
+      "type": "string",
+      "title": "Secret"
+     },
+     "uri": {
+      "type": "string",
+      "title": "Uri"
+     }
+    },
+    "type": "object",
+    "required": [
+     "secret",
+     "uri"
+    ],
+    "title": "SecondFactorStartOut"
+   },
    "SenderIn": {
     "properties": {
      "address": {
@@ -9610,6 +9999,12 @@
       "type": "string",
       "maxLength": 200,
       "title": "Password"
+     },
+     "code": {
+      "type": "string",
+      "maxLength": 40,
+      "title": "Code",
+      "default": ""
      }
     },
     "additionalProperties": false,

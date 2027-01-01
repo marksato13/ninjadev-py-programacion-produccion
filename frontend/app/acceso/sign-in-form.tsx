@@ -20,11 +20,21 @@ export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
   const [state, action, pending] = useActionState(signIn, {});
   const [visible, setVisible] = useState(false);
   const [caps, setCaps] = useState(false);
+  /* Controlada: al pedir el código se conserva, y tras un fallo se vacía. */
+  const [secret, setSecret] = useState("");
+  const [seen, setSeen] = useState(state);
   const password = useRef<HTMLInputElement>(null);
+  const code = useRef<HTMLInputElement>(null);
+
+  if (seen !== state) {
+    setSeen(state);
+    if (!state.needsCode) setSecret("");
+  }
 
   /* Tras un fallo el usuario se conserva: lo que hay que volver a escribir es la contraseña. */
   useEffect(() => {
-    if (state.error && state.user) password.current?.focus();
+    if (state.needsCode) (password.current?.value ? code : password).current?.focus();
+    else if (state.error && state.user) password.current?.focus();
   }, [state]);
 
   return (
@@ -38,7 +48,7 @@ export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
             <Icon name="user" />
             <input
               id="user" name="user" type="text" required autoComplete="username" autoCapitalize="none" spellCheck={false} maxLength={80}
-              defaultValue={state.user} key={state.user} aria-invalid={state.error ? true : undefined}
+              defaultValue={state.user} key={state.user} aria-invalid={state.error && !state.needsCode ? true : undefined}
             />
           </div>
         </div>
@@ -48,7 +58,7 @@ export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
             <Icon name="lock" />
             <input
               ref={password} id="password" name="password" type={visible ? "text" : "password"} required autoComplete="current-password" maxLength={200}
-              aria-invalid={state.error ? true : undefined} aria-describedby={[state.error && "signin-error", caps && "caps"].filter(Boolean).join(" ") || undefined}
+              value={secret} onChange={(e) => setSecret(e.target.value)} aria-invalid={state.error && !state.needsCode ? true : undefined} aria-describedby={[state.error && "signin-error", caps && "caps"].filter(Boolean).join(" ") || undefined}
               onKeyUp={(e) => setCaps(e.getModifierState("CapsLock"))} onBlur={() => setCaps(false)}
             />
             <button type="button" className="icon-btn" aria-pressed={visible} aria-label="Mostrar la contraseña" onClick={() => setVisible(!visible)}>
@@ -57,8 +67,18 @@ export function SignInForm({ demo, back }: { demo: boolean; back: string }) {
           </div>
           {caps ? <p className="hint" id="caps">Las mayúsculas están activadas.</p> : null}
         </div>
+        {state.needsCode ? (
+          <div className="field">
+            <label htmlFor="code">Código de verificación</label>
+            <input
+              ref={code} id="code" name="code" type="text" required autoComplete="one-time-code" autoCapitalize="none" spellCheck={false} maxLength={40}
+              aria-invalid={state.error ? true : undefined} aria-describedby={state.error ? "signin-error code-hint" : "code-hint"}
+            />
+            <p className="hint" id="code-hint">Los 6 números que muestra ahora tu app. Sin el teléfono, usa uno de tus códigos de recuperación.</p>
+          </div>
+        ) : null}
         <button className="btn go block" disabled={pending}>{pending ? "Entrando…" : "Entrar al portal"}</button>
-        <p className="hint">¿Olvidaste tu contraseña? Pide una nueva a quien administra el sistema.</p>
+        <p className="hint">¿Olvidaste tu contraseña? Pide un enlace a quien administra el sistema y pon tú la nueva.</p>
       </form>
       {demo ? (
         <section className="demo" aria-labelledby="demo-title">

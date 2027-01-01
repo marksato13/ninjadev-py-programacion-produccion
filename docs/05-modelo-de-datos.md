@@ -96,6 +96,8 @@ erDiagram
   roles ||--o{ users : "tiene"
   roles ||--o{ role_permissions : "permite"
   users ||--o{ sessions : "abre"
+  users ||--o{ recovery_codes : "guarda"
+  users ||--o| password_links : "recupera con"
   users ||--o{ changes : "hace"
   changes ||--o{ change_rows : "modifica"
   area_staffing {

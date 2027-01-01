@@ -1,4 +1,4 @@
-"""Órdenes de administración: `python -m app.cli usuario`, `baja` y `ejemplo`."""
+"""Órdenes de administración: `python -m app.cli usuario`, `baja`, `sin-codigo` y `ejemplo`."""
 
 import argparse
 import getpass
@@ -22,6 +22,8 @@ def main(argv: list[str] | None = None) -> int:
     user.add_argument("cargo", help="código del cargo: supervision, planificacion, ventas…")
     off = orders.add_parser("baja", help="desactiva una cuenta y cierra sus sesiones")
     off.add_argument("usuario")
+    plain = orders.add_parser("sin-codigo", help="quita la verificación en dos pasos a quien perdió el teléfono y sus códigos")
+    plain.add_argument("usuario")
     orders.add_parser("ejemplo", help="llena una base vacía con datos inventados y una cuenta por cargo con contraseña «demo»")
     args = parser.parse_args(argv)
 
@@ -47,6 +49,14 @@ def main(argv: list[str] | None = None) -> int:
                 print("Esa cuenta no existe.", file=sys.stderr)
                 return 1
             print(f"Cuenta «{args.usuario}» desactivada.")
+        elif args.order == "sin-codigo":
+            try:
+                name = cuentas.drop_second_factor_of(db, None, cuentas.user_id(db, args.usuario))
+            except RuleError as error:
+                print(error.detail, file=sys.stderr)
+                return 1
+            nucleo.record(db, None, "cuenta", f"Cuenta «{name}»: verificación en dos pasos quitada desde el servidor.", area="cuentas")
+            print(f"Cuenta «{name}»: ya entra solo con su contraseña.")
         else:
             if cuentas.count_users(db) and not demo.enabled(db):
                 print("La base ya tiene cuentas propias. No se tocó nada.", file=sys.stderr)
