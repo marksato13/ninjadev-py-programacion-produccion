@@ -3,6 +3,10 @@ import type { DrawingName } from "./drawings.ts";
 /** Contacto inventado: `.test` no existe en internet y los teléfonos son ceros. */
 export const CONTACT = { email: "ventas@sendalba.test", phone: "+51 000 000 000", address: "Av. Ejemplo 123, Lima", hours: "Lunes a viernes de 8:00 a 17:30" };
 
+/** Número con código de país y solo cifras. Vacío mientras no haya uno real: WhatsApp se abre con el mensaje escrito y cada quien elige el contacto. */
+const WHATSAPP = "";
+export const WHATSAPP_URL = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent("Hola, quiero cotizar una señal.")}`;
+
 export const SITE_LINKS = [
   { href: "/nosotros", label: "Nosotros" }, { href: "/productos", label: "Productos" }, { href: "/servicios", label: "Servicios" }, { href: "/blog", label: "Blog" }, { href: "/contacto", label: "Contacto" },
 ];

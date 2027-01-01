@@ -10,7 +10,7 @@ const DUOTONE = {
   eye: "eye", "eye-off": "eye-slash", trash: "trash", warning: "warning", info: "info", done: "check-circle", clock: "clock", phone: "phone", place: "map-pin",
   ruler: "ruler", beam: "headlights", "beam-off": "moon-stars", hourglass: "hourglass-medium", target: "target",
 };
-const BOLD = { search: "magnifying-glass", menu: "list", close: "x", left: "caret-left", right: "caret-right", check: "check", filter: "funnel-simple", plus: "plus", minus: "minus" };
+const BOLD = { search: "magnifying-glass", menu: "list", close: "x", left: "caret-left", right: "caret-right", check: "check", filter: "funnel-simple", plus: "plus", minus: "minus", moon: "moon", sun: "sun", pause: "pause", play: "play", whatsapp: "whatsapp-logo" };
 
 const assets = process.argv[2];
 const inner = (style, name) => readFileSync(join(assets, style, `${name}-${style}.svg`), "utf8").replace(/^[\s\S]*?<svg[^>]*>/, "").replace("</svg>", "").trim();

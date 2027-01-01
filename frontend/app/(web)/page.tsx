@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { Brands } from "@/components/site/brands";
 import { Drawing } from "@/components/site/drawing";
 import { NightRoad } from "@/components/site/night-road";
 import { Checks, ProductLink } from "@/components/site/pieces";
@@ -34,6 +35,7 @@ export default async function HomePage() {
           <div className="row"><Link className="btn go signal" href="/contacto">Pedir cotización</Link><Link className="btn go clear" href="/productos">Ver productos</Link></div>
         </div>
       </NightRoad>
+      <Brands />
 
       <section className="wrap sectors">
         <div className="section-head"><h2>Qué necesitas señalizar</h2><Link href="/productos">Ver los {catalog.products.length} productos</Link></div>

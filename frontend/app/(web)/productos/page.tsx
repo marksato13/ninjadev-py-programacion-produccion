@@ -28,15 +28,15 @@ export default async function ProductsPage({ searchParams }: { searchParams: Pro
       <GuideHead title={category?.name ?? "Productos"}>{category?.summary ?? "Elige una categoría o busca por nombre o por el lugar donde lo vas a usar."}</GuideHead>
       <div className="wrap catalog">
         <aside>
-          <Form action="/productos" className="catalog-search" role="search">
+          <Form action="/productos" scroll={false} className="catalog-search" role="search">
             {category ? <input type="hidden" name="categoria" value={category.code} /> : null}
             <div className="field"><label htmlFor="buscar">Buscar producto</label><input key={text} id="buscar" name="buscar" type="search" maxLength={80} defaultValue={text} /></div>
             <button className="btn primary">Buscar</button>
           </Form>
           <nav aria-label="Categorías">
             <ul>
-              <li><Link href={link("")} aria-current={category ? undefined : "page"}>Todas</Link></li>
-              {catalog.categories.map((c) => <li key={c.code}><Link href={link(c.code)} aria-current={category?.code === c.code ? "page" : undefined}>{c.name}</Link></li>)}
+              <li><Link href={link("")} scroll={false} aria-current={category ? undefined : "page"}>Todas</Link></li>
+              {catalog.categories.map((c) => <li key={c.code}><Link href={link(c.code)} scroll={false} aria-current={category?.code === c.code ? "page" : undefined}>{c.name}</Link></li>)}
             </ul>
           </nav>
         </aside>

@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 
 import { Logo } from "@/components/logo";
 import { Road } from "@/components/road";
+import { ThemeButton } from "@/components/theme-button";
 import { currentUser } from "@/lib/current-user";
 import { GREETING, plantClock, safeReturn, skyAt } from "@/lib/portal";
 import { isDemo } from "@/lib/session";
@@ -24,6 +25,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
         <p>El trabajo de la planta, del pedido a la entrega.</p>
       </section>
       <section className="gate">
+        <ThemeButton />
         <h1>{GREETING[sky]}</h1>
         <p className="gate-lead">{back === "/sistema" ? "Entra y mira qué toca hoy en tu área." : "Entra para seguir donde lo dejaste."}</p>
         <SignInForm demo={isDemo(process.env)} back={back} />
