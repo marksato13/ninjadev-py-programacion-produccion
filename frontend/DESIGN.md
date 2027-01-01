@@ -83,7 +83,7 @@ Son modelos 3D propios, hechos con Blender: sin fotos ajenas ni de la empresa.
 
 ## Asistente
 
-Un robot de obra con chaleco. Está quieto hasta que pasa algo: saluda, piensa o celebra, y vuelve a parar. Se carga al final; si el equipo no puede con 3D, se ve su retrato. Se puede apagar desde el menú de la cuenta.
+Un robot de obra con chaleco. Está quieto hasta que pasa algo: saluda, piensa o celebra, y vuelve a parar. Se carga al final; si el equipo no tiene aceleración gráfica, se ve su retrato, porque dibujarlo con el procesador congela la página. Se puede apagar desde el menú de la cuenta.
 
 ## Web pública
 
