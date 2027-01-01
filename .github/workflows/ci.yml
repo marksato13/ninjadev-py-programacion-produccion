@@ -97,6 +97,18 @@ jobs:
         run: |
           export PRODUCCION_POSTGRES=${{ job.services.postgres.id }} PRODUCCION_BASE=pruebas_e2e_0 PRODUCCION_RESPALDOS="$RUNNER_TEMP/respaldos"
           infra/respaldo.sh --probar
+          # Sale cifrada, se abre igual con su clave, y ni alterada ni con otra clave se abre.
+          cd "$RUNNER_TEMP"; mkdir fuera; G="$GITHUB_WORKSPACE/infra/copia-externa.sh"
+          for c in buena otra; do openssl req -x509 -newkey rsa:3072 -noenc -keyout $c.key -out $c.pem -days 2 -subj /CN=prueba 2> /dev/null; done
+          PRODUCCION_COPIA_EXTERNA="$PWD/fuera" PRODUCCION_COPIA_CERTIFICADO="$PWD/buena.pem" "$G"
+          C=$(ls fuera/*.cms); D=$(basename "$C" .cms)
+          no() { if "$@"; then echo "::error::Debia fallar: $*"; exit 1; fi; }
+          no grep -q PGDMP "$C"
+          no "$G" abrir "$C" otra.key
+          cp "$C" alterada.dump.cms; printf X | dd of=alterada.dump.cms bs=1 seek=5000 conv=notrunc 2> /dev/null
+          no "$G" abrir alterada.dump.cms buena.key; test ! -e alterada.dump
+          "$G" abrir "$C" buena.key; cmp "$D" "respaldos/$D"
+          cd "$GITHUB_WORKSPACE"
           infra/restaurar.sh "$(ls "$PRODUCCION_RESPALDOS"/*.dump)"
           psql "${TEST_DATABASE_URL%pruebas}pruebas_e2e_0" -Atc "SELECT count(*) FROM activities" | grep -v '^0$'
 

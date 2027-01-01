@@ -5,4 +5,8 @@ Requires=docker.service
 
 [Service]
 Type=oneshot
+# Donde van las copias cifradas. Sin el archivo, la copia externa queda apagada.
+EnvironmentFile=-/etc/produccion-copias.env
 ExecStart=/opt/produccion/infra/respaldo.sh --probar
+# Solo sale una copia que ya se pudo restaurar.
+ExecStart=/opt/produccion/infra/copia-externa.sh

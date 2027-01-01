@@ -5,7 +5,7 @@
 #   infra/respaldo.sh --probar       ademas la restaura en una base aparte y compara cada tabla
 #
 # Las copias quedan en la misma maquina: protegen de un error, no de perder el
-# servidor. Llevarlas a otro sitio es una decision pendiente.
+# servidor. De llevarlas a otro sitio se ocupa copia-externa.sh.
 
 set -euo pipefail
 
