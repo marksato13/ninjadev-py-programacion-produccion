@@ -15,6 +15,13 @@ export async function mountRobot(host: HTMLElement, still: boolean, onLost: () =
      Sin tarjeta gráfica lo dibujaría el procesador y la página se congelaría más de un segundo: ahí se queda el retrato. */
   const context = canvas.getContext("webgl2", { alpha: true, antialias: true, failIfMajorPerformanceCaveat: true });
   if (!context) return null;
+  /* Algunos navegadores no avisan de que dibujan por software: lo dice el nombre de la tarjeta. */
+  const info = context.getExtension("WEBGL_debug_renderer_info");
+  const card = String(context.getParameter(info ? info.UNMASKED_RENDERER_WEBGL : context.RENDERER));
+  if (/swiftshader|llvmpipe|softpipe|software|basic render/i.test(card)) {
+    context.getExtension("WEBGL_lose_context")?.loseContext();
+    return null;
+  }
   const { scene: robot } = await new GLTFLoader().loadAsync("/mascota/robot.glb");
   const renderer = new WebGLRenderer({ canvas, context, alpha: true, antialias: true });
   renderer.outputColorSpace = SRGBColorSpace;
