@@ -5791,6 +5791,12 @@
        }
       ],
       "title": "Delivered"
+     },
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "title": "Reason",
+      "default": ""
      }
     },
     "additionalProperties": false,
@@ -7083,6 +7089,10 @@
       },
       "type": "array",
       "title": "Deliveries"
+     },
+     "finished": {
+      "type": "integer",
+      "title": "Finished"
      }
     },
     "type": "object",
@@ -7095,7 +7105,8 @@
      "status",
      "commercial",
      "planned",
-     "deliveries"
+     "deliveries",
+     "finished"
     ],
     "title": "LineOut"
    },

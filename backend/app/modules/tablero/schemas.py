@@ -80,6 +80,8 @@ class LineOut(BaseModel):
     commercial: date
     planned: date
     deliveries: list[DeliveryOut]
+    finished: int
+    """Unidades terminadas según el avance anotado: hasta ahí se entrega sin autorización."""
 
 
 class SlotOut(BaseModel):

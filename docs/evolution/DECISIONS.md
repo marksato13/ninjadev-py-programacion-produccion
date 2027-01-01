@@ -19,3 +19,4 @@
 | 2027-01-01 | Las copias que salen se cifran con un certificado público, con `openssl` | La clave que las abre no está en el servidor, y no hace falta instalar nada |
 | 2027-01-01 | El CI falla si una dependencia tiene un fallo conocido | Puede parar un PR que no tiene la culpa. Es preferible a no enterarse |
 | 2027-01-01 | Se conserva `scrypt` | Está bien configurado. Argon2id añadiría una dependencia sin mejora clara |
+| 2027-01-01 | Una entrega que pasa de lo terminado se bloquea; supervisión la autoriza con un motivo, que queda en el registro | Encargo de Mark. Cómo pasar del avance a unidades es provisional: pregunta 28 |

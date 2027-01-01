@@ -7,7 +7,7 @@ Qué hace cada módulo hoy, con qué se prueba y qué le falta. Revisado el 2027
 | Acceso y cuentas | Entrar, dos pasos, recuperar la contraseña, cargos y permisos | `test_acceso`, `test_cuentas`, `test_permisos`, `seguridad.spec` | Enviar el enlace por correo | KEEP |
 | Pedidos | Registrar, pegar desde Excel, corregir, anular, entregar a almacén | `test_pedidos`, `test_anular`, `trabajo.spec` | Cerrar, suspender, reanudar y cambiar lo ya empezado | IMPLEMENT |
 | Programa | Repartir con dependencias, capacidad y feriados; reprogramar y comparar con el original | `tests/motor`, `test_programa`, `flujo.spec` | Secuencias por producto (pregunta abierta) | KEEP |
-| Hoja y avance | Hoja del día, avance, esperas y asistencia | `test_programa`, `trabajo.spec` | Bloquear la entrega sin avance | REFACTOR |
+| Hoja y avance | Hoja del día, avance, esperas y asistencia | `test_programa`, `test_entregas`, `trabajo.spec` | Confirmar cómo se cuentan las unidades terminadas (pregunta 28) | VERIFY |
 | Ventas | Solicitudes, clientes, contactos y cotizaciones | `test_ventas`, `ventas.spec` | Pasar de cotización a pedido enlazado con su cliente | IMPLEMENT |
 | Almacén | Materiales, entradas, salidas, reservas y necesidades | `test_almacen`, `abastecer.spec` | Lista de materiales por producto | IMPLEMENT |
 | Compras | Requerimientos, órdenes, recepción y proveedores | `test_almacen`, `abastecer.spec` | Comparar ofertas | IMPLEMENT |

@@ -11,7 +11,7 @@ from app.modules.cuentas.permisos import PERMISSIONS
 
 from .conftest import ok
 
-DELIVERY = ("POST", "/lines/OPP-0201/deliveries", {"quantity": 1})
+DELIVERY = ("POST", "/lines/OPP-0198/deliveries", {"quantity": 1})
 PEOPLE = ("PUT", "/areas/con/days/2026-12-02/present", {"people": 3})
 STAFF = ("POST", "/areas/con/staff", {"people": 5, "valid_from": "2026-12-02"})
 USERS = ("GET", "/users", None)

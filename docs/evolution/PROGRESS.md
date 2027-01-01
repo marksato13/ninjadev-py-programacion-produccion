@@ -27,7 +27,7 @@ Estados: `VERIFICADO` (con pruebas que pasan), `EN CURSO`, `PENDIENTE`, `BLOQUEA
 | Pieza | Estado | Prueba |
 |---|---|---|
 | Anular un pedido | VERIFICADO | `test_anular.py`, `trabajo.spec.ts` |
-| Bloquear la entrega sin avance, con excepción autorizada | PENDIENTE | Hoy solo avisa |
+| Bloquear la entrega sin avance, con excepción autorizada | VERIFICADO | `test_entregas.py`, `test_pedidos.py`, `trabajo.spec.ts`. Provisional: pregunta 28 |
 | Cerrar, suspender y reanudar un pedido | PENDIENTE | |
 | Cambiar cantidades y actividades | PENDIENTE | |
 | Cliente del pedido unido a la tabla de clientes | PENDIENTE | |
