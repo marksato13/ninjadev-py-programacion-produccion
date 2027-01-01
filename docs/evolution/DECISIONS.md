@@ -17,3 +17,5 @@
 | 2027-01-01 | Como mucho cuatro contraseñas se calculan a la vez | Cada una ocupa 16 MB: con muchas entradas juntas se agotaba la memoria. Las demás esperan su turno |
 | 2027-01-01 | Las tareas automáticas no escriben hasta que haya cuentas | En una instalación nueva impedían cargar el ejemplo |
 | 2027-01-01 | Las copias que salen se cifran con un certificado público, con `openssl` | La clave que las abre no está en el servidor, y no hace falta instalar nada |
+| 2027-01-01 | El CI falla si una dependencia tiene un fallo conocido | Puede parar un PR que no tiene la culpa. Es preferible a no enterarse |
+| 2027-01-01 | Se conserva `scrypt` | Está bien configurado. Argon2id añadiría una dependencia sin mejora clara |

@@ -136,3 +136,14 @@ test("administración publica un artículo y un producto, y se ven en la web", a
   await page.goto("/blog/articulo-de-ensayo");
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Esta página no existe");
 });
+
+test("contacto: sin la página lista, los datos no acaban en la dirección", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("/contacto");
+  await page.getByLabel("Nombre").fill("Persona inventada");
+  await page.getByRole("button", { name: "Enviar solicitud" }).click();
+  await page.getByLabel("Nombre").press("Enter");
+  await expect(page).toHaveURL(/\/contacto$/);
+  await context.close();
+});

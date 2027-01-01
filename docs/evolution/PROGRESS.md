@@ -18,7 +18,9 @@ Estados: `VERIFICADO` (con pruebas que pasan), `EN CURSO`, `PENDIENTE`, `BLOQUEA
 | Límites y privilegios mínimos de los contenedores | VERIFICADO | Ensayo de la composición completa |
 | Cifrar las copias para llevarlas fuera | VERIFICADO | CI, con una carpeta local. [Guía](../BACKUP_RESTORE.md) |
 | Copias fuera del servidor | BLOQUEADO | Falta elegir el destino |
-| Modelo de amenazas y revisión de dependencias | PENDIENTE | |
+| Modelo de amenazas y auditoría con herramientas | VERIFICADO | [Amenazas](../THREAT_MODEL.md), [auditoría](../audit/BASELINE_AUDIT.md), [deuda](../audit/TECHNICAL_DEBT.md) y [funciones](../audit/FEATURE_MATRIX.md) |
+| Rechazar órdenes de otra web y peticiones enormes | VERIFICADO | `test_permisos.py` y ensayo con la composición |
+| Limpieza del historial en GitHub | BLOQUEADO | La pide quien es dueño de la cuenta |
 
 ## P1
 
