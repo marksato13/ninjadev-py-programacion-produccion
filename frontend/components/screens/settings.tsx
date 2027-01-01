@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState, type FormEvent } from "react";
 
-import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiMailbox, type ApiRoles, type ApiType } from "@/lib/api";
+import { request, type ApiAccount, type ApiHistory, type ApiHoliday, type ApiMailbox, type ApiPasswordLink, type ApiRoles, type ApiType } from "@/lib/api";
 import { DAYS, isoLabel, NEXT, NOW } from "@/lib/calendar";
 import { plural } from "@/lib/format";
 import { fold } from "@/lib/portal";
@@ -375,7 +375,7 @@ function Accounts() {
                 <th scope="row">{a.user}{a.user === user.user ? <small>Tu cuenta</small> : null}</th>
                 <td data-label="Nombre">{a.name}</td>
                 <td data-label="Cargo">{names.get(a.role) ?? a.role}</td>
-                <td data-label="Estado"><Pill tone={a.active ? "ok" : "idle"} text={a.active ? "Activa" : "De baja"} /></td>
+                <td data-label="Estado"><Pill tone={a.active ? "ok" : "idle"} text={a.active ? "Activa" : "De baja"} />{a.second_factor ? <small>Con dos pasos</small> : null}</td>
                 <td><button type="button" className="btn small" onClick={() => setEditing(a)}>Editar<span className="sr"> {a.user}</span></button></td>
               </tr>
             ))}
@@ -385,6 +385,42 @@ function Accounts() {
       <p className="muted">Dar de baja una cuenta cierra sus sesiones al momento. Lo que hizo sigue en el registro con su nombre.</p>
       {editing ? <AccountDialog roles={[...names]} item={editing === "new" ? null : editing} own={editing !== "new" && editing.user === user.user} onClose={() => setEditing(null)} /> : null}
     </section>
+  );
+}
+
+/** Para quien olvidó la contraseña o perdió el teléfono. Quien administra no llega a saber la contraseña nueva. */
+function Recovery({ item }: { item: ApiAccount }) {
+  const [link, setLink] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [twoStep, setTwoStep] = useState(item.second_factor);
+  const create = async () => {
+    setBusy(true);
+    setError("");
+    try {
+      const { token } = await request<ApiPasswordLink>("POST", `/users/${item.id}/password-link`);
+      setLink(`${location.origin}/acceso/clave#${token}`);
+    } catch (problem) {
+      setError(problem instanceof Error ? problem.message : "No se pudo crear el enlace.");
+    }
+    setBusy(false);
+  };
+  return (
+    <div className="stack tight">
+      <div className="row">
+        <button type="button" className="btn small" disabled={busy} onClick={() => void create()}>{link ? "Crear otro enlace" : "Crear enlace de recuperación"}</button>
+        {twoStep ? <button type="button" className="btn small" onClick={async () => { if (await commit({ method: "DELETE", path: `/users/${item.id}/second-factor`, message: `${item.user} ya entra solo con su contraseña.`, undoable: false })) setTwoStep(false); }}>Quitar los dos pasos</button> : null}
+      </div>
+      {error ? <p className="error" role="alert">{error}</p> : null}
+      {link ? (
+        <div className="field">
+          <label htmlFor="ac-link">Enlace para {item.user}</label>
+          <input id="ac-link" readOnly value={link} onFocus={(e) => e.target.select()} />
+          <p className="hint">Sirve una vez y caduca en una hora. Dáselo solo a esa persona: quien lo tenga puede poner la contraseña.</p>
+          <button type="button" className="btn small" onClick={() => void navigator.clipboard.writeText(link).then(() => notify("Enlace copiado."), () => notify("No se pudo copiar. Selecciona el enlace y cópialo."))}>Copiar el enlace</button>
+        </div>
+      ) : null}
+    </div>
   );
 }
 
@@ -427,6 +463,7 @@ function AccountDialog({ roles, item, own, onClose }: { roles: [string, string][
               <>
                 <div className="field"><label htmlFor="ac-role">Cargo</label><select id="ac-role" value={role} onChange={(e) => setRole(e.target.value)}>{roles.map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></div>
                 <div className="field"><label htmlFor="ac-password">{item ? "Contraseña nueva (vacía deja la que tiene)" : "Contraseña"}</label><input id="ac-password" type="password" maxLength={200} autoComplete="new-password" value={password} onChange={(e) => setPassword(e.target.value)} {...invalid("ac-password")} />{problem("ac-password")}</div>
+                {item?.active ? <Recovery item={item} /> : null}
                 {item ? <label className="check"><input type="checkbox" checked={active} onChange={(e) => setActive(e.target.checked)} />Puede entrar al sistema</label> : null}
               </>
             )}

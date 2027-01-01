@@ -30,9 +30,11 @@ Lo crítico que encontró la auditoría del 1 de enero de 2027:
 |---|---|
 | Volver atrás también con la base migrada, con copia antes de migrar | HECHA ([#138](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/138)) |
 | Formulario público que nadie pueda cerrar a los demás, y mapa de la API fuera de internet | HECHA ([#138](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/138)) |
-| Anular un pedido | EN CURSO |
+| Anular un pedido | HECHA ([#139](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/139)) |
 | Copias fuera del servidor | BLOQUEADA: falta decidir a dónde |
 | Cambiar cantidad o desglose de un pedido empezado | BLOQUEADA: pregunta 24 |
+
+La evolución a producto completo, por prioridades, está en [docs/evolution](docs/evolution/MASTER_PLAN.md).
 
 ## Después
 

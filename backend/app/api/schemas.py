@@ -24,6 +24,8 @@ class Input(BaseModel):
 class SignIn(Input):
     user: Annotated[str, StringConstraints(max_length=80)]
     password: Annotated[str, StringConstraints(max_length=200)]
+    code: Annotated[str, StringConstraints(max_length=40)] = ""
+    """Solo si la cuenta tiene verificación en dos pasos. Sin él se responde 428."""
 
 
 Role = Annotated[str, StringConstraints(min_length=1, max_length=40)]
@@ -33,6 +35,39 @@ Password = Annotated[str, StringConstraints(max_length=200)]
 class PasswordIn(Input):
     current: Password
     new: Password
+
+
+class ConfirmPasswordIn(Input):
+    current: Password
+
+
+class CodeIn(Input):
+    code: Annotated[str, StringConstraints(max_length=40)]
+
+
+class NewPasswordIn(Input):
+    token: Annotated[str, StringConstraints(max_length=200)]
+    new: Password
+
+
+class SecondFactorOut(BaseModel):
+    on: bool
+    codes_left: int
+
+
+class SecondFactorStartOut(BaseModel):
+    secret: str
+    uri: str
+
+
+class RecoveryCodesOut(BaseModel):
+    codes: list[str]
+    """Solo se enseñan aquí: la base guarda su resumen."""
+
+
+class PasswordLinkOut(BaseModel):
+    token: str
+    minutes: int
 
 
 class UserEditIn(Input):

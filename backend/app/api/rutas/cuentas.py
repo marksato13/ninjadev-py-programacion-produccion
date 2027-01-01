@@ -23,7 +23,7 @@ def user_out(account: cuentas.Account) -> body.UserOut:
 
 @router.post("/session", tags=["sesión"])
 def sign_in(data: body.SignIn, request: Request, db: Db) -> body.SessionOut:
-    token, account = cuentas.sign_in(db, data.user, data.password, address(request))
+    token, account = cuentas.sign_in(db, data.user, data.password, address(request), data.code)
     return body.SessionOut(token=token, seconds=cuentas.SESSION_HOURS * 3600, user=user_out(account))
 
 
@@ -42,7 +42,7 @@ def sign_out(db: Db, token: Token) -> Response:
 
 @router.get("/users", tags=["cuentas"])
 def users(db: Db, user: Administrator) -> list[out.AccountOut]:
-    return [out.AccountOut(id=u.id, user=u.username, name=u.name, role=u.role, active=u.active) for u in cuentas.users(db)]
+    return [out.AccountOut(id=u.id, user=u.username, name=u.name, role=u.role, active=u.active, second_factor=u.totp_on) for u in cuentas.users(db)]
 
 
 @router.post("/users", status_code=201, tags=["cuentas"])
@@ -62,6 +62,53 @@ def edit_user(account: Id, data: body.UserEditIn, db: Writer, user: Administrato
 def change_password(data: body.PasswordIn, db: Writer, user: User, token: Token) -> out.ChangeOut:
     cuentas.change_password(db, user, token, data.current, data.new)
     return done(db, user, nucleo.record(db, user, "cuenta", f"{user.name} cambió su contraseña.", area="cuentas"))
+
+
+@router.get("/session/second-factor", tags=["cuentas"])
+def second_factor(db: Db, user: User) -> body.SecondFactorOut:
+    on, left = cuentas.second_factor(db, user)
+    return body.SecondFactorOut(on=on, codes_left=left)
+
+
+@router.post("/session/second-factor", tags=["cuentas"])
+def start_second_factor(data: body.ConfirmPasswordIn, db: Writer, user: User) -> body.SecondFactorStartOut:
+    secret, uri = cuentas.start_second_factor(db, user, data.current)
+    return body.SecondFactorStartOut(secret=secret, uri=uri)
+
+
+@router.put("/session/second-factor", tags=["cuentas"])
+def confirm_second_factor(data: body.CodeIn, db: Writer, user: User, token: Token) -> body.RecoveryCodesOut:
+    codes = cuentas.confirm_second_factor(db, user, token, data.code)
+    nucleo.record(db, user, "cuenta", f"{user.name} activó la verificación en dos pasos.", area="cuentas")
+    return body.RecoveryCodesOut(codes=codes)
+
+
+@router.post("/session/second-factor/off", tags=["cuentas"])
+def drop_second_factor(data: body.ConfirmPasswordIn, db: Writer, user: User) -> out.ChangeOut:
+    cuentas.drop_second_factor(db, user, data.current)
+    return done(db, user, nucleo.record(db, user, "cuenta", f"{user.name} quitó la verificación en dos pasos.", area="cuentas"))
+
+
+@router.post("/session/recovery", status_code=204, tags=["sesión"])
+def use_password_link(data: body.NewPasswordIn, db: Db) -> Response:
+    """Con un enlace de un solo uso. No abre sesión: se entra después, con la contraseña nueva."""
+    account = cuentas.use_password_link(db, data.token, data.new)
+    nucleo.lock(db)
+    nucleo.record(db, account, "cuenta", f"{account.name} puso una contraseña nueva con un enlace.", area="cuentas")
+    return Response(status_code=204)
+
+
+@router.post("/users/{account}/password-link", status_code=201, tags=["cuentas"])
+def password_link(account: Id, db: Writer, user: Administrator) -> body.PasswordLinkOut:
+    name, token = cuentas.password_link(db, user, account)
+    nucleo.record(db, user, "cuenta", f"Cuenta «{name}»: enlace para poner una contraseña nueva.", area="cuentas")
+    return body.PasswordLinkOut(token=token, minutes=cuentas.LINK_MINUTES)
+
+
+@router.delete("/users/{account}/second-factor", tags=["cuentas"])
+def drop_second_factor_of(account: Id, db: Writer, user: Administrator) -> out.ChangeOut:
+    name = cuentas.drop_second_factor_of(db, user, account)
+    return done(db, user, nucleo.record(db, user, "cuenta", f"Cuenta «{name}»: verificación en dos pasos quitada.", area="cuentas"))
 
 
 @router.get("/roles", tags=["cuentas"])

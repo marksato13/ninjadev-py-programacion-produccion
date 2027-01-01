@@ -323,7 +323,7 @@ main#contenido section > .card + .card { margin-top: 12px; }
 .portal-view::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(16 20 44 / .72), transparent 45%, rgb(16 20 44 / .82)); }
 .portal-view p { max-width: 24ch; font-size: clamp(1.25rem, 1rem + 1.5vw, 2.25rem); font-weight: 600; font-stretch: var(--wide); line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
 .gate { align-self: center; width: min(440px, 100% - 40px); margin-inline: auto; padding-block: 28px 40px; }
-.gate h1 { font-size: 2rem; }
+.gate h1 { padding-inline-end: 56px; font-size: 2rem; } /* deja sitio al botón del modo oscuro */
 .gate-lead { margin: 6px 0 22px; color: var(--ink-2); font-size: 1.0625rem; }
 .input-icon { position: relative; }
 .input-icon > .icon { position: absolute; inset-block-start: 14px; inset-inline-start: 14px; color: var(--ink-3); pointer-events: none; }
@@ -755,3 +755,8 @@ html:has(.bot) main#contenido { padding-block-end: 112px; }
 .gate .theme-btn { position: absolute; inset: 20px 0 auto auto; }
 @media (width < 400px) { .topbar { gap: 0; padding-inline: 4px; } .now .tag { margin-inline: 4px; padding-inline: 5px; } }
 @media (width >= 1200px) { main#contenido { gap: 24px; } }
+
+/* Verificación en dos pasos */
+.qr { display: block; width: min(220px, 100%); margin-inline: auto; border-radius: 8px; }
+.codes { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.codes code, .secret { font-size: 1.0625rem; letter-spacing: .04em; overflow-wrap: anywhere; }

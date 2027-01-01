@@ -20,6 +20,7 @@ import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
 import { OrderCancel, OrderEditor } from "./order-editor";
 import { PasswordDialog } from "./password-dialog";
+import { SecondFactorDialog } from "./second-factor-dialog";
 import { dismiss, refresh, resetPlan, useLive, usePlan, useShown, useStatus, useToast, useTrouble } from "./store";
 import { ThemeButton } from "./theme-button";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
@@ -180,6 +181,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
   const [order, editOrder] = useState<string | null>(null);
   const [cancelling, cancelOrder] = useState<string | null>(null);
   const [password, setPassword] = useState(false);
+  const [twoStep, setTwoStep] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
   const [resetting, setResetting] = useState(false);
@@ -226,6 +228,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
           <div id="account" popover="auto" className="popover" role="region" aria-label="Tu cuenta">
             <p><b>{user.name}</b><br />{user.role_name}</p>
             {ready ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
+            {ready ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setTwoStep(true); }}>Verificación en dos pasos</button> : null}
             {shown && edits ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setAssistantOn(!assistant); }}>{assistant ? "Desactivar el asistente" : "Activar el asistente"}</button> : null}
             {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
@@ -257,6 +260,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
       {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
       {shown && order ? <OrderEditor key={order} id={order} onClose={() => editOrder(null)} /> : null}
       {shown && cancelling ? <OrderCancel key={cancelling} id={cancelling} onClose={() => cancelOrder(null)} /> : null}
+      {ready && twoStep ? <SecondFactorDialog onClose={() => setTwoStep(false)} /> : null}
       {ready && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
       {shown && edits && assistant ? <Assistant /> : null}
       <Toast />

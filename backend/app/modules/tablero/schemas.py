@@ -247,6 +247,7 @@ class AccountOut(BaseModel):
     name: str
     role: str
     active: bool
+    second_factor: bool
 
 
 class FitOut(BaseModel):

@@ -152,6 +152,8 @@ Solo desde mañana. El trabajo que ya tenía ese día no se mueve solo: aparece 
 
 Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda alguien que administre las cuentas. Lo que puede hacer cada cargo se cambia en Ajustes ([ADR 0003](adr/0003-areas-y-web-publica.md)). Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
 
+Quien olvida su contraseña pide un enlace a quien administra: vale una vez, caduca en una hora y nadie más ve la contraseña nueva. Cada persona puede activar la verificación en dos pasos desde su nombre: al entrar se pide también un código de su teléfono. Si pierde el teléfono y los códigos de recuperación, se la quita quien administra, o `python -m app.cli sin-codigo <usuario>` en el servidor.
+
 ### CU-16 · Anular un pedido
 
 Sale entero del programa: libera su sitio y el material que tenía reservado. Pide el motivo y se puede deshacer enseguida, como cualquier cambio. No se borra nada: el número queda ocupado, y lo trabajado y el motivo siguen en el registro. Si alguna O.P.P. ya tiene unidades en almacén se rechaza, porque ese producto existe y la persona cliente no ha dicho qué se hace con él.

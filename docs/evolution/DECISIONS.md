@@ -1,0 +1,12 @@
+# Decisiones
+
+| Fecha | Decisión | Por qué |
+|---|---|---|
+| 2027-01-01 | Se conserva scrypt (n=16384, r=8, p=1, sal por cuenta) | Es adecuado y no obliga a nadie a cambiar su contraseña. Argon2id añadiría una dependencia sin una mejora que hoy se note |
+| 2027-01-01 | El segundo factor es un código por tiempo (RFC 6238), escrito con la biblioteca estándar y probado con los valores de la norma | Funciona con cualquier app, sin servicios externos ni SMS |
+| 2027-01-01 | La clave del segundo factor se guarda entera en la base | El servidor la necesita para calcular el código. Quien lea la base o una copia podría generarlos: por eso las copias deben ir cifradas |
+| 2027-01-01 | Cada código vale una sola vez y el freno es por cuenta | Un código visto por encima del hombro no sirve, y cambiar de dirección no da más intentos |
+| 2027-01-01 | El segundo factor es voluntario por ahora | Exigirlo de golpe dejaría fuera a quien no lo tenga configurado. Obligarlo por cargo es el paso siguiente |
+| 2027-01-01 | Quien administra crea un enlace de recuperación; no hay «olvidé mi contraseña» automático | Las cuentas no tienen correo y el sistema no envía ninguno todavía. El enlace dura 60 minutos y vale una vez |
+| 2027-01-01 | El testigo del enlace va tras `#` en la dirección | El navegador no lo manda al abrir la página: no queda en los registros del servidor |
+| 2027-01-01 | Dependencia nueva: `uqr` 0.1.3 (MIT, sin dependencias) | Dibuja el QR en el navegador. Así la clave no pasa por un servicio de imágenes |
