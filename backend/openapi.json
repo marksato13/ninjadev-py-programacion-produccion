@@ -30,7 +30,6 @@
      "sesión"
     ],
     "summary": "Sign In",
-    "description": "La dirección la pone el último proxy, que es el nuestro.",
     "operationId": "sign_in_session_post",
     "requestBody": {
      "content": {

@@ -14,10 +14,7 @@ export interface paths {
         /** Who */
         get: operations["who_session_get"];
         put?: never;
-        /**
-         * Sign In
-         * @description La dirección la pone el último proxy, que es el nuestro.
-         */
+        /** Sign In */
         post: operations["sign_in_session_post"];
         /** Sign Out */
         delete: operations["sign_out_session_delete"];
