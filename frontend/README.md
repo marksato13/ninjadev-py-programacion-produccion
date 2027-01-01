@@ -8,18 +8,14 @@ npm ci
 npm run dev
 ```
 
-Necesita la API en marcha en `http://127.0.0.1:8030`, o donde diga `API_URL`, con la base creada y el ejemplo cargado: mira [backend/README.md](../backend/README.md). Se entra con `supervision` o `planificacion` y la contraseña `demo`.
+Necesita la API en marcha en `http://127.0.0.1:8030`, o donde diga `API_URL`, con la base creada y el ejemplo cargado: mira [backend/README.md](../backend/README.md). Se entra con cualquier cargo (`supervision`, `planificacion`, `ventas`…) y la contraseña `demo`.
 
-| Ruta | Pantalla | Requisitos |
-|---|---|---|
-| `/acceso` | Inicio de sesión | |
-| `/` | Portal de inicio: cómo va la semana, accesos directos y lo que hay que resolver | |
-| `/pedidos` | Registro de pedido, con pegado desde Excel | RF-02, RF-03 |
-| `/programa` | Programa de la semana, por área o por pedido | RF-01 |
-| `/reprogramar` | Urgentes, cambios de fecha y esperas | RF-05, RN-04, RN-11, RN-13 |
-| `/personas` | Personas por actividad y capacidad | RF-06, RF-18, RF-21 |
-| `/hoja` | Hoja del día: A4, texto y Excel | RF-07, RF-17, RF-20 |
-| `/avance` | Tablero y registro de avance | RF-08, RF-16, RF-19 |
+| Ruta | Qué hay |
+|---|---|
+| `/`, `/productos`, `/servicios`, `/nosotros`, `/blog`, `/contacto` | Web pública |
+| `/acceso` | Inicio de sesión |
+| `/sistema` | Inicio, según el cargo |
+| `/sistema/…` | Las pantallas de cada área, con su permiso, en `lib/menu.ts` |
 
 ## Comprobaciones
 
