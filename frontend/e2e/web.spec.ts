@@ -62,12 +62,12 @@ test("los faros se encienden al pasar el mouse, y también con el botón", async
   await expect(page.getByRole("button", { name: "Encender los faros" })).toBeVisible();
 });
 
-test("las marcas se pueden detener y WhatsApp abre con el mensaje escrito", async ({ page }) => {
+test("las marcas se detienen al pasar el mouse y WhatsApp abre con el mensaje escrito", async ({ page }) => {
   await page.goto("/");
   const moving = () => page.locator(".brands-track").evaluate((e) => getComputedStyle(e).animationPlayState);
   await page.mouse.move(700, 20);
   expect(await moving()).toBe("running");
-  await page.getByRole("button", { name: "Detener las marcas" }).press("Enter");
+  await page.locator(".brands-view").hover();
   expect(await moving()).toBe("paused");
   await expect(page.getByRole("link", { name: "Escríbenos por WhatsApp" })).toHaveAttribute("href", /^https:\/\/wa\.me\/\d*\?text=Hola/);
 });
