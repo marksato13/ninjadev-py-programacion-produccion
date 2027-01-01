@@ -7,7 +7,7 @@ import { dayLabel, isoLabel } from "@/lib/calendar";
 import { hours, lowerFirst, plural } from "@/lib/format";
 import { delivered, finishDay, isLate, openWait, oppStatus, pctOf, routeStep, slotLabel, STATES } from "@/lib/plan";
 import { areaOf, FAMILIES } from "@/lib/reference";
-import { can } from "@/lib/roles";
+import { can, isSupervisor } from "@/lib/roles";
 
 import { useShell } from "./shell";
 import { commit, usePlan } from "./store";
@@ -15,7 +15,7 @@ import { Modal, Pill, Route, Swatch } from "./ui";
 
 export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const plan = usePlan();
-  const { editOrder, user } = useShell();
+  const { editOrder, cancelOrder, user } = useShell();
   const edits = can(user, "produccion.editar");
   const [qty, setQty] = useState("");
   const [error, setError] = useState("");
@@ -25,6 +25,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
   const tasks = plan.tasks.filter((t) => t.opp === id).sort((a, b) => a.day - b.day || a.seq - b.seq);
   const finish = finishDay(plan.tasks, id);
   const missing = opp.qty - delivered(opp);
+  const stored = plan.opps.some((o) => o.order === opp.order && delivered(o) > 0);
 
   const register = async () => {
     const value = Number(qty);
@@ -48,7 +49,7 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
             <p className="lead">{opp.product}, {plural(opp.qty, "unidad", "unidades")}</p>
             <p><Swatch color={order.color} />{order.id}, prioridad {order.priority}{order.customer ? `, ${order.customer}` : ""}</p>
           </div>
-          <div className="card-head"><Pill {...oppStatus(plan, opp)} />{edits ? <button type="button" className="btn small" onClick={() => { close(); editOrder(order.id); }}>Corregir {order.id}</button> : null}</div>
+          <div className="card-head"><Pill {...oppStatus(plan, opp)} />{edits ? <button type="button" className="btn small" onClick={() => { close(); editOrder(order.id); }}>Corregir {order.id}</button> : null}{isSupervisor(user) && !stored ? <button type="button" className="btn small" onClick={() => { close(); cancelOrder(order.id); }}>Anular {order.id}</button> : null}</div>
           <section>
             <h3>{FAMILIES[opp.family].name}</h3>
             <Route opp={opp} step={routeStep(plan, opp)} />
@@ -62,10 +63,11 @@ export function OppPanel({ id, onClose }: { id: string; onClose: () => void }) {
           </dl>
           {missing > 0 && can(user, "produccion.editar", "almacen.editar") ? (
             <form className="stack tight" onSubmit={(e) => { e.preventDefault(); void register(); }} noValidate>
+              {opp.state === "pendiente" ? <p className="muted" id="delivery-hint">{id} no tiene avance anotado. Revisa que de verdad esté terminado lo que entregas.</p> : null}
               <div className="field">
                 <label htmlFor="delivery">Registrar una entrega parcial de hoy</label>
                 <div className="row nowrap">
-                  <input id="delivery" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? "delivery-error" : undefined} />
+                  <input id="delivery" inputMode="numeric" value={qty} onChange={(e) => setQty(e.target.value)} aria-invalid={error ? true : undefined} aria-describedby={error ? "delivery-error" : opp.state === "pendiente" ? "delivery-hint" : undefined} />
                   <button className="btn">Registrar</button>
                 </div>
                 {error ? <p className="error" id="delivery-error" role="alert">{error}</p> : null}

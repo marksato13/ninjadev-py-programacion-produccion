@@ -18,13 +18,13 @@ import { Assistant, setAssistantOn, useAssistantOn } from "./assistant";
 import { Icon } from "./icon";
 import { Logo } from "./logo";
 import { OppPanel } from "./opp-panel";
-import { OrderEditor } from "./order-editor";
+import { OrderCancel, OrderEditor } from "./order-editor";
 import { PasswordDialog } from "./password-dialog";
 import { dismiss, refresh, resetPlan, useLive, usePlan, useShown, useStatus, useToast, useTrouble } from "./store";
 import { ThemeButton } from "./theme-button";
 import { Empty, Ghost, Modal, Notice, Swatch } from "./ui";
 
-const Shell = createContext<{ user: User; openOpp: (id: string) => void; editOrder: (id: string) => void } | null>(null);
+const Shell = createContext<{ user: User; openOpp: (id: string) => void; editOrder: (id: string) => void; cancelOrder: (id: string) => void } | null>(null);
 export const useShell = () => useContext(Shell)!;
 
 /** El detalle de algo cuenta como su lista: «/sistema/cotizaciones/2» marca Cotizaciones. */
@@ -178,6 +178,7 @@ function ToastBody({ toast }: { toast: NonNullable<ReturnType<typeof useToast>> 
 export function AppShell({ user, children }: { user: User; children: ReactNode }) {
   const [opp, openOpp] = useState<string | null>(null);
   const [order, editOrder] = useState<string | null>(null);
+  const [cancelling, cancelOrder] = useState<string | null>(null);
   const [password, setPassword] = useState(false);
   const [menu, setMenu] = useState(false);
   const [search, setSearch] = useState(false);
@@ -205,7 +206,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
   const initials = user.name.split(/\s+/).map((w) => w[0]).join("").slice(0, 2).toUpperCase();
 
   return (
-    <Shell value={{ user, openOpp, editOrder }}>
+    <Shell value={{ user, openOpp, editOrder, cancelOrder }}>
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="app">
         <aside className="sidebar">
@@ -255,6 +256,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
       ) : null}
       {shown && opp ? <OppPanel key={opp} id={opp} onClose={() => openOpp(null)} /> : null}
       {shown && order ? <OrderEditor key={order} id={order} onClose={() => editOrder(null)} /> : null}
+      {shown && cancelling ? <OrderCancel key={cancelling} id={cancelling} onClose={() => cancelOrder(null)} /> : null}
       {ready && password ? <PasswordDialog onClose={() => setPassword(false)} /> : null}
       {shown && edits && assistant ? <Assistant /> : null}
       <Toast />

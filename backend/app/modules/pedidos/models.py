@@ -13,6 +13,7 @@ class CustomerOrder(Base):
     __table_args__ = (
         CheckConstraint("btrim(number) <> ''", name="number"),
         CheckConstraint("priority IN ('normal', 'alta')", name="priority"),
+        CheckConstraint("(cancelled_on IS NULL) = (btrim(cancel_reason) = '')", name="cancelled"),
     )
     id: Mapped[int] = mapped_column(primary_key=True)
     number: Mapped[str] = mapped_column(unique=True)
@@ -21,6 +22,9 @@ class CustomerOrder(Base):
     priority: Mapped[str] = mapped_column(server_default="normal")
     commercial_date: Mapped[date]
     planned_date: Mapped[date]
+    cancelled_on: Mapped[date | None]
+    """Un pedido anulado no se borra: sus O.P.P. dejan de contar y conserva su número."""
+    cancel_reason: Mapped[str] = mapped_column(server_default="")
 
 
 class OrderLine(Base):

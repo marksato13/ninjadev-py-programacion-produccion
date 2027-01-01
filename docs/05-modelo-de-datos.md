@@ -24,6 +24,8 @@ erDiagram
     text priority "normal, alta"
     date commercial_date
     date planned_date
+    date cancelled_on "vacío si sigue vivo"
+    text cancel_reason
   }
   order_lines {
     int id PK

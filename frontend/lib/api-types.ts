@@ -183,6 +183,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/orders/{number}/cancellation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Order
+         * @description Anula el pedido entero. Se puede deshacer como cualquier otro cambio de producción.
+         */
+        post: operations["cancel_order_orders__number__cancellation_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/orders/{number}": {
         parameters: {
             query?: never;
@@ -3277,6 +3297,8 @@ export interface components {
             notes: string;
             /** Order */
             order: string | null;
+            /** Order Cancelled */
+            order_cancelled: boolean;
             /** Lines */
             lines: components["schemas"]["QuoteLineOut"][];
             /** Subtotal */
@@ -3321,6 +3343,11 @@ export interface components {
             notes: string;
             /** Lines */
             lines: components["schemas"]["ReadyLineOut"][];
+        };
+        /** ReasonIn */
+        ReasonIn: {
+            /** Reason */
+            reason: string;
         };
         /** ReasonOut */
         ReasonOut: {
@@ -4211,6 +4238,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["OrderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChangeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    cancel_order_orders__number__cancellation_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                number: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReasonIn"];
             };
         };
         responses: {

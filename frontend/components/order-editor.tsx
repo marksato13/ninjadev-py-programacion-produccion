@@ -9,6 +9,7 @@ import { finishDay } from "@/lib/plan";
 import { isSupervisor } from "@/lib/roles";
 import type { Opp, Order, Priority } from "@/lib/types";
 
+import { FormDialog } from "./kit";
 import { useShell } from "./shell";
 import { commit, usePlan } from "./store";
 import { Modal } from "./ui";
@@ -21,6 +22,21 @@ export function OrderEditor({ id, onClose }: { id: string; onClose: () => void }
   /* Se compara con lo que había al abrir: si otra persona corrige otro dato mientras tanto, se conserva. */
   const [start] = useState(() => ({ order: plan.orders.find((o) => o.id === id), opps: plan.opps.filter((o) => o.order === id) }));
   return start.order ? <Editor order={start.order} opps={start.opps} onClose={onClose} /> : null;
+}
+
+/** Anula el pedido entero. El servidor lo impide si algo ya entró a almacén. */
+export function OrderCancel({ id, onClose }: { id: string; onClose: () => void }) {
+  const plan = usePlan();
+  /* Como al abrir: cuando se anula, el pedido ya no está en el programa. */
+  const [codes] = useState(() => plan.opps.filter((o) => o.order === id).map((o) => o.id));
+  return (
+    <FormDialog
+      title={`Anular ${id}`} submit="Anular pedido" onClose={onClose}
+      intro={<p>{codes.length === 1 ? `${codes[0]} sale` : `${codes.join(", ")} salen`} del programa y se libera el material reservado. Lo trabajado y el motivo quedan en el registro de cambios. Si te equivocas, deshazlo antes de guardar otra cosa.</p>}
+      fields={[{ name: "reason", label: "Por qué", max: 200, span: true }]}
+      onSave={(v) => commit({ path: `/orders/${encodeURIComponent(id)}/cancellation`, body: v, message: `${id} anulado.` })}
+    />
+  );
 }
 
 function Editor({ order, opps, onClose }: { order: Order; opps: Opp[]; onClose: () => void }) {

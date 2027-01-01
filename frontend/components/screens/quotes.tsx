@@ -141,7 +141,7 @@ function Sheet({ quote: q }: { quote: ApiQuote }) {
       </div>
       {q.expired ? <div className="no-print"><Notice tone="warn" title="Pasó su fecha de vigencia"><p>Para aceptarla, devuélvela a borrador y dale otra fecha.</p></Notice></div> : null}
       {q.reason ? <p className="no-print">No se aceptó: {q.reason}</p> : null}
-      {q.order ? <p className="no-print">Es el pedido {can(user, "produccion.ver") ? <Link className="link" href={`/sistema/programa?pedido=${encodeURIComponent(q.order)}`}>{q.order}</Link> : <b>{q.order}</b>}.</p> : null}
+      {q.order ? <p className="no-print">Es el pedido {can(user, "produccion.ver") && !q.order_cancelled ? <Link className="link" href={`/sistema/programa?pedido=${encodeURIComponent(q.order)}`}>{q.order}</Link> : <b>{q.order}</b>}{q.order_cancelled ? ", que se anuló" : ""}.</p> : null}
       <article className="card quote-doc" aria-label={`Documento de ${q.number}`}>
         <div className="doc-head">
           <div><Logo on="light" /><p className="muted">Empresa ficticia. Documento de demostración.</p></div>

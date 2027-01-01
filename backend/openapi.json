@@ -435,6 +435,59 @@
     }
    }
   },
+  "/orders/{number}/cancellation": {
+   "post": {
+    "tags": [
+     "pedidos"
+    ],
+    "summary": "Cancel Order",
+    "description": "Anula el pedido entero. Se puede deshacer como cualquier otro cambio de producción.",
+    "operationId": "cancel_order_orders__number__cancellation_post",
+    "parameters": [
+     {
+      "name": "number",
+      "in": "path",
+      "required": true,
+      "schema": {
+       "type": "string",
+       "title": "Number"
+      }
+     }
+    ],
+    "requestBody": {
+     "required": true,
+     "content": {
+      "application/json": {
+       "schema": {
+        "$ref": "#/components/schemas/ReasonIn"
+       }
+      }
+     }
+    },
+    "responses": {
+     "201": {
+      "description": "Successful Response",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ChangeOut"
+        }
+       }
+      }
+     },
+     "422": {
+      "description": "Validation Error",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/HTTPValidationError"
+        }
+       }
+      }
+     }
+    }
+   }
+  },
   "/orders/{number}": {
    "put": {
     "tags": [
@@ -8855,6 +8908,10 @@
       ],
       "title": "Order"
      },
+     "order_cancelled": {
+      "type": "boolean",
+      "title": "Order Cancelled"
+     },
      "lines": {
       "items": {
        "$ref": "#/components/schemas/QuoteLineOut"
@@ -8891,6 +8948,7 @@
      "reason",
      "notes",
      "order",
+     "order_cancelled",
      "lines",
      "subtotal",
      "tax",
@@ -8985,6 +9043,22 @@
     ],
     "title": "ReadyOut",
     "description": "Lo que planificación necesita de una cotización aceptada: sin precios."
+   },
+   "ReasonIn": {
+    "properties": {
+     "reason": {
+      "type": "string",
+      "maxLength": 200,
+      "minLength": 1,
+      "title": "Reason"
+     }
+    },
+    "additionalProperties": false,
+    "type": "object",
+    "required": [
+     "reason"
+    ],
+    "title": "ReasonIn"
    },
    "ReasonOut": {
     "properties": {
