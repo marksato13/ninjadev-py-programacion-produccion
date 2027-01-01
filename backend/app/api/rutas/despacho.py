@@ -159,7 +159,7 @@ def ready(db: Db, user: Reads) -> list[ShippableOut]:
 def dispatches(db: Db, user: Reads) -> list[DispatchOut]:
     today = clock.now().date()
     orders = {o.id: o for o in pedidos.orders(db)}
-    lines = {l.id: l for l in pedidos.lines(db)}
+    lines = {l.id: l for l in pedidos.lines(db, cancelled=True)}
     works = {i.dispatch_id: i.number for i in despacho.installations(db) if i.status != "anulada"}
     return [
         DispatchOut(

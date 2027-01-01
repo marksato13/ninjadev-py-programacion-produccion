@@ -76,6 +76,12 @@ def create_order(data: body.OrderIn, db: Writer, user: Planner) -> out.ChangeOut
     return done(db, user, change)
 
 
+@router.post("/orders/{number:path}/cancellation", status_code=201, tags=["pedidos"])
+def cancel_order(number: str, data: body.ReasonIn, db: Writer, user: Supervisor) -> out.ChangeOut:
+    """Anula el pedido entero. Se puede deshacer como cualquier otro cambio de producción."""
+    return done(db, user, planificacion.cancel_order(db, user, clock.now(), number, data.reason))
+
+
 # `path`: el número de un pedido y el código de una O.P.P. pueden llevar «/».
 @router.put("/orders/{number:path}", tags=["pedidos"])
 def edit_order(number: str, data: body.OrderEditIn, db: Writer, user: Planner) -> out.ChangeOut:

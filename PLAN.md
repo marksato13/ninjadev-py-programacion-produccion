@@ -1,8 +1,8 @@
 # Plan · Programación de producción
 
-Actualizado el 30 de diciembre de 2026.
+Actualizado el 1 de enero de 2027.
 
-**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios y ocho pantallas conectadas. Los requisitos siguen sin validar.
+**Estado:** el sistema funciona completo con datos inventados: base de datos, API, cuentas, registro de cambios, web pública y pantallas para diez cargos. No está listo para datos reales: faltan la validación de requisitos, la autorización y las copias fuera del servidor.
 
 ## Ahora
 
@@ -23,6 +23,16 @@ Ampliación a todas las áreas, con datos inventados y sin validar por la person
 | 5 | Calidad, Despacho e instalación | HECHA ([#125](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/125)) |
 | 6 | Mantenimiento y Gerencia | HECHA ([#126](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/126)) |
 | 7 | Limpieza y prueba del flujo completo | HECHA ([#127](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/127)). Publicado en `main` con [#128](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/128) |
+
+Lo crítico que encontró la auditoría del 1 de enero de 2027:
+
+| Tarea | Estado |
+|---|---|
+| Volver atrás también con la base migrada, con copia antes de migrar | HECHA ([#138](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/138)) |
+| Formulario público que nadie pueda cerrar a los demás, y mapa de la API fuera de internet | HECHA ([#138](https://github.com/marksato13/ninjadev-py-programacion-produccion/pull/138)) |
+| Anular un pedido | EN CURSO |
+| Copias fuera del servidor | BLOQUEADA: falta decidir a dónde |
+| Cambiar cantidad o desglose de un pedido empezado | BLOQUEADA: pregunta 24 |
 
 ## Después
 

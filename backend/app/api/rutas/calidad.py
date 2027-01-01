@@ -146,7 +146,7 @@ def lines(db: Db, user: Reads) -> list[QualityLineOut]:
 
 @router.get("/inspections")
 def inspections(db: Db, user: Reads) -> list[InspectionOut]:
-    by_id = {l.id: l for l in pedidos.lines(db)}
+    by_id = {l.id: l for l in pedidos.lines(db, cancelled=True)}
     numbers = {n.inspection_id: n.number for n in calidad.issues(db)}
     return [
         InspectionOut(
@@ -167,7 +167,7 @@ def inspect(data: InspectionIn, db: Writer, user: Checks) -> out.ChangeOut:
 
 @router.get("/issues")
 def issues(db: Db, user: Reads) -> list[IssueOut]:
-    by_id = {l.id: l for l in pedidos.lines(db)}
+    by_id = {l.id: l for l in pedidos.lines(db, cancelled=True)}
     return [
         IssueOut(
             id=n.id, number=n.number, line=by_id[n.inspection.line_id].code, product=by_id[n.inspection.line_id].product, quantity=n.quantity, problem=n.problem,

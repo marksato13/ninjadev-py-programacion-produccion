@@ -15,7 +15,9 @@ flowchart LR
   P -. "entrega registrada" .-> A(["Almacén"])
 ```
 
-Solo supervisión y planificación entran al sistema. Producción, líderes y almacén participan, pero hoy nadie ha dicho que lo usen directamente (preguntas 1 y 23).
+Este documento describe **el programa de producción**, que es lo que pidió la persona cliente. Ahí trabajan supervisión y planificación; nadie ha dicho todavía que los líderes de área lo usen directamente (preguntas 1 y 23). Las demás áreas, con sus diez cargos, son una propuesta: están en el [ADR 0003](adr/0003-areas-y-web-publica.md).
+
+Estos son los permisos iniciales de esos dos cargos en producción. Se cambian en Ajustes.
 
 | Permiso | Supervisión | Planificación |
 |---|:---:|:---:|
@@ -25,6 +27,7 @@ Solo supervisión y planificación entran al sistema. Producción, líderes y al
 | Correr la fecha de una O.P.P. | Sí | Sí |
 | Dar prioridad alta, o poner una O.P.P. primero | Sí | No (RN-11) |
 | Corregir cliente, cotización, productos y fechas de un pedido | Sí | Sí |
+| Anular un pedido | Sí | No (pregunta 26) |
 | Corregir el catálogo de actividades | Sí | Sí |
 | Ver el registro de cambios | Sí | Sí |
 | Cambiar la plantilla de un área | Sí | No |
@@ -53,6 +56,7 @@ Los permisos se comprueban en el servidor. La pantalla oculta lo que no se puede
 | CU-13 | Poner un feriado | Supervisión | RN-09 |
 | CU-14 | Mantener el catálogo | Ambos | RF-15 |
 | CU-15 | Administrar cuentas y consultar el registro | Supervisión; el registro, ambos | RNF-03 |
+| CU-16 | Anular un pedido | Supervisión | RNF-03, pregunta 26 |
 
 ### CU-02 · Registrar un pedido con su desglose
 
@@ -148,6 +152,10 @@ Solo desde mañana. El trabajo que ya tenía ese día no se mueve solo: aparece 
 
 Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda alguien que administre las cuentas. Lo que puede hacer cada cargo se cambia en Ajustes ([ADR 0003](adr/0003-areas-y-web-publica.md)). Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
 
+### CU-16 · Anular un pedido
+
+Sale entero del programa: libera su sitio y el material que tenía reservado. Pide el motivo y se puede deshacer enseguida, como cualquier cambio. No se borra nada: el número queda ocupado, y lo trabajado y el motivo siguen en el registro. Si alguna O.P.P. ya tiene unidades en almacén se rechaza, porque ese producto existe y la persona cliente no ha dicho qué se hace con él.
+
 ## Estados de una O.P.P.
 
 ```mermaid
@@ -192,7 +200,8 @@ flowchart TB
 | Pedidos | Pedidos y O.P.P., con su estado |
 | Planificación | Actividades, programa, plan original, presentes, horas extra y esperas |
 | Avance | Porcentaje y minutos reales |
-| Almacén | Entregas |
+| Almacén | Entregas, materiales, movimientos y reservas |
+| Ventas, Compras, Calidad, Despacho, Mantenimiento, Gerencia, Correo y Web | Lo de su área ([modelo de datos](05-modelo-de-datos.md), [ADR 0003](adr/0003-areas-y-web-publica.md)) |
 | Tablero | Nada: reúne lo de los demás para las pantallas |
 
 Un módulo no toca las tablas de otro; le habla a su `service.py`. Lo vigila `backend/tests/test_modulos.py`.
@@ -275,4 +284,5 @@ Cada respuesta cambia un dato, no el programa, salvo donde se dice.
 | 20 · Trabajo fuera del desglose | No se puede anotar | **Es función nueva** |
 | 21 · Nombres | Solo cantidad de personas | **Es función nueva** |
 | 22 · Cómo se mide | Con el avance; en plazo desde 0,95 y en riesgo desde 0,90 | `measure_with`, `spi_on_track`, `spi_at_risk` |
-| 23 · Quién anota | Las dos cuentas | `cuentas` y permisos |
+| 23 · Quién anota | Supervisión y planificación | Permisos, en Ajustes |
+| 26 · Anular un pedido | Lo hace supervisión, entero y solo si nada entró a almacén | `cancel_order` en `planificacion` |

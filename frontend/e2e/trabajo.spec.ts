@@ -1,4 +1,4 @@
-import { enter, expect, test, toast, undo } from "./base";
+import { axeProblems, enter, expect, test, toast, undo } from "./base";
 import { excelRows } from "./excel";
 
 test("rf02 y rf03: registrar un pedido con pegado, corregir los errores y verlo en la semana", async ({ page }) => {
@@ -285,4 +285,29 @@ test("rnf02: al volver a una copia anterior, la pantalla abierta se pone al día
   await page.route("**/api/plan", (route) => route.fulfill({ json: old }));
   await page.route("**/api/plan/version", (route) => route.fulfill({ json: { version: old.version, now: old.now } }));
   await expect(present).toHaveText("4", { timeout: 10_000 });
+});
+
+test("supervisión anula un pedido con su motivo, y puede deshacerlo", async ({ page, api }) => {
+  const plan = (await (await api("GET", "/plan")).json()) as { lines: { code: string; order: string; deliveries: unknown[] }[] };
+  const line = plan.lines.find((l) => plan.lines.every((o) => o.order !== l.order || !o.deliveries.length))!;
+  const dialog = page.getByRole("dialog");
+  await enter(page, `/sistema/programa?pedido=${line.order}`);
+  const tasks = page.locator(".week .task", { hasText: line.code });
+  await tasks.first().click();
+  await dialog.getByRole("button", { name: `Anular ${line.order}` }).click();
+  await expect(dialog.getByRole("heading", { name: `Anular ${line.order}` })).toBeVisible();
+  await dialog.getByRole("button", { name: "Anular pedido" }).click();
+  await expect(dialog.getByLabel("Por qué")).toBeFocused();
+  expect(await axeProblems(page)).toEqual([]);
+  await dialog.getByLabel("Por qué").fill("El cliente desistió.");
+  await dialog.getByRole("button", { name: "Anular pedido" }).click();
+  await expect(toast(page)).toContainText(`${line.order} anulado.`);
+  await expect(tasks).toHaveCount(0);
+  await undo(page);
+  await expect(tasks.first()).toBeVisible();
+
+  await enter(page, `/sistema/programa?pedido=${line.order}`, "Planificación");
+  await page.locator(".week .task", { hasText: line.code }).first().click();
+  await expect(dialog.getByRole("button", { name: `Corregir ${line.order}` })).toBeVisible();
+  await expect(dialog.getByRole("button", { name: `Anular ${line.order}` })).toHaveCount(0);
 });

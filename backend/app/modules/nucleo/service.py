@@ -101,7 +101,7 @@ def undo(db: Session, user: Account, change_id: int) -> Change:
 
 
 def log(db: Session, limit: int = 40) -> list[Change]:
-    kinds = ("pedido", "edicion", "reprogramacion", "plantilla", "feriado", "deshacer")
+    kinds = ("pedido", "edicion", "anulacion", "reprogramacion", "plantilla", "feriado", "deshacer")
     return list(db.scalars(select(Change).where(Change.kind.in_(kinds)).order_by(Change.id.desc()).limit(limit)))
 
 

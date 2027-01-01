@@ -89,7 +89,7 @@ class OpenLineOut(BaseModel):
 
 @router.get("/materials")
 def materials(db: Db, user: Reads) -> list[MaterialOut]:
-    lines = {l.id: l for l in pedidos.lines(db)}
+    lines = {l.id: l for l in pedidos.lines(db, cancelled=True)}
     coming = compras.incoming(db)
     result = []
     for h in almacen.holdings(db):
@@ -126,7 +126,7 @@ def set_need(material: Id, data: NeedIn, db: Writer, user: Keeps) -> out.ChangeO
 
 @router.get("/materials/{material}/moves")
 def moves(material: Id, db: Db, user: Reads) -> list[StockMoveOut]:
-    codes = {l.id: l.code for l in pedidos.lines(db)}
+    codes = {l.id: l.code for l in pedidos.lines(db, cancelled=True)}
     return [
         StockMoveOut(id=m.id, kind=m.kind, quantity=float(m.quantity), line=codes.get(m.line_id), at=m.at, who=m.who, note=m.note)
         for m in almacen.moves(db, almacen.material(db, material).id)

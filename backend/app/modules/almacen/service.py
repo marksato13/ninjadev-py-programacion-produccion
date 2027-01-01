@@ -1,3 +1,4 @@
+from collections.abc import Iterable
 from dataclasses import dataclass, field
 from datetime import date, datetime
 from decimal import Decimal
@@ -137,6 +138,15 @@ def set_need(db: Session, user: Account, material_id: int, line: Line, quantity:
     else:
         db.add(Reservation(material_id=material_id, line_id=line.id, quantity=quantity))
     return change
+
+
+def release(db: Session, line_ids: Iterable[int]) -> None:
+    """Suelta lo reservado que no llegó a salir. Lo ya entregado a planta se conserva anotado: si vuelve, es una entrada."""
+    for need in db.scalars(select(Reservation).where(Reservation.line_id.in_(list(line_ids)))):
+        if need.issued:
+            need.quantity = min(need.quantity, need.issued)
+        else:
+            db.delete(need)
 
 
 def move(
