@@ -47,8 +47,8 @@ Un botón con una luna en la web, el acceso y el portal. Se guarda en el equipo 
 
 ### Marcas y WhatsApp
 
-- La franja de marcas va bajo la portada y se mueve sin parar porque así la pidió Mark. Se detiene al pasar el mouse y con su botón, y queda quieta con movimiento reducido. Las siete marcas son inventadas.
-- El botón de WhatsApp es azul y no verde: la marca no usa verde, y el icono ya se reconoce. En el teléfono queda solo el icono.
+- La franja de marcas va bajo la portada y se mueve sin parar porque así la pidió Mark. Se detiene al pasar el mouse y queda quieta con movimiento reducido. Mark pidió quitar el botón de pausa. El texto de encima le dice a quien compra para qué le sirven. Las siete marcas son inventadas.
+- El botón de WhatsApp es azul y no verde: la marca no usa verde, y el icono ya se reconoce. Es un círculo que al llegar late tres veces y enseña su texto una vez; luego, al pasar el mouse o con el teclado. En el teléfono, solo el círculo.
 
 ## Letra
 
@@ -56,6 +56,7 @@ Archivo, una sola familia variable. Ancha (`font-stretch: 112%`) en títulos y c
 
 ## Espacio y forma
 
+- La web usa tres distancias: `--section` entre secciones (56 a 112 px), `--group` entre el título y su contenido (24 a 48 px) y `--piece` entre tarjetas (12 a 24 px). Crecen con la pantalla. Lo relacionado queda cerca y cada sección respira igual en todas las páginas.
 - Radio de 10 px en tarjetas y botones, 6 px en lo que va dentro. En la web, 14 a 18 px en las imágenes.
 - Las tarjetas van con borde y sin sombra. La sombra queda para lo que flota: menús, avisos y asistente.
 - Controles de 44 px como mínimo.

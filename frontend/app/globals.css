@@ -754,3 +754,4 @@ html:has(.bot) main#contenido { padding-block-end: 112px; }
 .gate { position: relative; }
 .gate .theme-btn { position: absolute; inset: 20px 0 auto auto; }
 @media (width < 400px) { .topbar { gap: 0; padding-inline: 4px; } .now .tag { margin-inline: 4px; padding-inline: 5px; } }
+@media (width >= 1200px) { main#contenido { gap: 24px; } }
