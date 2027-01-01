@@ -9,3 +9,7 @@ Resultados reales, con fecha. El CI repite la suite completa en cada PR.
 | 2027-01-01 | Cuenta de la base con permisos mínimos | 480 pasan, en partes | 41 pasan | 92 de 92, con la API en la cuenta limitada |
 
 Ensayo del despliegue de ese cambio, con contenedores propios: de la versión anterior a la nueva sin pasos manuales, copia y restauración con 60 tablas idénticas, y vuelta atrás automática de una versión que migra y se rompe.
+
+| Fecha | Ensayo con la composición del servidor | Resultado |
+|---|---|---|
+| 2027-01-01 | Límites y disco de solo lectura, con la web, la API, las tareas, Caddy y PostgreSQL | Todo responde, también tras reiniciar. Con 40 entradas a la vez la API llegó a 167 MB de 512 |

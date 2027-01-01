@@ -1,8 +1,25 @@
 # Lo que corre en la maquina. El compose de la raiz es para desarrollo:
 # publica el backend en localhost y no trae servidor web.
+#
+# Cada servicio tiene un tope de memoria y de procesos: si uno se descontrola, se
+# reinicia el y no cae la maquina. Los registros tampoco llenan el disco.
+x-base: &base
+  logging: {driver: json-file, options: {max-size: 10m, max-file: "5"}}
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+
+# Lo nuestro no necesita ningun privilegio ni escribir en su propio disco.
+x-propio: &propio
+  <<: *base
+  cap_drop: [ALL]
+  read_only: true
+  tmpfs: ["/tmp:size=64m"]
+
 services:
   postgres:
+    <<: *base
     image: postgres:16-alpine
+    mem_limit: 1g
     restart: unless-stopped
     environment:
       POSTGRES_DB: produccion
@@ -18,7 +35,9 @@ services:
   # Se ejecuta y termina. Es el unico con la cuenta de administracion: pone al dia la base y prepara la
   # cuenta limitada de la API, con una clave al azar que solo queda en el volumen `claves`.
   migrar:
+    <<: *propio
     build: ../backend
+    mem_limit: 512m
     container_name: produccion-migrar
     restart: "no"
     command: ["sh", "-c", "alembic upgrade head && python -m app.permisos"]
@@ -32,7 +51,9 @@ services:
         condition: service_healthy
 
   backend:
+    <<: *propio
     build: ../backend
+    mem_limit: 512m
     container_name: produccion-backend
     restart: unless-stopped
     environment:
@@ -53,7 +74,9 @@ services:
 
   # Prepara la hoja, el aviso de riesgo y el resumen de la semana. No publica nada ni envia correos.
   tareas:
+    <<: *propio
     build: ../backend
+    mem_limit: 512m
     container_name: produccion-tareas
     restart: unless-stopped
     init: true
@@ -72,7 +95,11 @@ services:
         condition: service_healthy
 
   frontend:
+    <<: *propio
     build: ../frontend
+    mem_limit: 768m
+    # Next guarda aqui lo que ya dibujo. Se pierde al reiniciar y lo vuelve a hacer.
+    tmpfs: ["/tmp:size=64m", "/app/.next/cache:size=128m,uid=1000,gid=1000"]
     container_name: produccion-frontend
     restart: unless-stopped
     environment:
@@ -88,7 +115,12 @@ services:
       start_period: 20s
 
   caddy:
+    <<: *base
     image: caddy:2-alpine
+    mem_limit: 256m
+    cap_drop: [ALL]
+    # Abrir los puertos 80 y 443, y leer la configuracion privada sea de quien sea.
+    cap_add: [NET_BIND_SERVICE, DAC_OVERRIDE]
     container_name: produccion-caddy
     restart: unless-stopped
     ports:

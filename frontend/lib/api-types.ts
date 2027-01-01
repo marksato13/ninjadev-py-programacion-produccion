@@ -3047,6 +3047,8 @@ export interface components {
         PermissionsIn: {
             /** Permissions */
             permissions: string[];
+            /** Second Factor */
+            second_factor?: boolean | null;
         };
         /** PieceOut */
         PieceOut: {
@@ -3596,6 +3598,8 @@ export interface components {
             name: string;
             /** Permissions */
             permissions: string[];
+            /** Second Factor */
+            second_factor: boolean;
         };
         /** RolesOut */
         RolesOut: {
@@ -3975,6 +3979,8 @@ export interface components {
             role_name: string;
             /** Permissions */
             permissions: string[];
+            /** Setup Pending */
+            setup_pending: boolean;
         };
         /** ValidationError */
         ValidationError: {

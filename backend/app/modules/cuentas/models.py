@@ -14,6 +14,8 @@ class Role(Base):
     code: Mapped[str] = mapped_column(unique=True)
     name: Mapped[str] = mapped_column(unique=True)
     position: Mapped[int]
+    second_factor: Mapped[bool] = mapped_column(server_default=text("false"))
+    """Quien tiene este cargo no hace nada hasta activar la verificación en dos pasos."""
 
 
 class RolePermission(Base):

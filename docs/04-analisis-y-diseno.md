@@ -152,7 +152,7 @@ Solo desde mañana. El trabajo que ya tenía ese día no se mueve solo: aparece 
 
 Nadie se da de baja ni se cambia el cargo a sí mismo, así siempre queda alguien que administre las cuentas. Lo que puede hacer cada cargo se cambia en Ajustes ([ADR 0003](adr/0003-areas-y-web-publica.md)). Dar de baja, cambiar el cargo o poner otra contraseña cierra las sesiones de esa cuenta. Un cambio de cuenta queda en el registro, pero no se deshace.
 
-Quien olvida su contraseña pide un enlace a quien administra: vale una vez, caduca en una hora y nadie más ve la contraseña nueva. Cada persona puede activar la verificación en dos pasos desde su nombre: al entrar se pide también un código de su teléfono. Si pierde el teléfono y los códigos de recuperación, se la quita quien administra, o `python -m app.cli sin-codigo <usuario>` en el servidor.
+Quien olvida su contraseña pide un enlace a quien administra: vale una vez, caduca en una hora y nadie más ve la contraseña nueva. Cada persona puede activar la verificación en dos pasos desde su nombre: al entrar se pide también un código de su teléfono. Un cargo puede exigirla, y entonces quien lo tenga no hace nada más hasta configurarla. Si pierde el teléfono y los códigos de recuperación, se la quita quien administra, o `python -m app.cli sin-codigo <usuario>` en el servidor.
 
 ### CU-16 · Anular un pedido
 

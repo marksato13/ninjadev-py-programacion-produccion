@@ -214,6 +214,7 @@ class RoleOut(BaseModel):
     code: str
     name: str
     permissions: list[str]
+    second_factor: bool
 
 
 class RolesOut(BaseModel):

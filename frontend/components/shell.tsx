@@ -154,7 +154,7 @@ function SearchDialog({ onClose, onPick }: { onClose: () => void; onPick: (id: s
   );
 }
 
-function Toast() {
+export function Toast() {
   const toast = useToast();
   return <div className="toast-region" role="status">{toast ? <ToastBody key={toast.id} toast={toast} /> : null}</div>;
 }
