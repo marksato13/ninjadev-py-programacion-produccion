@@ -3,6 +3,7 @@
 import os
 from collections.abc import Iterator
 from functools import lru_cache
+from pathlib import Path
 
 from sqlalchemy import Engine, MetaData, create_engine
 from sqlalchemy.orm import DeclarativeBase, Session
@@ -22,6 +23,8 @@ class Base(DeclarativeBase):
 
 def database_url() -> str:
     url = os.environ.get("DATABASE_URL", "")
+    if not url and (file := os.environ.get("DATABASE_URL_FILE")):
+        url = Path(file).read_text(encoding="utf-8").strip()
     if not url:
         raise RuleError(503, "El sistema todavía no tiene base de datos conectada (falta DATABASE_URL).")
     return url.replace("postgresql://", "postgresql+psycopg://", 1)

@@ -5,6 +5,7 @@ Se ejecuta desde `backend/`. Solo toca bases cuyo nombre empieza por «pruebas_e
 
 import os
 import sys
+import tempfile
 
 import psycopg
 import uvicorn
@@ -23,8 +24,31 @@ os.environ |= {"DATABASE_URL": f"{server}/{name}", "APP_NOW": "2026-12-01T15:40"
 sys.path.insert(0, os.getcwd())
 command.upgrade(Config("alembic.ini"), "head")
 
+from fastapi import Request  # noqa: E402
+from sqlalchemy.orm import Session  # noqa: E402
+
+from app import db, demo, permisos  # noqa: E402
 from app.cli import main  # noqa: E402
+from app.main import app  # noqa: E402
 
 if main(["ejemplo"]):
     sys.exit("No se pudo crear el ejemplo")
-uvicorn.run("app.main:app", port=port, log_level="warning")
+
+# Desde aquí, como en el servidor: la API usa la cuenta limitada. Solo restaurar el ejemplo entre pruebas pide la otra.
+admin = db.engine()
+with tempfile.TemporaryDirectory() as folder:
+    os.environ["DATABASE_URL_FILE"] = os.path.join(folder, "base")
+    permisos.main()
+    del os.environ["DATABASE_URL"]
+    db.engine.cache_clear()
+    limited = db.engine()
+
+
+def sessions(request: Request):
+    with Session(admin if request.url.path == "/demo/reset" else limited) as session, session.begin():
+        yield session
+
+
+app.dependency_overrides[db.get_db] = sessions
+demo.resettable = demo.enabled
+uvicorn.run(app, port=port, log_level="warning")

@@ -138,6 +138,8 @@ class PlanOut(BaseModel):
     version: int
     now: MomentOut
     demo: bool
+    resettable: bool
+    """Si desde aquí se puede restaurar el ejemplo. En el servidor publicado, no."""
     days: list[DayOut]
     areas: list[AreaOut]
     families: list[FamilyOut]

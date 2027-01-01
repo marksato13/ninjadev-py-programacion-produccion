@@ -55,7 +55,7 @@ export type ApiPrepared = Schemas["OutboundOut"];
 export type Mode = Schemas["ConfirmIn"]["mode"];
 
 /** Un plan del servidor con todo lo que hace falta para leerlo. */
-export type Snapshot = { version: number; demo: boolean; calendar: Calendar; reference: Reference; plan: Plan };
+export type Snapshot = { version: number; demo: boolean; resettable: boolean; calendar: Calendar; reference: Reference; plan: Plan };
 
 /** Lo anotado para un día que dejó de trabajarse no pasa a otro: se descarta. */
 function cells(list: Schemas["CellOut"][], days: { iso: string }[]): Record<string, number> {
@@ -82,6 +82,7 @@ export function toSnapshot(api: ApiPlan): Snapshot {
   return {
     version: api.version,
     demo: api.demo,
+    resettable: api.resettable,
     calendar: { days, now: { day: day(api.now.day), clock: api.now.clock } },
     reference: {
       areas: api.areas.map((a) => ({ id: a.code, name: a.name, people: a.people })),

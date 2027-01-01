@@ -15,16 +15,34 @@ services:
       interval: 5s
       retries: 10
 
+  # Se ejecuta y termina. Es el unico con la cuenta de administracion: pone al dia la base y prepara la
+  # cuenta limitada de la API, con una clave al azar que solo queda en el volumen `claves`.
+  migrar:
+    build: ../backend
+    container_name: produccion-migrar
+    restart: "no"
+    command: ["sh", "-c", "alembic upgrade head && python -m app.permisos"]
+    environment:
+      DATABASE_URL: postgresql://produccion:${POSTGRES_PASSWORD}@postgres:5432/produccion
+      DATABASE_URL_FILE: /claves/base
+    volumes:
+      - claves:/claves
+    depends_on:
+      postgres:
+        condition: service_healthy
+
   backend:
     build: ../backend
     container_name: produccion-backend
     restart: unless-stopped
     environment:
-      DATABASE_URL: postgresql://produccion:${POSTGRES_PASSWORD}@postgres:5432/produccion
+      DATABASE_URL_FILE: /claves/base
+    volumes:
+      - claves:/claves:ro
     # Sin ports: solo lo alcanzan Caddy y la web por la red interna.
     depends_on:
-      postgres:
-        condition: service_healthy
+      migrar:
+        condition: service_completed_successfully
     healthcheck:
       # La imagen es python:3.12-slim y no trae curl ni wget.
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8030/health').read()"]
@@ -40,14 +58,15 @@ services:
     restart: unless-stopped
     init: true
     command: ["python", "-m", "app.tareas"]
+    volumes:
+      - claves:/claves:ro
     environment:
-      DATABASE_URL: postgresql://produccion:${POSTGRES_PASSWORD}@postgres:5432/produccion
+      DATABASE_URL_FILE: /claves/base
       # Buzon de Outlook, solo lectura. Vacias = apagado. Los pasos estan en docs/05-correo.md.
       OUTLOOK_TENANT: ${OUTLOOK_TENANT:-}
       OUTLOOK_CLIENT_ID: ${OUTLOOK_CLIENT_ID:-}
       OUTLOOK_CLIENT_SECRET: ${OUTLOOK_CLIENT_SECRET:-}
       OUTLOOK_MAILBOX: ${OUTLOOK_MAILBOX:-}
-    # La API aplica las migraciones al arrancar: se espera a que este lista.
     depends_on:
       backend:
         condition: service_healthy
@@ -88,5 +107,6 @@ services:
 
 volumes:
   datos:
+  claves:
   caddy-datos:
   caddy-config:
