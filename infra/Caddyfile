@@ -9,6 +9,14 @@ nt-produccion.duckdns.org {
 	encode gzip
 	header X-Robots-Tag "noindex, nofollow"
 	header Strict-Transport-Security "max-age=31536000"
+	# No hace falta anunciar con que esta hecho.
+	header -X-Powered-By
+	header -Server
+
+	# Nadie envia archivos por aqui: el formulario mas largo no llega a 100 KB.
+	request_body {
+		max_size 1MB
+	}
 
 	handle /version.json {
 		root * /srv
@@ -19,6 +27,7 @@ nt-produccion.duckdns.org {
 		# El mapa de la API es para quien la programa, no para internet.
 		@mapa path /docs /docs/* /redoc /openapi.json
 		respond @mapa 404
+		header X-Content-Type-Options nosniff
 		reverse_proxy backend:8030
 	}
 

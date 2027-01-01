@@ -44,3 +44,4 @@ Borrador 2. Las once preguntas del borrador 1 se revisaron con los archivos de t
 24. Si cambia la cantidad o el desglose de un pedido ya empezado, ¿qué se hace con lo ya trabajado: se conserva y se recalcula lo que falta, o se registra un pedido nuevo? (RN-07)
 25. ¿Los pedidos llegan por correo, con qué archivo y a qué buzón? ¿Quién debe recibir la hoja del día, el aviso de O.P.P. en riesgo y el resumen de la semana, y a qué hora? ¿La empresa acepta que una IA externa lea esos correos? (propuesta de correo, RNF-01)
 26. ¿Quién puede anular un pedido? Si ya se trabajó en él, ¿qué se hace con lo hecho y con el material entregado a planta? Si ya hay unidades en almacén, ¿se anula el resto? Mientras tanto lo anula supervisión, con motivo, y solo si nada entró a almacén.
+27. ¿Cuánto tiempo se guardan las solicitudes que llegan por la web y los datos de quien las escribió? Mientras tanto no se borran solas. (RNF-03)

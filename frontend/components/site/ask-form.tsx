@@ -1,11 +1,13 @@
 "use client";
 
 import Link from "next/link";
-import { useState, type FormEvent } from "react";
+import { useState, useSyncExternalStore, type FormEvent } from "react";
 
 import { ApiError, request } from "@/lib/api";
 
 type Wrong = Partial<Record<"name" | "email" | "phone" | "message", string>>;
+
+const never = () => () => {};
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -21,6 +23,8 @@ function check(data: Record<string, string>): Wrong {
 export function AskForm({ products, services, about }: { products: string[]; services: string[]; about: string }) {
   const [wrong, setWrong] = useState<Wrong>({});
   const [trouble, setTrouble] = useState("");
+  /* Antes de que la página responda, el navegador enviaría el formulario por su cuenta y los datos acabarían en la dirección. */
+  const ready = useSyncExternalStore(never, () => true, () => false);
   const [state, setState] = useState<"writing" | "sending" | "sent">("writing");
 
   const send = async (event: FormEvent<HTMLFormElement>) => {
@@ -75,7 +79,7 @@ export function AskForm({ products, services, about }: { products: string[]; ser
         <textarea {...field("message")} rows={6} maxLength={2000} />{error("message")}</div>
       <div className="ask-trap" aria-hidden="true"><label htmlFor="ask-website">No llenes este campo</label><input id="ask-website" name="website" tabIndex={-1} autoComplete="off" /></div>
       {trouble ? <p className="error" role="alert">{trouble}</p> : null}
-      <button className="btn go" disabled={state === "sending"}>{state === "sending" ? "Enviando la solicitud" : "Enviar solicitud"}</button>
+      <button type={ready ? "submit" : "button"} className="btn go" disabled={state === "sending"}>{state === "sending" ? "Enviando la solicitud" : "Enviar solicitud"}</button>
     </form>
   );
 }

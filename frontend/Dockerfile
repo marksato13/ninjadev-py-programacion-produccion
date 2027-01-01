@@ -3,7 +3,8 @@ WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
-RUN npm run build && npm prune --omit=dev
+# npm conserva Playwright porque Next lo admite como opcional. Aqui solo sirve para probar.
+RUN npm run build && npm prune --omit=dev && rm -rf node_modules/@playwright node_modules/playwright node_modules/playwright-core node_modules/.bin/playwright*
 
 FROM node:24-slim
 WORKDIR /app

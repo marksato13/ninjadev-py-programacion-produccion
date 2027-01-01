@@ -50,6 +50,11 @@ jobs:
           fi
       - name: Gitleaks
         run: docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0 git /repo --no-banner --redact
+      # Puede fallar sin que el PR tenga la culpa: hay un fallo nuevo publicado en algo que usamos.
+      - name: Dependencias con fallos conocidos
+        run: |
+          pipx run pip-audit==2.10.1 -r backend/requirements-dev.txt
+          npm audit --prefix frontend --audit-level=high
 
   frontend:
     name: Frontend

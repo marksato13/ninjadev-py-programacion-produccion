@@ -13,3 +13,6 @@ Ensayo del despliegue de ese cambio, con contenedores propios: de la versión an
 | Fecha | Ensayo con la composición del servidor | Resultado |
 |---|---|---|
 | 2027-01-01 | Límites y disco de solo lectura, con la web, la API, las tareas, Caddy y PostgreSQL | Todo responde, también tras reiniciar. Con 40 entradas a la vez la API llegó a 167 MB de 512 |
+| 2027-01-01 | ZAP con sesión de supervisión: recorrido del sistema y ataque a 102 operaciones de la API | 0 fallos, 0 respuestas 500 y 0 errores de la base en unas 7.600 peticiones |
+
+Servidor en esa fecha: 489 pruebas pasan, en partes.
