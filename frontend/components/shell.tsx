@@ -208,7 +208,6 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
       <a className="skip" href="#contenido">Saltar al contenido</a>
       <div className="app">
         <aside className="sidebar">
-          <div className="hazard" aria-hidden="true" />
           <Link href="/sistema" className="brand"><Logo on="dark" /><span className="sr">, ir al inicio</span></Link>
           <Nav />
         </aside>

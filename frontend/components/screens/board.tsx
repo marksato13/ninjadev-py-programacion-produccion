@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore, useRef, useCallback } from "react";
+import { useState, useSyncExternalStore, useRef, useCallback, type CSSProperties } from "react";
 
 import { clockAt, DAYS, dayLabel, hhmm, inThisWeek, NOW, weekDays, workedUntil } from "@/lib/calendar";
 import { hours, index, parseMinutes, percent, plural } from "@/lib/format";
@@ -49,11 +49,11 @@ export function Board() {
         <p className="muted">Cuál de cada par vale está por acordar con la persona cliente.</p>
       </div>
 
-      <dl className="card kpis">
-        <div className="main"><dt>Cumplimiento del plan</dt><dd>{week.spi === null ? "Sin datos" : index(week.spi)}</dd><dd className="note"><Pill {...spiStatus(week.spi)} /></dd></div>
-        <div><dt>Trabajo hecho</dt><dd>{percent(week.done)}</dd><dd className="note">Tocaba el {percent(week.due)} de {hours(week.total)}</dd></div>
-        <div><dt>Diferencia con el plan</dt><dd>{week.earned >= week.planned ? "+" : "−"}{hours(Math.abs(week.earned - week.planned))}</dd><dd className="note">{hours(week.earned)} hechas de {hours(week.planned)}</dd></div>
-        <div><dt>Actividades atrasadas</dt><dd>{late.length}</dd><dd className="note">{late.length ? "Debían haber terminado" : "Todo al día"}</dd></div>
+      <dl className="figures four">
+        <div className="main"><dt><Icon name="target" />Cumplimiento del plan</dt><dd className="pair"><span className="value">{week.spi === null ? "Sin datos" : index(week.spi)}</span><Pill {...spiStatus(week.spi)} /></dd><dd>1 es ir al día; menos, ir atrasado</dd></div>
+        <div><dt><Icon name="done" />Trabajo hecho</dt><dd className="value">{percent(week.done)}</dd><dd>Tocaba el {percent(week.due)} de {hours(week.total)}</dd></div>
+        <div><dt><Icon name="clock" />Diferencia con el plan</dt><dd className="value">{week.earned >= week.planned ? "+" : "−"}{hours(Math.abs(week.earned - week.planned))}</dd><dd>{hours(week.earned)} hechas de {hours(week.planned)}</dd></div>
+        <div><dt><Icon name="hourglass" />Actividades atrasadas</dt><dd className={`value${late.length ? " bad-text" : ""}`}>{late.length}</dd><dd>{late.length ? "Debían haber terminado" : "Todo al día"}</dd></div>
       </dl>
 
       <section className="card">
@@ -98,7 +98,7 @@ export function Board() {
                   <tr key={a.id}><th scope="row">{a.name}</th>
                     {days.map((d) => {
                       const load = loadOf(plan, a.id, d.id);
-                      return <td key={d.id}>{load.load ? <button type="button" className={`heat ${loadTone(load)}`} onClick={() => setCell({ area: a.id, day: d.id })} aria-label={`${a.name}, ${dayLabel(d.id)}: ${loadText(load)}. Ver actividades`}>{loadText(load)}</button> : <span className="heat none">Libre</span>}</td>;
+                      return <td key={d.id}>{load.load ? <button type="button" className={`heat ${loadTone(load)}`} style={{ "--load": load.ratio } as CSSProperties} onClick={() => setCell({ area: a.id, day: d.id })} aria-label={`${a.name}, ${dayLabel(d.id)}: ${loadText(load)}. Ver actividades`}>{loadText(load)}</button> : <span className="heat none">Libre</span>}</td>;
                     })}</tr>
                 ))}
               </tbody>
@@ -207,7 +207,8 @@ function Curve({ against, measure }: { against: Against; measure: Measure }) {
   const today = NOW.day - first;
   const cut = today + workedUntil(NOW.day, NOW.clock) / (DAYS[NOW.day].minutes || 1);
   const now = at(NOW.day, NOW.clock);
-  const doneBefore = plan.tasks.filter((t) => inThisWeek(t) && t.day < NOW.day).reduce((n, t) => n + earned(plan, t, measure), 0);
+  /* El avance se anota por actividad, sin fecha: lo hecho hasta un día es lo de sus actividades y las anteriores. */
+  const doneBy = (day: number) => Math.min(now.earned, plan.tasks.filter((t) => inThisWeek(t) && t.day <= day).reduce((n, t) => n + earned(plan, t, measure), 0));
 
   const height = 280, left = 52, right = 16, top = 28, bottom = 30;
   const max = Math.ceil(total / 60 / 100) * 100 * 60;
@@ -215,11 +216,15 @@ function Curve({ against, measure }: { against: Against; measure: Measure }) {
   const y = (minutes: number) => top + (height - top - bottom) * (1 - minutes / max);
   const line = (points: [number, number][]) => points.map(([a, b]) => `${x(a).toFixed(1)},${y(b).toFixed(1)}`).join(" ");
   const narrow = width < 520;
+  const made = line([[0, 0], ...days.slice(0, today).map((d, i) => [i + 1, doneBy(d.id)] as [number, number]), [cut, now.earned]]);
+  /* Al señalar un día se leen sus cifras al cierre; de los que no han llegado, solo el plan. */
+  const [hover, setHover] = useState<number | null>(null);
+  const shown = hover === null ? null : { day: days[hover], planned: plannedPoints[hover + 1], earned: days[hover].id > NOW.day ? null : days[hover].id === NOW.day ? now.earned : doneBy(days[hover].id) };
 
   return (
-    <div ref={ref}>
+    <div ref={ref} className="curve-box">
       <p className="legend"><span><i className="key-line" />Planificado: {hours(now.planned)} a esta hora</span><span><i className="key-line done" />Hecho: {hours(now.earned)}</span></p>
-      <svg className="curve" width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`A las ${hhmm(NOW.clock)} del ${dayLabel(NOW.day)} tocaban ${hours(now.planned)} y hay ${hours(now.earned)} hechas, de ${hours(total)} en la semana.`}>
+      <svg className="curve" onPointerLeave={() => setHover(null)} onPointerMove={(e) => setHover(Math.min(count - 1, Math.max(0, Math.floor(((e.clientX - e.currentTarget.getBoundingClientRect().left - left) * count) / (width - left - right)))))} width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={`A las ${hhmm(NOW.clock)} del ${dayLabel(NOW.day)} tocaban ${hours(now.planned)} y hay ${hours(now.earned)} hechas, de ${hours(total)} en la semana.`}>
         {Array.from({ length: max / 6000 + 1 }, (_, i) => i * 6000).filter((v) => v % (max > 30000 ? 12000 : 6000) === 0).map((v) => (
           <g key={v}><line x1={left} x2={width - right} y1={y(v)} y2={y(v)} className="grid" /><text x={left - 8} y={y(v) + 4} textAnchor="end">{hours(v)}</text></g>
         ))}
@@ -227,9 +232,12 @@ function Curve({ against, measure }: { against: Against; measure: Measure }) {
         <line x1={x(cut)} x2={x(cut)} y1={top} y2={height - bottom} className="cut" />
         <text x={x(cut)} y={16} textAnchor="middle" className="strong">Corte {hhmm(NOW.clock)}</text>
         <polyline points={line(plannedPoints.map((v, i) => [i, v]))} className="planned" />
-        <polyline points={line([[0, 0], [today, Math.min(doneBefore, now.earned)], [cut, now.earned]])} className="done" />
+        <polygon points={`${made} ${x(cut)},${y(0)} ${x(0)},${y(0)}`} className="area" />
+        <polyline points={made} className="done" />
+        {hover === null ? null : <line x1={x(hover + 1)} x2={x(hover + 1)} y1={top} y2={height - bottom} className="cross" />}
         <circle cx={x(cut)} cy={y(now.planned)} r="5" className="dot-planned" /><circle cx={x(cut)} cy={y(now.earned)} r="5" className="dot-done" />
       </svg>
+      {shown ? <div className="tip" aria-hidden="true" style={{ transform: `translate(${Math.min(width - 190, Math.max(left, x(hover!) - 20))}px, 8px)` }}><b>{dayLabel(shown.day.id)}</b><br />Planificado: {hours(shown.planned)}{shown.earned === null ? null : <><br />Hecho: {hours(shown.earned)}</>}</div> : null}
     </div>
   );
 }

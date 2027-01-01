@@ -53,7 +53,7 @@ Las cuentas se crean en el servidor de la API, con `python -m app.cli usuario`. 
 
 ## Marca
 
-«Nortevía» es ficticia y su escudo está dibujado en `components/logo.tsx`. La marca de la empresa no se usa: falta el permiso escrito (#56).
+«Sendalba» es ficticia y su logo está dibujado en `components/logo.tsx`. Colores, letra y piezas, en [DESIGN.md](DESIGN.md). La marca de la empresa no se usa: falta el permiso escrito (#56).
 
 ## Dónde está cada cosa
 

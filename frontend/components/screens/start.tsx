@@ -19,7 +19,7 @@ export function Start() {
   const sky = skyAt(clock ?? 12 * 60);
   return (
     <>
-      <header className={`hero ${sky}`}>
+      <header className="greeting">
         <div><h1>{clock === undefined ? "Hola" : GREETING[sky]}, {user.name}</h1><p>{user.role_name}. Esto es lo que puedes abrir.</p></div>
       </header>
       <nav aria-label="Tus pantallas" className="doors loose">

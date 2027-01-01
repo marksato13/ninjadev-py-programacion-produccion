@@ -77,8 +77,6 @@ for (const width of [360, 390, 768, 1024, 1440]) {
     const check = async (path: string) => expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), path).toBe(0);
     await page.goto("/acceso");
     await check("/acceso");
-    const board = page.locator(".gantry-board");
-    expect(await board.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await enter(page);
     for (const path of SCREENS) {
       await page.goto(path);

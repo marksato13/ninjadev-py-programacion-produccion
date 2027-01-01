@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 
+import { Icon } from "@/components/icon";
 import { AskForm } from "@/components/site/ask-form";
 import { GuideHead } from "@/components/site/pieces";
 import { CONTACT, SERVICES } from "@/lib/site";
@@ -21,8 +22,8 @@ export default async function ContactPage({ searchParams }: { searchParams: Prom
         <aside className="contact-side">
           <h2>También puedes</h2>
           <dl>
-            <div><dt>Escribir</dt><dd>{CONTACT.email}</dd></div><div><dt>Llamar</dt><dd>{CONTACT.phone}</dd></div>
-            <div><dt>Venir</dt><dd>{CONTACT.address}</dd></div><div><dt>Horario</dt><dd>{CONTACT.hours}</dd></div>
+            <div><Icon name="mail" size={24} /><dt>Escribir</dt><dd>{CONTACT.email}</dd></div><div><Icon name="phone" size={24} /><dt>Llamar</dt><dd>{CONTACT.phone}</dd></div>
+            <div><Icon name="place" size={24} /><dt>Venir</dt><dd>{CONTACT.address}</dd></div><div><Icon name="clock" size={24} /><dt>Horario</dt><dd>{CONTACT.hours}</dd></div>
           </dl>
           <p className="muted">Datos inventados: ese correo y ese teléfono no existen.</p>
         </aside>

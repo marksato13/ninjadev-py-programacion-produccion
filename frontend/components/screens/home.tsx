@@ -5,34 +5,35 @@ import type { CSSProperties } from "react";
 
 import { clockAt, DAYS, dayLabel, hhmm, inThisWeek, NEXT, nextName, NOW, weekDays, workedUntil } from "@/lib/calendar";
 import { hours, index, lowerFirst, percent, plural } from "@/lib/format";
-import { finishDay, loadOf, openWait, oppStatus, overdue, overloads, pctOf, spiStatus, tasksIn, weekScore, type Score } from "@/lib/plan";
+import { finishDay, loadOf, openWait, oppStatus, overdue, overloads, pctOf, score, spiStatus, tasksIn, weekScore } from "@/lib/plan";
 import { GREETING, skyAt } from "@/lib/portal";
 import { AREAS } from "@/lib/reference";
+import type { Plan } from "@/lib/types";
 
-import type { IconName } from "../icon";
+import { Icon, type IconName } from "../icon";
 import { useAlerts, useShell } from "../shell";
 import { usePlan } from "../store";
 import { Bar, Empty, loadText, loadTone, Pill, Sign, Swatch } from "../ui";
 
-/** La semana como carretera: el camión es lo hecho y el poste, lo que tocaba a esta hora. */
-function Journey({ week }: { week: Score }) {
-  const done = Math.min(1, week.done);
-  const place = (value: number) => ({ "--at": value }) as CSSProperties;
+/** Cada día, lo planificado y dentro lo hecho. Al señalar un día salen sus cifras. */
+function WeekColumns({ plan }: { plan: Plan }) {
+  const days = weekDays(0).map((d) => ({ ...d, ...score(plan, (t) => t.day === d.id, undefined, undefined, { day: d.id, clock: 24 * 60 }) }));
+  const top = Math.max(1, ...days.map((d) => Math.max(d.planned, d.earned)));
+  const part = (minutes: number) => ({ "--v": minutes / top }) as CSSProperties;
   return (
-    <div className="journey">
-      <div className="lane" aria-hidden="true">
-        <i className="painted" style={place(done)} />
-        <span className="due-post" style={place(week.due)} />
-        <span className="truck" style={place(done)}>
-          <svg viewBox="0 0 88 44" width="88" height="44">
-            <path d="M4 27h57v7H4z" fill="#fff" stroke="#1b1b1a" strokeWidth="2" /><path d="M61 9h14l9 14v11H61z" fill="#fff" stroke="#1b1b1a" strokeWidth="2" /><path d="M66 14h7l6 9H66z" fill="#1b1b1a" />
-            <path d="M30 1 43 14 30 27 17 14Z" fill="#f7a600" stroke="#1b1b1a" strokeWidth="2.500" /><path d="M30 8v12" stroke="#1b1b1a" strokeWidth="3" />
-            <circle cx="18" cy="36" r="7" fill="#1b1b1a" stroke="#fff" strokeWidth="2" /><circle cx="70" cy="36" r="7" fill="#1b1b1a" stroke="#fff" strokeWidth="2" />
-          </svg>
-        </span>
+    <>
+      <p className="legend"><span><i className="key-plan" />Planificado</span><span><i className="key-fill" />Hecho</span></p>
+      <div className="columns">
+        {days.map((d) => (
+          <button type="button" key={d.id} className={`column${d.id === NOW.day ? " today" : ""}`}>
+            <span className="column-plot"><i className="plan" style={part(d.planned)} /><i className="made" style={part(d.earned)} /></span>
+            <span className="column-name">{d.short}<small>{d.id === NOW.day ? "Hoy" : d.date}</small></span>
+            <span className="sr">: {hours(d.earned)} hechas de {hours(d.planned)} planificadas</span>
+            <span className="tip" aria-hidden="true">Planificado: {hours(d.planned)}<br />Hecho: {hours(d.earned)}</span>
+          </button>
+        ))}
       </div>
-      <p><b>{percent(week.done)} hecho</b><span>A esta hora tocaba el {percent(week.due)}</span><span>Trabajo de la semana: {hours(week.total)}</span></p>
-    </div>
+    </>
   );
 }
 
@@ -40,7 +41,6 @@ export function Home() {
   const plan = usePlan();
   const alerts = useAlerts();
   const { openOpp, user } = useShell();
-  const sky = skyAt(NOW.clock);
   const week = weekScore(plan);
   const days = weekDays(0);
   const next = nextName();
@@ -77,16 +77,26 @@ export function Home() {
 
   return (
     <>
-      <header className={`hero ${sky}`}>
-        <div className="hero-top">
-          <div>
-            <h1>{GREETING[sky]}, {user.name}</h1>
-            <p>{DAYS[NOW.day].name} {DAYS[NOW.day].date}, semana del {days[0].date} al {days.at(-1)!.date}. {total && done === total ? `Las ${total} actividades de hoy están terminadas.` : `Hoy van ${done} de ${total} actividades terminadas.`}</p>
-          </div>
-          <dl><dt>Cumplimiento</dt><dd>{week.spi === null ? "Sin datos" : index(week.spi)}</dd><dd><Pill {...spiStatus(week.spi)} /></dd></dl>
+      <header className="greeting">
+        <div>
+          <h1>{GREETING[skyAt(NOW.clock)]}, {user.name}</h1>
+          <p>{DAYS[NOW.day].name} {DAYS[NOW.day].date}, semana del {days[0].date} al {days.at(-1)!.date}</p>
         </div>
-        <Journey week={week} />
+        <Link className="btn primary" href="/sistema/avance#registro">Registrar avance de hoy</Link>
       </header>
+
+      <dl className="figures">
+        <div className="main">
+          <dt><Icon name="target" />Cumplimiento del plan</dt>
+          <dd className="pair"><span className="value">{week.spi === null ? "Sin datos" : index(week.spi)}</span><Pill {...spiStatus(week.spi)} /></dd>
+          <dd><Bar value={week.done} mark={week.due} /></dd>
+          <dd>{percent(week.done)} hecho; a esta hora tocaba el {percent(week.due)}</dd>
+        </div>
+        <div><dt><Icon name="done" />Hechas hoy</dt><dd className="value">{done}</dd><dd>de {plural(total, "actividad", "actividades")}</dd></div>
+        <div><dt><Icon name="hourglass" />Atrasadas</dt><dd className={`value${late ? " bad-text" : ""}`}>{late}</dd><dd>{late ? "debían haber terminado" : "todo al día"}</dd></div>
+        <div><dt><Icon name="week" />Días sin capacidad</dt><dd className={`value${over ? " bad-text" : ""}`}>{over}</dd><dd>{over ? "hay que reprogramar" : "todo cabe"}</dd></div>
+        <div><dt><Icon name="people" />Sin gente</dt><dd className={`value${empty ? " bad-text" : ""}`}>{empty}</dd><dd>de {plural(tomorrow.length, "actividad", "actividades")}, {lowerFirst(next)}</dd></div>
+      </dl>
 
       <nav aria-label="Accesos directos" className="doors">
         <ul>
@@ -98,6 +108,11 @@ export function Home() {
 
       <div className="home">
         <section className="card">
+          <div className="card-head"><h2>La semana, día a día</h2><Link className="link" href="/sistema/avance">Ver el tablero</Link></div>
+          <WeekColumns plan={plan} />
+        </section>
+
+        <section className="card">
           <h2>Por resolver</h2>
           {alerts.length ? (
             <ul className="todo">
@@ -108,9 +123,9 @@ export function Home() {
           ) : <Empty>Nada pendiente: todo cabe, nada está atrasado ni en espera.</Empty>}
         </section>
 
-        <section className="card">
-          <h2>{next}, {dayLabel(NEXT)}</h2>
-          <ul className="area-bars">
+        <section className="card full">
+          <h2>Carga del {lowerFirst(dayLabel(NEXT))}</h2>
+          <ul className="area-bars wide">
             {AREAS.map((area) => {
               const load = loadOf(plan, area.id, NEXT);
               return <li key={area.id}><span>{area.name}</span><Bar value={load.ratio} tone={loadTone(load)} /><span className="num">{loadText(load)}</span></li>;
