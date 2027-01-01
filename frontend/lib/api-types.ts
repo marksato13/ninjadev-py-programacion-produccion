@@ -3065,6 +3065,8 @@ export interface components {
             now: components["schemas"]["MomentOut"];
             /** Demo */
             demo: boolean;
+            /** Resettable */
+            resettable: boolean;
             /** Days */
             days: components["schemas"]["DayOut"][];
             /** Areas */

@@ -36,7 +36,7 @@ const beat = (change: number) => {
   if (now && change > now.pulse) status.set({ ...now, pulse: change });
 };
 
-type Shown = { version: number; demo: boolean; plan: Plan };
+type Shown = { version: number; demo: boolean; resettable: boolean; plan: Plan };
 const shown = createStore<Shown | null>(null);
 /** Vacío mientras hay conexión. */
 const trouble = createStore("");
@@ -53,7 +53,7 @@ function show(snapshot: Snapshot) {
   confirmed = snapshot;
   setCalendar(snapshot.calendar);
   setReference(snapshot.reference);
-  shown.set({ version: snapshot.version, demo: snapshot.demo, plan: snapshot.plan });
+  shown.set({ version: snapshot.version, demo: snapshot.demo, resettable: snapshot.resettable, plan: snapshot.plan });
 }
 
 const signedOut = (error: unknown) => {

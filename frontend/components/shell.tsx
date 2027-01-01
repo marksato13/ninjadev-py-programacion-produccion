@@ -230,7 +230,7 @@ export function AppShell({ user, children }: { user: User; children: ReactNode }
             {ready ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setPassword(true); }}>Cambiar mi contraseña</button> : null}
             {ready ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setTwoStep(true); }}>Verificación en dos pasos</button> : null}
             {shown && edits ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setAssistantOn(!assistant); }}>{assistant ? "Desactivar el asistente" : "Activar el asistente"}</button> : null}
-            {shown?.demo && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
+            {shown?.resettable && isSupervisor(user) ? <button type="button" className="btn block" onClick={() => { document.getElementById("account")?.hidePopover(); setResetting(true); }}>Restaurar los datos de ejemplo</button> : null}
             <form action={signOut}><button className="btn primary block">Cerrar sesión</button></form>
           </div>
           <main id="contenido" tabIndex={-1}>

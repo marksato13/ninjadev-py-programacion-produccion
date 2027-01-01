@@ -8241,6 +8241,10 @@
       "type": "boolean",
       "title": "Demo"
      },
+     "resettable": {
+      "type": "boolean",
+      "title": "Resettable"
+     },
      "days": {
       "items": {
        "$ref": "#/components/schemas/DayOut"
@@ -8348,6 +8352,7 @@
      "version",
      "now",
      "demo",
+     "resettable",
      "days",
      "areas",
      "families",

@@ -181,6 +181,15 @@ def enabled(db: Session) -> bool:
     return bool(nucleo.settings(db).get("demo"))
 
 
+def resettable(db: Session) -> bool:
+    """Restaurar vacía tablas enteras, también el registro: la cuenta con la que trabaja la API publicada no puede."""
+    return enabled(db) and can_clear(db)
+
+
+def can_clear(db: Session) -> bool:
+    return bool(db.scalar(text("SELECT has_table_privilege('changes', 'TRUNCATE')")))
+
+
 def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
     """Deja la base con el ejemplo, colocado en la semana de `now`.
 
@@ -190,6 +199,8 @@ def seed(db: Session, now: datetime, *, discard: bool = False) -> nucleo.Change:
         raise RuleError(409, "La base tiene pedidos que no son de ejemplo. No se tocó nada.")
     if not enabled(db) and (nucleo.pulse(db) or db.scalar(select(AreaStaffing.id).limit(1))):
         raise RuleError(409, "La base ya tiene datos propios. El ejemplo solo entra en una base vacía. No se tocó nada.")
+    if not can_clear(db):
+        raise RuleError(409, "Los datos de ejemplo solo se cargan con la cuenta de administración de la base. No se tocó nada.")
     last = nucleo.pulse(db)
     db.execute(text(f"TRUNCATE {CLEARED} RESTART IDENTITY"))
     # La versión sigue creciendo: quien tenga la pantalla abierta se entera del cambio.

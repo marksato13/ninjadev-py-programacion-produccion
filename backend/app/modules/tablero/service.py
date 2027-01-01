@@ -54,7 +54,7 @@ def plan(db: Session, now: datetime) -> out.PlanOut:
     codes = {l.code for l in lines}
     this_week = nucleo.monday(program.now.day)
     return out.PlanOut(
-        version=nucleo.version(db), now=moment(program.now), demo=demo.enabled(db),
+        version=nucleo.version(db), now=moment(program.now), demo=demo.enabled(db), resettable=demo.resettable(db),
         days=[
             out.DayOut(day=d.day, week=(nucleo.monday(d.day) - this_week).days // 7, periods=list(d.periods)) for d in p.days
         ],

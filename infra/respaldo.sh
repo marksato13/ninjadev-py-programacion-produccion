@@ -49,7 +49,7 @@ borrar_prueba() { sql postgres "DROP DATABASE IF EXISTS $PRUEBA WITH (FORCE)"; }
 trap 'rm -f "$ARCHIVO.parcial"; borrar_prueba' EXIT
 borrar_prueba
 sql postgres "CREATE DATABASE $PRUEBA"
-en_postgres pg_restore --exit-on-error --no-owner -U "$USUARIO" -d "$PRUEBA" < "$ARCHIVO"
+en_postgres pg_restore --exit-on-error --no-owner --no-privileges -U "$USUARIO" -d "$PRUEBA" < "$ARCHIVO"
 RESTAURADA=$(contar "$PRUEBA") || { echo "ERROR: no se pudo leer la copia restaurada"; exit 1; }
 ORIGINAL=$(contar "$BASE") || { echo "ERROR: no se pudo leer la base"; exit 1; }
 [ -n "$RESTAURADA" ] || { echo "ERROR: la copia no tiene tablas"; exit 1; }
