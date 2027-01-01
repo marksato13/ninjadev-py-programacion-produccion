@@ -58,7 +58,6 @@ export function DaySheet() {
       {rows.length ? (
         <article className={`sheet${split ? " split" : ""}`}>
           <header>
-            <div className="hazard" aria-hidden="true" />
             <Logo on="light" size={34} />
             <h2>Hoja de trabajo</h2>
             <p><b>{DAYS[day].name} {DAYS[day].date}</b>, {shiftText(day)}</p>

@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Drawing } from "@/components/site/drawing";
 import { AskBand, GuideHead } from "@/components/site/pieces";
 
-export const metadata: Metadata = { title: "Nosotros", description: "Qué hace Nortevía, su misión, su visión y cómo trabaja." };
+export const metadata: Metadata = { title: "Nosotros", description: "Qué hace Sendalba, su misión, su visión y cómo trabaja." };
 
 const VALUES = [
   { title: "Exclusividad", text: "Cada proyecto tiene su vía, su clima y su público. Diseñamos la señal para ese lugar, no para un catálogo." },
@@ -23,17 +23,17 @@ export default function AboutPage() {
   return (
     <>
       <GuideHead title="Nosotros" drawing="elevada">Trabajamos para que quien conduce, camina o entra a una planta sepa a tiempo qué hacer.</GuideHead>
-      <section className="wrap two-signs">
-        <div className="sign-panel"><h2>Misión</h2><p>Dar soluciones completas de señalización vial, industrial, corporativa y de seguridad, con un equipo especializado que cumple las normas vigentes y mejora su forma de trabajar.</p></div>
-        <div className="sign-panel amber"><h2>Visión</h2><p>Ser la empresa de señalización en la que más se confía en el país, por la calidad de lo que entrega y por cumplir la fecha acordada.</p></div>
+      <section className="wrap purpose">
+        <div><h2>Misión</h2><p>Dar soluciones completas de señalización vial, industrial, corporativa y de seguridad, con un equipo especializado que cumple las normas vigentes y mejora su forma de trabajar.</p></div>
+        <div><h2>Visión</h2><p>Ser la empresa de señalización en la que más se confía en el país, por la calidad de lo que entrega y por cumplir la fecha acordada.</p></div>
       </section>
       <section className="wrap values">
         <h2>Cómo decidimos</h2>
         <dl>{VALUES.map((v) => <div key={v.title}><dt>{v.title}</dt><dd>{v.text}</dd></div>)}</dl>
       </section>
-      <section className="made">
+      <section className="process">
         <div className="wrap">
-          <div><h2>Cómo se hace una señal</h2><Drawing name="informativa" /></div>
+          <div><h2>Cómo se hace una señal</h2><p>Cinco pasos, todos en la misma planta. Si uno falla, los siguientes no lo arreglan.</p><Drawing name="reglamentaria" large /></div>
           <ol>{STEPS.map((s) => <li key={s.title}><h3>{s.title}</h3><p>{s.text}</p></li>)}</ol>
         </div>
       </section>

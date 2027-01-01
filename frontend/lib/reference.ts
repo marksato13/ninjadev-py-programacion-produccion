@@ -20,5 +20,5 @@ export function setReference(reference: Reference) {
 export const areaOf = (id: AreaId) => AREAS.find((area) => area.id === id)!;
 export const reasonId = (name: string) => WAIT_REASONS.find((r) => r.name === name)?.id ?? null;
 
-const ORDER_COLORS = ["#6B6B69", "#1F5FBF", "#7A45C4", "#0E7C70", "#C2410C", "#8A5A2B", "#B0287A", "#4A7A1E"];
+const ORDER_COLORS = ["#6B6B69", "#1F5FBF", "#7A45C4", "#0E7490", "#C2410C", "#8A5A2B", "#B0287A", "#312E81"];
 export const orderColor = (i: number) => ORDER_COLORS[i % ORDER_COLORS.length];

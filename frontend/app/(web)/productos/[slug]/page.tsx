@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { Drawing } from "@/components/site/drawing";
-import { ProductLink } from "@/components/site/pieces";
+import { Checks, ProductLink } from "@/components/site/pieces";
 import { getCatalog, getProduct } from "@/lib/site-data";
 
 type Props = { params: Promise<{ slug: string }> };
@@ -24,12 +24,12 @@ export default async function ProductPage({ params }: Props) {
         <ol><li><Link href="/productos">Productos</Link></li><li><Link href={`/productos?categoria=${product.category.code}`}>{product.category.name}</Link></li></ol>
       </nav>
       <article className="product-sheet">
-        <div className="product-art"><Drawing name={product.drawing} /></div>
+        <div className="product-art"><Drawing name={product.drawing} large /></div>
         <div>
           <h1>{product.name}</h1>
           <p className="product-lead">{product.summary}</p>
           <p>{product.detail}</p>
-          {product.uses.length ? <><h2>Dónde se usa</h2><ul className="uses">{product.uses.map((u) => <li key={u}>{u}</li>)}</ul></> : null}
+          {product.uses.length ? <><h2>Dónde se usa</h2><Checks items={product.uses} /></> : null}
           <Link className="btn go" href={`/contacto?sobre=${encodeURIComponent(product.name)}`}>Cotizar este producto</Link>
         </div>
       </article>

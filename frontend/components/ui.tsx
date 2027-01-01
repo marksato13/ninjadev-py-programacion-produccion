@@ -9,8 +9,8 @@ import type { Opp } from "@/lib/types";
 
 import { Icon, type IconName } from "./icon";
 
-/** Rombo de señal preventiva: marca cada pantalla en el acceso, el inicio y su cabecera. */
-export const Sign = ({ icon }: { icon: IconName }) => <span className="sign" aria-hidden="true"><Icon name={icon} /></span>;
+/** El icono de cada pantalla: el mismo en el menú, el inicio y su cabecera. */
+export const Sign = ({ icon }: { icon: IconName }) => <span className="sign" aria-hidden="true"><Icon name={icon} size={28} /></span>;
 
 export function PageHead({ title, icon, children, actions }: { title: string; icon: IconName; children?: ReactNode; actions?: ReactNode }) {
   return (
@@ -29,12 +29,12 @@ export function PageHead({ title, icon, children, actions }: { title: string; ic
 
 export const Pill = ({ tone, text }: Status) => <span className={`pill ${tone}`}>{text}</span>;
 
-const MARK: Record<Tone, string> = { ok: "✓", warn: "!", bad: "!", idle: "i", hold: "i" };
+const MARK: Record<Tone, IconName> = { ok: "done", warn: "warning", bad: "warning", idle: "info", hold: "info" };
 
 export function Notice({ tone, title, live, children, actions }: { tone: Tone; title?: string; live?: boolean; children?: ReactNode; actions?: ReactNode }) {
   return (
     <div className={`notice ${tone}`} role={live ? "alert" : undefined}>
-      <span className="notice-mark" aria-hidden="true">{MARK[tone]}</span>
+      <span className="notice-mark" aria-hidden="true"><Icon name={MARK[tone]} size={26} /></span>
       <div className="notice-body">
         {title ? <h2>{title}</h2> : null}
         <div>{children}</div>

@@ -1,7 +1,7 @@
 import type { DrawingName } from "./drawings.ts";
 
 /** Contacto inventado: `.test` no existe en internet y los teléfonos son ceros. */
-export const CONTACT = { email: "ventas@nortevia.test", phone: "+51 000 000 000", address: "Av. Ejemplo 123, Lima", hours: "Lunes a viernes de 8:00 a 17:30" };
+export const CONTACT = { email: "ventas@sendalba.test", phone: "+51 000 000 000", address: "Av. Ejemplo 123, Lima", hours: "Lunes a viernes de 8:00 a 17:30" };
 
 export const SITE_LINKS = [
   { href: "/nosotros", label: "Nosotros" }, { href: "/productos", label: "Productos" }, { href: "/servicios", label: "Servicios" }, { href: "/blog", label: "Blog" }, { href: "/contacto", label: "Contacto" },
