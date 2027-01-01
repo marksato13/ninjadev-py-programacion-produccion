@@ -3,7 +3,7 @@
 from datetime import date, datetime
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Path
+from fastapi import APIRouter, Depends, Path, Request
 from pydantic import BaseModel, ConfigDict, Field
 
 from app import clock
@@ -14,7 +14,7 @@ from app.modules.ventas import service as ventas
 from app.modules.web import service as web
 
 from ..comun import Id, done
-from ..deps import Db, Writer, allow
+from ..deps import Db, Writer, address, allow
 from ..schemas import Email, Input, Line, Phone
 
 router = APIRouter()
@@ -124,13 +124,13 @@ def public_article(slug: Slug, db: Db) -> ArticleOut:
 
 
 @router.post("/public/requests", status_code=201, tags=["web pública"])
-def receive(data: RequestIn, db: Db) -> ReceivedOut:
+def receive(data: RequestIn, request: Request, db: Db) -> ReceivedOut:
     now = clock.now()
     # A un programa se le responde igual, para que no aprenda; no se guarda nada.
     if not data.website:
         ventas.check_contact(data.email, data.phone)
         nucleo.lock(db)
-        ventas.receive(db, now, **data.model_dump(exclude={"website"}))
+        ventas.receive(db, now, address(request), **data.model_dump(exclude={"website"}))
     return ReceivedOut(received_at=now)
 
 

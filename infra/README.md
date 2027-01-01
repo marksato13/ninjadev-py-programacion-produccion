@@ -27,6 +27,11 @@ salida a internet y una clave de despliegue **de solo lectura**.
 Si la versión nueva no responde en tres minutos, vuelve a la anterior sola. Un
 despliegue continuo que deja el entorno caído es peor que no tenerlo.
 
+Si trae migraciones, antes copia la base en `~/produccion-antes-de-migrar` (sin copia no
+despliega). Al volver atrás restaura esa copia, y lo que se hubiera guardado entretanto queda en
+una base aparte, `produccion_antes_…`. Esa versión no se reintenta hasta que llegue otra o se borre
+`~/produccion-antes-de-migrar/version-fallida`; las que fallan sin tocar la base, a la hora.
+
 El guion sigue `develop` si no se le dice otra cosa. **La máquina de Oracle sigue
 `main`**: lo que se integra en `develop` no se publica hasta que Mark autoriza
 llevarlo a `main`. La rama se cambia sin tocar el unit:
@@ -42,7 +47,7 @@ Se entra por <https://nt-produccion.duckdns.org>; Caddy renueva el certificado. 
 redirige al dominio, porque la sesión solo viaja cifrada.
 
 La primera vez, con la base vacía, se carga el ejemplo inventado y se cambia enseguida la
-contraseña de las dos cuentas. La contraseña se escribe cuando la pide, no va en el comando:
+contraseña de todas las cuentas. La contraseña se escribe cuando la pide, no va en el comando:
 
 ```bash
 docker exec produccion-backend python -m app.cli ejemplo
